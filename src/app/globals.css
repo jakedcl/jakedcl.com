@@ -334,29 +334,177 @@ body::before {
     hero-caret-dcl-life var(--intro-caret-clock, 2.4s) linear both;
 }
 
-/* Gallery and lightbox controls on project pages (mono, quiet). */
-.gallery-control {
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--ink) 70%, transparent);
-  padding: 0.35rem 0.5rem;
-  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
-  background: var(--cream);
+/* Shared full-screen photo lightbox (project work items + /photos). */
+.photo-lightbox {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  background: transparent;
+  opacity: 0;
   transition:
-    color 0.2s ease,
-    border-color 0.2s ease;
+    opacity 0.22s ease,
+    overlay 0.22s ease allow-discrete,
+    display 0.22s allow-discrete;
 }
 
-.gallery-control.content-link:hover,
-.gallery-control.content-link:focus-visible {
-  color: var(--content-link-hover);
-  border-color: color-mix(in srgb, var(--content-link-hover) 40%, transparent);
+.photo-lightbox[open] {
+  opacity: 1;
 }
 
 .photo-lightbox::backdrop {
-  background: color-mix(in srgb, var(--ink) 82%, transparent);
+  background: color-mix(in srgb, var(--ink) 72%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition:
+    background 0.22s ease,
+    backdrop-filter 0.22s ease,
+    overlay 0.22s ease allow-discrete,
+    display 0.22s allow-discrete;
+}
+
+.photo-lightbox__stage {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+  height: 100%;
+  min-height: 100dvh;
+  padding:
+    max(0.75rem, env(safe-area-inset-top))
+    max(0.75rem, env(safe-area-inset-right))
+    max(0.75rem, env(safe-area-inset-bottom))
+    max(0.75rem, env(safe-area-inset-left));
+  box-sizing: border-box;
+}
+
+.photo-lightbox__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-shrink: 0;
+}
+
+.photo-lightbox__counter {
+  font-family: var(--font-syne), ui-sans-serif, sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: color-mix(in srgb, var(--cream) 82%, transparent);
+}
+
+.photo-lightbox__main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 0;
+  width: 100%;
+}
+
+.photo-lightbox__nav-spacer {
+  width: 2.5rem;
+  flex-shrink: 0;
+}
+
+@media (min-width: 40rem) {
+  .photo-lightbox__nav-spacer {
+    width: 3rem;
+  }
+}
+
+.photo-lightbox__figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  margin: 0;
+  transform: scale(0.97);
+  opacity: 0.92;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.28s ease;
+}
+
+.photo-lightbox[open] .photo-lightbox__figure {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.photo-lightbox__image {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(100%, calc(100dvw - 7rem));
+  max-height: min(72dvh, calc(100dvh - 8rem));
+  object-fit: contain;
+  border: 1px solid color-mix(in srgb, var(--cream) 18%, transparent);
+}
+
+@media (max-width: 39.99rem) {
+  .photo-lightbox__image {
+    max-width: min(100%, calc(100dvw - 1.5rem));
+    max-height: min(68dvh, calc(100dvh - 7rem));
+  }
+}
+
+.photo-lightbox__caption {
+  max-width: min(36rem, 100%);
+  text-align: center;
+  color: color-mix(in srgb, var(--cream) 72%, transparent);
+  line-height: 1.45;
+}
+
+.photo-lightbox__icon-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--cream) 22%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 35%, transparent);
+  color: color-mix(in srgb, var(--cream) 88%, transparent);
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.photo-lightbox__icon-btn--edge {
+  align-self: center;
+}
+
+.photo-lightbox__icon-btn:hover,
+.photo-lightbox__icon-btn:focus-visible {
+  background: color-mix(in srgb, var(--ink) 52%, transparent);
+  border-color: color-mix(in srgb, var(--cream) 40%, transparent);
+  color: var(--cream);
+  outline: none;
+}
+
+.photo-lightbox__icon-btn:focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--signal-yellow) 55%, transparent);
+}
+
+@media (max-width: 39.99rem) {
+  .photo-lightbox__icon-btn--edge,
+  .photo-lightbox__nav-spacer {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -380,6 +528,18 @@ body::before {
 
   .hero-caret {
     display: none !important;
+  }
+
+  .photo-lightbox,
+  .photo-lightbox::backdrop,
+  .photo-lightbox__figure,
+  .photo-lightbox__icon-btn {
+    transition: none !important;
+  }
+
+  .photo-lightbox__figure {
+    transform: none !important;
+    opacity: 1 !important;
   }
 }
 
