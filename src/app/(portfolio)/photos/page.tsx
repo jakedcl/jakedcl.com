@@ -23,18 +23,16 @@ export default async function PhotosPage() {
   return (
     <SectionPageShell loadError={site.loadError || page.loadError}>
       {page.intro ? <p className={`${portfolioBody} ${portfolioSpaceNudge}`}>{page.intro}</p> : null}
-      <div className="relative left-1/2 w-[min(100vw-2.5rem,72rem)] max-w-none -translate-x-1/2">
-        <PhotosMasonry
-          photos={page.photos}
-          labels={{
-            ariaLabel: labels.galleryAriaLabel,
-            openPhotoLabel: labels.openPhotoLabel,
-            previousLabel: labels.previousPhotoLabel,
-            nextLabel: labels.nextPhotoLabel,
-            closeLabel: labels.closePhotoLabel,
-          }}
-        />
-      </div>
+      <PhotosMasonry
+        photos={page.photos}
+        labels={{
+          ariaLabel: labels.galleryAriaLabel,
+          openPhotoLabel: labels.openPhotoLabel,
+          previousLabel: labels.previousPhotoLabel,
+          nextLabel: labels.nextPhotoLabel,
+          closeLabel: labels.closePhotoLabel,
+        }}
+      />
     </SectionPageShell>
   )
 }

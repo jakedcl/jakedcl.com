@@ -102,8 +102,7 @@ export default function PhotosMasonry({ photos, labels }: { photos: Image[]; lab
   }
 
   const current = open === null ? null : photos[open]
-  const masonrySizes =
-    '(min-width: 64rem) 22vw, (min-width: 42rem) 44vw, (min-width: 640px) 46vw, 100vw'
+  const masonrySizes = '(min-width: 64rem) 10rem, (min-width: 42rem) 14rem, (min-width: 640px) 20rem, calc(100vw - 2.5rem)'
 
   return (
     <section {...(labels.ariaLabel ? { 'aria-label': labels.ariaLabel } : {})}>
