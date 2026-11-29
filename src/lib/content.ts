@@ -5,6 +5,7 @@ import {sanityFetch} from '@/sanity/lib/fetch'
 import {
   aboutPageQuery,
   experiencePageQuery,
+  photosPageQuery,
   homeQuery,
   pathLookupQuery,
   projectPageQuery,
@@ -195,7 +196,7 @@ const EMPTY_SITE: Site = {
   notFoundTitle: '',
   notFoundBody: '',
   notFoundLinkLabel: '',
-  nav: {work: '', experience: '', skills: '', about: ''},
+  nav: {work: '', experience: '', skills: '', about: '', photos: ''},
   siteUrl: '',
   allowIndexing: false,
   hiddenPaths: [],
@@ -218,7 +219,13 @@ const EMPTY_SITE: Site = {
 
 type RawSite = {
   globals?: (Raw<Omit<Site, 'footerLinks'>> & {footerLinks?: Array<Raw<Link>> | null}) | null
-  nav?: Raw<{projects?: string | null; experience?: string | null; skills?: string | null; about?: string | null}> | null
+  nav?: Raw<{
+    projects?: string | null
+    experience?: string | null
+    skills?: string | null
+    about?: string | null
+    photos?: string | null
+  }> | null
   seo?: (Raw<Omit<Site, 'shareImage' | 'hiddenPaths' | 'keywords'>> & {
     shareImage?: RawImage
     hiddenPaths?: Array<string | null> | null
@@ -540,6 +547,70 @@ export async function getAboutPage(): Promise<AboutPage> {
     }
   } catch {
     return {loadError: true, pageName: '', seo: EMPTY_SEO, body: []}
+  }
+}
+
+export type PhotosPageLabels = {
+  galleryAriaLabel: string
+  openPhotoLabel: string
+  previousPhotoLabel: string
+  nextPhotoLabel: string
+  closePhotoLabel: string
+}
+
+export type PhotosPage = {
+  loadError: boolean
+  pageName: string
+  intro: string
+  seo: Seo
+  photos: Image[]
+  labels: PhotosPageLabels
+}
+
+const EMPTY_PHOTOS_LABELS: PhotosPageLabels = {
+  galleryAriaLabel: '',
+  openPhotoLabel: '',
+  previousPhotoLabel: '',
+  nextPhotoLabel: '',
+  closePhotoLabel: '',
+}
+
+export async function getPhotosPage(): Promise<PhotosPage> {
+  try {
+    const raw = await sanityFetch<{
+      pageName?: string | null
+      intro?: string | null
+      photos?: RawImage[] | null
+      galleryAriaLabel?: string | null
+      openPhotoLabel?: string | null
+      previousPhotoLabel?: string | null
+      nextPhotoLabel?: string | null
+      closePhotoLabel?: string | null
+      seo?: Raw<Seo> | null
+    } | null>(photosPageQuery)
+    return {
+      loadError: false,
+      pageName: text(raw?.pageName),
+      intro: text(raw?.intro),
+      seo: seoFrom(raw?.seo),
+      photos: imagesFrom(raw?.photos),
+      labels: {
+        galleryAriaLabel: text(raw?.galleryAriaLabel),
+        openPhotoLabel: text(raw?.openPhotoLabel),
+        previousPhotoLabel: text(raw?.previousPhotoLabel),
+        nextPhotoLabel: text(raw?.nextPhotoLabel),
+        closePhotoLabel: text(raw?.closePhotoLabel),
+      },
+    }
+  } catch {
+    return {
+      loadError: true,
+      pageName: '',
+      intro: '',
+      seo: EMPTY_SEO,
+      photos: [],
+      labels: EMPTY_PHOTOS_LABELS,
+    }
   }
 }
 

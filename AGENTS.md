@@ -14,7 +14,7 @@ Jake DCL portfolio (`jakedcl.com`). Next.js 16 App Router, React 19, Tailwind v4
 ## Routes
 
 - `/` — intro (big title, name, tagline, bio, featured projects rotator, links)
-- `/work`, `/experience`, `/skills`, `/about` — one section each. A section is hidden (menu + page 404) when its page name is empty in Studio.
+- `/work`, `/experience`, `/skills`, `/about`, `/photos` — one section each. A section is hidden (menu + page 404) when its page name is empty in Studio.
 - `/work/[slug]` — one page per work item (slug = the item's Page address in Studio). 404 for an unknown slug or when the Work page name is empty.
 - Permanent redirects in `next.config.ts`: `/projects` → `/work` and `/projects/:slug*` → `/work/:slug*`.
 - `/studio` — Sanity Studio.
@@ -29,7 +29,7 @@ Jake edits only in Studio. **No copy, SEO text, URLs, or redirects in code, and 
 | Site-wide | `siteGlobals` | Big title, name, tagline, footer links, screen-reader texts, 404 page |
 | Homepage | `homePage` | Bio, links, featured block label, home SEO. Featured projects = projects with `featured` on, in list order |
 | Work | `projectsPage` + `project` docs | Page name/SEO and shared work-item-page labels (visit site link, GitHub source link, screenshot viewer); work items (name, slug, short description, link, featured + optional homepage pitch, photos, rich-text `details`, per-item SEO). Order = drag-and-drop (`orderRank`, @sanity/orderable-document-list). Item facts only from `docs/PROJECT_BRIEFS.md`. |
-| Experience / Skills / About | `experiencePage` / `skillsPage` / `aboutPage` | Page name (menu label + tab title), content, SEO |
+| Experience / Skills / About / Photos | `experiencePage` / `skillsPage` / `aboutPage` / `photosPage` | Page name (menu label + tab title), content, SEO. Photos = intro + image grid with captions |
 | Search & sharing | `seoSettings` | Site address/name, keywords, author, share image, generated card text, favicon, app/manifest text, indexing + hidden paths |
 | Redirects | `redirects` | Redirect rules (from, to, permanent) |
 

@@ -3,6 +3,7 @@ import {CaseIcon} from '@sanity/icons/Case'
 import {DocumentTextIcon} from '@sanity/icons/DocumentText'
 import {EarthGlobeIcon} from '@sanity/icons/EarthGlobe'
 import {HomeIcon} from '@sanity/icons/Home'
+import {ImagesIcon} from '@sanity/icons/Images'
 import {LinkIcon} from '@sanity/icons/Link'
 import {SearchIcon} from '@sanity/icons/Search'
 import {StarIcon} from '@sanity/icons/Star'
@@ -17,6 +18,7 @@ export const SINGLETONS = [
   defineSingleton({documentId: 'experiencePage', schemaType: 'experiencePage', title: 'Experience', icon: CaseIcon}),
   defineSingleton({documentId: 'skillsPage', schemaType: 'skillsPage', title: 'Skills', icon: BulbOutlineIcon}),
   defineSingleton({documentId: 'aboutPage', schemaType: 'aboutPage', title: 'About', icon: UserIcon}),
+  defineSingleton({documentId: 'photosPage', schemaType: 'photosPage', title: 'Photos', icon: ImagesIcon}),
   defineSingleton({documentId: 'caseStudyPage', schemaType: 'caseStudyPage', title: 'Case study (archive)', icon: StarIcon}),
   defineSingleton({documentId: 'seoSettings', schemaType: 'seoSettings', title: 'Search & sharing', icon: SearchIcon}),
   defineSingleton({documentId: 'redirects', schemaType: 'redirects', title: 'Redirects', icon: LinkIcon}),

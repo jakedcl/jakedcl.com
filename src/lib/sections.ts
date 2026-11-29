@@ -7,6 +7,7 @@ const NAV_SECTION_ACCENTS: Record<SectionSlug, string> = {
   experience: 'decoration-signal-blue',
   skills: 'decoration-signal-red',
   about: 'decoration-signal-green',
+  photos: 'decoration-signal-yellow',
 }
 
 export type SectionNavItem = {

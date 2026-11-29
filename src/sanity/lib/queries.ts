@@ -41,7 +41,8 @@ export const siteQuery = defineQuery(`{
     "projects": *[_id == "projectsPage"][0].pageName,
     "experience": *[_id == "experiencePage"][0].pageName,
     "skills": *[_id == "skillsPage"][0].pageName,
-    "about": *[_id == "aboutPage"][0].pageName
+    "about": *[_id == "aboutPage"][0].pageName,
+    "photos": *[_id == "photosPage"][0].pageName
   },
   "seo": *[_id == "seoSettings"][0]{
     siteUrl, allowIndexing, hiddenPaths, personSummary, keywords, author, category,
@@ -125,6 +126,18 @@ export const skillsPageQuery = defineQuery(`*[_id == "skillsPage"][0]{
 export const aboutPageQuery = defineQuery(`*[_id == "aboutPage"][0]{
   pageName,
   body${richText},
+  ${seo}
+}`)
+
+export const photosPageQuery = defineQuery(`*[_id == "photosPage"][0]{
+  pageName,
+  intro,
+  ${photos},
+  galleryAriaLabel,
+  openPhotoLabel,
+  previousPhotoLabel,
+  nextPhotoLabel,
+  closePhotoLabel,
   ${seo}
 }`)
 
