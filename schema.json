@@ -507,6 +507,13 @@
         },
         "optional": true
       },
+      "awayTabTitle": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": true
+      },
       "appName": {
         "type": "objectAttribute",
         "value": {

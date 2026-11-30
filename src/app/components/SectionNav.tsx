@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useLayoutEffect, useRef } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 
 import {
   contentLinkMarkClass,
@@ -11,26 +11,9 @@ import {
 import {
   portfolioTextPrimary,
   portfolioTypeNav,
-  portfolioTypeUi,
 } from '@/lib/portfolioUi'
 import type { SectionSlug } from '@/lib/routes'
 import type { SectionNavItem } from '@/lib/sections'
-
-const rowLinkBase = `section-nav-link ${portfolioTypeNav} ${portfolioTextPrimary} underline underline-offset-[4px] decoration-2 transition-colors`
-
-const droppedTitleBase = `section-nav-link section-nav-link--dropped section-nav-page-title ${portfolioTypeUi} ${portfolioTextPrimary}`
-const droppedTitleMuted = `${droppedTitleBase} no-underline`
-
-const accentBullet: Record<string, string> = {
-  'decoration-signal-yellow': 'before:bg-signal-yellow',
-  'decoration-signal-blue': 'before:bg-signal-blue',
-  'decoration-signal-red': 'before:bg-signal-red',
-  'decoration-signal-green': 'before:bg-signal-green',
-}
-
-const NAV_GAP_PX = 16
-const NAV_MOTION_MS = 280
-const NAV_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'
 
 function WorkBackArrow() {
   return (
@@ -46,16 +29,6 @@ function WorkBackArrow() {
       </svg>
     </span>
   )
-}
-
-function linkClass(item: SectionNavItem, dropped: boolean, workItemBack: boolean) {
-  if (dropped && workItemBack && item.slug === 'work') {
-    return `${droppedTitleBase} section-nav-link--work-back ${contentLinkRowClass}`
-  }
-  if (dropped) {
-    return `${droppedTitleMuted} before:content-[""] ${accentBullet[item.accentDecoration]}`
-  }
-  return `${rowLinkBase} ${item.accentDecoration}`
 }
 
 function isWorkItemPath(pathname: string | null): boolean {
@@ -76,78 +49,103 @@ export default function SectionNav({
   const pathname = usePathname()
   const workItemBack = isWorkItemPath(pathname)
   const trackRef = useRef<HTMLDivElement>(null)
-  const prevRects = useRef<Map<string, DOMRect>>(new Map())
+  const slabRef = useRef<HTMLSpanElement>(null)
+  const ghostRef = useRef<HTMLSpanElement>(null)
+  const itemRefs = useRef<Map<string, HTMLElement>>(new Map())
+  const [ghostOn, setGhostOn] = useState(false)
+
+  const activeItem = active ? items.find((i) => i.slug === active) : undefined
+
+  const positionSlab = useCallback(() => {
+    const slab = slabRef.current
+    if (!slab || !active) return
+    const el = itemRefs.current.get(active)
+    const track = trackRef.current
+    if (!el || !track) return
+    const trackBox = track.getBoundingClientRect()
+    const elBox = el.getBoundingClientRect()
+    slab.style.left = `${elBox.left - trackBox.left}px`
+    slab.style.width = `${elBox.width}px`
+  }, [active])
+
+  const positionGhost = useCallback((slug: string, on: boolean) => {
+    const ghost = ghostRef.current
+    if (!ghost) return
+    if (!on || slug === active) {
+      setGhostOn(false)
+      return
+    }
+    const el = itemRefs.current.get(slug)
+    const track = trackRef.current
+    if (!el || !track) return
+    const trackBox = track.getBoundingClientRect()
+    const elBox = el.getBoundingClientRect()
+    ghost.style.left = `${elBox.left - trackBox.left}px`
+    ghost.style.width = `${elBox.width}px`
+    setGhostOn(true)
+  }, [active])
 
   useLayoutEffect(() => {
-    const track = trackRef.current
-    if (!track) return
+    positionSlab()
+    const slab = slabRef.current
+    if (slab) {
+      slab.classList.add('section-nav-slab--instant')
+      void slab.offsetWidth
+      requestAnimationFrame(() => slab.classList.remove('section-nav-slab--instant'))
+    }
 
-    const reduced = window.matchMedia(
-      '(prefers-reduced-motion: reduce)',
-    ).matches
-
-    const links = track.querySelectorAll<HTMLElement>('[data-nav-slug]')
-    const nextRects = new Map<string, DOMRect>()
-
-    links.forEach((link) => {
-      const slug = link.dataset.navSlug
-      if (!slug) return
-      const next = link.getBoundingClientRect()
-      nextRects.set(slug, next)
-
-      if (reduced) return
-
-      const prev = prevRects.current.get(slug)
-      if (!prev) return
-
-      const dx = prev.left - next.left
-      const dy = prev.top - next.top
-      if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return
-
-      link.style.transition = 'none'
-      link.style.transform = `translate(${dx}px, ${dy}px)`
-
-      requestAnimationFrame(() => {
-        link.style.transition = `transform ${NAV_MOTION_MS}ms ${NAV_EASE}`
-        link.style.transform = ''
-        const onEnd = () => {
-          link.style.transition = ''
-          link.removeEventListener('transitionend', onEnd)
-        }
-        link.addEventListener('transitionend', onEnd)
-      })
-    })
-
-    prevRects.current = nextRects
-  }, [active, items])
+    const onResize = () => positionSlab()
+    window.addEventListener('resize', onResize, { passive: true })
+    return () => window.removeEventListener('resize', onResize)
+  }, [active, items, pathname, positionSlab])
 
   if (items.length === 0) return null
 
-  const hasDrop = active !== undefined
+  const setItemRef = (slug: string) => (node: HTMLElement | null) => {
+    if (node) itemRefs.current.set(slug, node)
+    else itemRefs.current.delete(slug)
+  }
 
   return (
     <nav {...(ariaLabel ? { 'aria-label': ariaLabel } : {})} className="section-nav">
-      <div
-        ref={trackRef}
-        className={
-          hasDrop
-            ? 'section-nav-track section-nav-track--drop relative flex flex-nowrap gap-x-4'
-            : 'section-nav-track relative flex flex-nowrap gap-x-4'
-        }
-      >
-        {items.map((item) => {
-          const dropped = active === item.slug
-          const className = linkClass(item, dropped, workItemBack)
+      <div ref={trackRef} className="section-nav-track relative flex flex-wrap gap-1">
+        {active && activeItem ? (
+          <span
+            ref={slabRef}
+            aria-hidden
+            className="section-nav-slab"
+            style={{ backgroundColor: activeItem.slabBg }}
+          />
+        ) : null}
+        <span
+          ref={ghostRef}
+          aria-hidden
+          className={`section-nav-ghost ${ghostOn ? 'section-nav-ghost--on' : ''}`}
+        />
 
-          if (dropped && workItemBack && item.slug === 'work') {
+        {items.map((item) => {
+          const isCurrent = active === item.slug
+          const litClass = isCurrent && item.litOnSlab ? 'section-nav-link--lit' : ''
+          const className = `section-nav-link ${portfolioTypeNav} ${portfolioTextPrimary} ${litClass}`.trim()
+
+          const pointerHandlers = {
+            onPointerEnter: () => positionGhost(item.slug, true),
+            onPointerLeave: () => positionGhost(item.slug, false),
+            onFocus: (event: React.FocusEvent<HTMLElement>) => {
+              if (event.target.matches(':focus-visible')) positionGhost(item.slug, true)
+            },
+            onBlur: () => positionGhost(item.slug, false),
+          }
+
+          if (isCurrent && workItemBack && item.slug === 'work') {
             return (
               <Link
                 key={item.slug}
+                ref={setItemRef(item.slug)}
                 href="/work"
-                data-nav-slug={item.slug}
-                data-dropped="true"
-                className={className}
-                style={{ marginTop: `${NAV_GAP_PX / 2}px` }}
+                aria-current="page"
+                className={`${className} section-nav-link--work-back ${contentLinkRowClass}`}
+                {...pointerHandlers}
               >
                 <WorkBackArrow />
                 <span
@@ -159,15 +157,13 @@ export default function SectionNav({
             )
           }
 
-          if (dropped) {
+          if (isCurrent) {
             return (
               <span
                 key={item.slug}
-                data-nav-slug={item.slug}
-                data-dropped="true"
-                className={className}
-                style={{ marginTop: `${NAV_GAP_PX / 2}px` }}
+                ref={setItemRef(item.slug)}
                 aria-current="page"
+                className={className}
               >
                 {item.label}
               </span>
@@ -177,9 +173,10 @@ export default function SectionNav({
           return (
             <Link
               key={item.slug}
+              ref={setItemRef(item.slug)}
               href={`/${item.slug}`}
-              data-nav-slug={item.slug}
               className={className}
+              {...pointerHandlers}
             >
               {item.label}
             </Link>

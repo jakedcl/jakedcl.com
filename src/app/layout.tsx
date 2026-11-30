@@ -6,6 +6,8 @@ import { getSite } from "@/lib/content";
 import { faviconUrl } from "@/lib/favicon";
 import { pageMetadata } from "@/lib/metadata";
 import LinkHoverCycle from "@/app/components/LinkHoverCycle";
+import TabGlobeMount from "@/app/components/TabGlobeMount";
+import { PUBLIC_FAVICON_16 } from "@/lib/favicon";
 import "./globals.css";
 
 const syne = Syne({
@@ -59,7 +61,10 @@ export async function generateMetadata(): Promise<Metadata> {
     ...(site.faviconUrl
       ? {
           icons: {
-            icon: [{ url: faviconUrl(site.faviconUrl), type: "image/png", sizes: "32x32" }],
+            icon: [
+              { url: faviconUrl(site.faviconUrl), type: "image/png", sizes: "32x32" },
+              { url: PUBLIC_FAVICON_16, type: "image/png", sizes: "16x16" },
+            ],
             apple: [{ url: "/apple-icon", type: "image/png" }],
             shortcut: [faviconUrl(site.faviconUrl)],
           },
@@ -83,6 +88,7 @@ export default function RootLayout({
     >
       <body className="font-sans antialiased text-ink bg-background">
         <LinkHoverCycle />
+        <TabGlobeMount />
         {children}
         <Analytics />
         <SpeedInsights />

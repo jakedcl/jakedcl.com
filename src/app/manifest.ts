@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { getSite } from "@/lib/content";
-import { faviconUrl } from "@/lib/favicon";
+import { faviconUrl, PUBLIC_FAVICON_512 } from "@/lib/favicon";
 
 export const revalidate = 60;
 
@@ -22,6 +22,7 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
         ? [
             { src: faviconUrl(site.faviconUrl), sizes: "32x32", type: "image/png" },
             { src: "/apple-icon", sizes: "180x180", type: "image/png" },
+            { src: PUBLIC_FAVICON_512, sizes: "512x512", type: "image/png" },
           ]
         : []),
     ],

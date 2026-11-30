@@ -9,10 +9,28 @@ const NAV_SECTION_ACCENTS: Record<SectionSlug, string> = {
   about: 'decoration-signal-green',
 }
 
+/** Slab fills for the nav slider (same sections as accents). */
+export const NAV_SECTION_SLAB_BG: Record<SectionSlug, string> = {
+  work: 'var(--signal-yellow)',
+  experience: 'var(--signal-blue)',
+  skills: 'var(--signal-red)',
+  about: 'var(--signal-green)',
+}
+
+/** Current-item text on colored slabs (work stays ink on yellow). */
+export const NAV_SECTION_SLAB_LIT: Record<SectionSlug, boolean> = {
+  work: false,
+  experience: true,
+  skills: true,
+  about: true,
+}
+
 export type SectionNavItem = {
   slug: SectionSlug
   label: string
   accentDecoration: string
+  slabBg: string
+  litOnSlab: boolean
 }
 
 /** A page is in the menu (and exists) only when its Page name is filled in. */
@@ -21,6 +39,8 @@ export function sectionNavItems(nav: NavLabels): SectionNavItem[] {
     slug,
     label: nav[slug],
     accentDecoration: NAV_SECTION_ACCENTS[slug],
+    slabBg: NAV_SECTION_SLAB_BG[slug],
+    litOnSlab: NAV_SECTION_SLAB_LIT[slug],
   }))
 }
 

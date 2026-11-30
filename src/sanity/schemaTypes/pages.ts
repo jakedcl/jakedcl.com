@@ -434,6 +434,14 @@ export const seoSettingsType = defineType({
       fieldset: 'icons',
       description: 'A square image. Shown in browser tabs and bookmarks, and on the phone home-screen icon.',
     }),
+    defineField({
+      name: 'awayTabTitle',
+      title: 'Tab title when the visitor leaves this tab',
+      type: 'string',
+      fieldset: 'icons',
+      description:
+        'Optional. When set, the browser tab title changes to this while the visitor is on another tab. The tab icon still ticks. Leave empty to keep the page title.',
+    }),
     defineField({name: 'appName', title: 'App name', type: 'string', fieldset: 'icons', description: 'Full name when the site is installed as an app.'}),
     defineField({
       name: 'appShortName',

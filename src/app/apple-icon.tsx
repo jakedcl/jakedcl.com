@@ -1,7 +1,7 @@
-import { ImageResponse } from "next/og";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 
-import { getSite } from "@/lib/content";
-import { faviconSourceUrl } from "@/lib/favicon";
+import { ImageResponse } from "next/og";
 
 export const revalidate = 60;
 
@@ -13,12 +13,11 @@ export const size = {
 export const contentType = "image/png";
 
 export default async function AppleIcon() {
-  // Image comes from Studio > Search & sharing > Browser tab icon.
-  const { faviconUrl } = await getSite();
-  if (!faviconUrl) return new Response(null, { status: 404 });
-
-  const pad = Math.round(size.width * 0.08);
-  const inner = size.width - pad * 2;
+  const file = await readFile(
+    join(process.cwd(), "public/favicon/globe-512.png"),
+  );
+  const src = `data:image/png;base64,${file.toString("base64")}`;
+  const inner = Math.round(size.width * 0.78);
 
   return new ImageResponse(
     (
@@ -33,7 +32,8 @@ export default async function AppleIcon() {
         }}
       >
         <img
-          src={faviconSourceUrl(faviconUrl)}
+          alt=""
+          src={src}
           width={inner}
           height={inner}
           style={{ objectFit: "contain" }}

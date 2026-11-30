@@ -8,6 +8,14 @@ export function faviconUrl(assetUrl: string): string {
   return url.toString()
 }
 
+export const PUBLIC_FAVICON_16 = '/favicon/globe-16.png'
+export const PUBLIC_FAVICON_32 = '/favicon/globe-32.png'
+export const PUBLIC_FAVICON_512 = '/favicon/globe-512.png'
+
+export function publicFavicon32(): string {
+  return PUBLIC_FAVICON_32
+}
+
 /** A larger PNG of the Studio favicon, for the phone home-screen icon. */
 export function faviconSourceUrl(assetUrl: string, edge = 512): string {
   const url = new URL(assetUrl)
