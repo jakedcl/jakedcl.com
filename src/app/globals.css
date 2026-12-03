@@ -425,21 +425,21 @@ body::before {
   }
 }
 
-/* One link covers the featured turn; carousel dots stay above it. */
-.featured-card-stretched-link {
+/* Stretched overlay for card/row click-through; nested controls sit above (z-index). */
+.portfolio-stretched-link {
   position: absolute;
   inset: 0;
   z-index: 1;
   border-radius: 0.125rem;
 }
 
-.featured-card-stretched-link:focus-visible {
+.portfolio-stretched-link:focus-visible {
   outline: 2px solid var(--signal-blue);
   outline-offset: 3px;
 }
 
-.portfolio-shell .featured-turn:has(.featured-card-stretched-link:hover) .featured-card-title,
-.portfolio-shell .featured-turn:has(.featured-card-stretched-link:focus-visible) .featured-card-title {
+.portfolio-shell .featured-turn:has(.portfolio-stretched-link:hover) .featured-card-title,
+.portfolio-shell .featured-turn:has(.portfolio-stretched-link:focus-visible) .featured-card-title {
   color: var(--content-link-hover);
   text-decoration-color: var(--content-link-hover);
 }

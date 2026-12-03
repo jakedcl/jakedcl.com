@@ -7,6 +7,7 @@ import ProjectGallery from '@/app/components/ProjectGallery'
 import ProjectPageActions from '@/app/components/ProjectPageActions'
 import SectionPageShell from '@/app/components/SectionPageShell'
 import { getProjectPage, getProjectSlugs, getSite } from '@/lib/content'
+import { projectExternalActions } from '@/lib/projectExternalActions'
 import {
   portfolioBody,
   portfolioSpaceNudge,
@@ -47,14 +48,7 @@ export default async function ProjectPage({ params }: Params) {
   const { project, labels } = page
   if (!project || !labels.pageName) notFound()
 
-  const visitLink =
-    project.link && labels.visitSiteLabel
-      ? { href: project.link, label: labels.visitSiteLabel }
-      : null
-  const sourceLink =
-    project.githubUrl && labels.sourceLabel
-      ? { href: project.githubUrl, label: labels.sourceLabel }
-      : null
+  const { visit: visitLink, github: sourceLink } = projectExternalActions(project, labels)
 
   return (
     <SectionPageShell loadError={site.loadError} >

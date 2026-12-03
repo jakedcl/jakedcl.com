@@ -198,7 +198,7 @@ export default function FeaturedProjects({
         <Link
           href={`/work/${current.slug}`}
           aria-label={current.name}
-          className="featured-card-stretched-link"
+          className="portfolio-stretched-link"
           onFocus={pause}
           onBlur={resumeUnlessMovingToPauseTarget}
         />

@@ -27,7 +27,12 @@ export default async function ProjectsPage() {
 
   return (
     <SectionPageShell loadError={site.loadError} >
-      <ProjectIndex projects={page.projects} />
+      <ProjectIndex
+        projects={page.projects}
+        visitSiteLabel={page.visitSiteLabel}
+        sourceLabel={page.sourceLabel}
+        newTabNote={site.newTabNote}
+      />
     </SectionPageShell>
   )
 }

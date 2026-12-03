@@ -14,7 +14,7 @@ function GitHubIcon() {
   )
 }
 
-/** Visit + GitHub actions for a work item page header (labels from Studio). */
+/** Visit + GitHub actions on work pages and the work list (labels from Studio). */
 export default function ProjectPageActions({
   visit,
   github,
