@@ -1,0 +1,57 @@
+{
+  "_note": "The one place for the net globe's colors, ring angles, tilt and spin. The header, the browser and phone icons, the 404 page and /lab all read this file. To recolor, edit the color lists below. Ring i of 'lats' uses colors.lat[i]; ring i of 'lons' uses colors.lon[i].",
+  "palette": {
+    "yellow": "#f5c518",
+    "blue": "#0066ff",
+    "red": "#e10600",
+    "green": "#00a651",
+    "ink": "#0a0a0a",
+    "cream": "#f6f3ec"
+  },
+  "tilt": 0.31076385555421465,
+  "spin": 2.8198628761160256,
+  "slowSpinPerMs": 0.0003,
+  "presets": {
+    "header": {
+      "lats": [-50, -25, 0, 25, 50],
+      "lons": [0, 135, 90, 45],
+      "lw": 0.07,
+      "steps": 120,
+      "colors": {
+        "lat": ["#0a0a0a", "#e10600", "#0a0a0a", "#e10600", "#0a0a0a"],
+        "lon": ["#0066ff", "#f5c518", "#0066ff", "#00a651"]
+      }
+    },
+    "full": {
+      "lats": [-60, -30, 0, 30, 60],
+      "lons": [0, 45, 90, 135],
+      "lw": 0.06,
+      "steps": 180,
+      "colors": {
+        "lat": ["#0a0a0a", "#e10600", "#0a0a0a", "#e10600", "#0a0a0a"],
+        "lon": ["#0066ff", "#f5c518", "#0066ff", "#00a651"]
+      }
+    },
+    "small": {
+      "lats": [-45, 0, 45],
+      "lons": [0, 60, 120],
+      "lw": 0.15,
+      "steps": 96,
+      "colors": {
+        "lat": ["#f5c518", "#e10600", "#0066ff"],
+        "lon": ["#f5c518", "#00a651", "#0066ff"]
+      }
+    },
+    "tiny": {
+      "lats": [-50, 0, 50],
+      "lons": [30, 120],
+      "lw": 0.22,
+      "steps": 72,
+      "colors": {
+        "lat": ["#0a0a0a", "#e10600", "#0066ff"],
+        "lon": ["#f5c518", "#00a651"]
+      }
+    }
+  },
+  "iconSizes": { "tinyMax": 20, "smallMax": 48 }
+}

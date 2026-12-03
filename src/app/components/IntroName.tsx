@@ -1,9 +1,11 @@
 import type { CSSProperties } from 'react'
 
+import HeaderGlobe from './HeaderGlobe'
+
 // Types the Big title from Site Settings, one letter at a time, then draws the ink rule.
 // The rhythm was tuned on JAKE DCL: the first word goes fast-fast-hitch, a breath
 // between words, then the later words go quick. Other titles reuse the same rhythm.
-// Reduced motion shows the final state (see .intro-name in globals.css).
+// The net globe zaps in after the last letter. Reduced motion shows the final state (see .intro-name in globals.css).
 const START = 0.28
 const FIRST_WORD_GAPS = [0.22, 0.21, 0.5]
 const WORD_BREAK = 0.26
@@ -83,6 +85,7 @@ export default function IntroName({
           </span>
         )
       })}
+      <HeaderGlobe zap={!ready} zapDelaySeconds={round(last + 0.35)} />
     </h1>
   )
 }

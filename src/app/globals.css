@@ -111,8 +111,27 @@ body::before {
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1;
-  /* Hold the final line height while letters are still hidden. */
-  min-height: 1.2em;
+  /* Room on the right for the net globe, which sits on the ink rule. Lines gather at the bottom. */
+  --intro-globe: 56px;
+  padding-right: calc(var(--intro-globe) + 0.5rem);
+  min-height: calc(var(--intro-globe) + 3px);
+  align-content: flex-end;
+}
+
+@media (min-width: 640px) {
+  .intro-name {
+    --intro-globe: 72px;
+  }
+}
+
+.intro-globe {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: 3px;
+  width: var(--intro-globe);
+  height: var(--intro-globe);
+  pointer-events: none;
 }
 
 .intro-name--compact {
