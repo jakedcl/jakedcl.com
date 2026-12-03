@@ -706,9 +706,17 @@ body::before {
   transition: color 0.15s;
 }
 
-.footer-marquee__link--outline {
+.footer-marquee__link--outline:not(
+  [href^="tel:" i],
+  [href^="https://linkedin.com/" i],
+  [href^="https://www.linkedin.com/" i]
+) {
   color: transparent;
   -webkit-text-stroke: 1.5px var(--ink);
+}
+
+.footer-marquee__link[href^="tel:" i] {
+  translate: 0 -0.15em;
 }
 
 .footer-marquee__link:hover,
