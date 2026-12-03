@@ -61,10 +61,10 @@ function ProjectRowLayout({
     : 'project-row-no-photo'
 
   return (
-    <div className={`project-row-layout ${gridClass} relative z-0 gap-y-3 sm:items-center`}>
+    <div className={`project-row-layout ${gridClass} gap-y-3 sm:items-center`}>
       <ProjectRowCopy project={project} />
       <div className="project-row-trailing flex items-center justify-start gap-3 sm:contents">
-        <div className="project-row-actions-slot relative z-[2] flex items-center justify-start">
+        <div className="project-row-actions-slot portfolio-stretched-link-interactive relative flex items-center justify-start">
           {visit || github ? (
             <ProjectPageActions visit={visit} github={github} newTabNote={newTabNote} />
           ) : null}
@@ -112,7 +112,7 @@ function ProjectRow({
 
   return (
     <li>
-      <div className={`${rowClass} ${rowShell}`}>
+      <div className={`${rowClass} ${rowShell} portfolio-stretched-link-host`}>
         <Link
           href={`/work/${project.slug}`}
           aria-labelledby={nameId}
