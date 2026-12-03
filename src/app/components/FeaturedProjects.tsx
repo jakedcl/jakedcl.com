@@ -190,7 +190,7 @@ export default function FeaturedProjects({
       ) : null}
 
       <div
-        className={`featured-turn relative ${portfolioSpaceNudge}`}
+        className={`featured-turn portfolio-stretched-link-host relative ${portfolioSpaceNudge}`}
         data-featured-pause=""
         onMouseEnter={pause}
         onMouseLeave={resumeUnlessMovingToPauseTarget}
@@ -203,7 +203,7 @@ export default function FeaturedProjects({
           onBlur={resumeUnlessMovingToPauseTarget}
         />
         <div
-          className={`relative z-0 grid gap-4 ${
+          className={`grid gap-4 ${
             shownPhotos.length > 0
               ? 'sm:grid-cols-[minmax(0,3fr)_minmax(0,5fr)] sm:items-start sm:gap-3.5'
               : ''
@@ -267,7 +267,7 @@ function FeaturedProgress({
   return (
     /* 7px visual gap to the photo; the bars themselves are 13×2.5px.
        The button's hit area extends around the bar without changing that gap. */
-    <div className={`${portfolioSpaceTight} flex justify-center gap-[3px]`}>
+    <div className={`${portfolioSpaceTight} portfolio-stretched-link-interactive flex justify-center gap-[3px]`}>
       {projects.map((project, i) => {
         const active = i === index % count
         return (
@@ -277,7 +277,7 @@ function FeaturedProgress({
             aria-label={project.name}
             aria-current={active ? 'true' : undefined}
             onClick={() => onGoTo(i)}
-            className="group relative z-[2] h-[2.5px] w-[13px] after:absolute after:-inset-y-2 after:-inset-x-px"
+            className="group relative h-[2.5px] w-[13px] after:absolute after:-inset-y-2 after:-inset-x-px"
           >
             <span className="relative block h-full w-full overflow-hidden rounded-[1px] bg-ink/15 group-hover:bg-ink/30">
               {active ? (

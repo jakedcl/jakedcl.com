@@ -585,17 +585,45 @@ body::before {
   }
 }
 
-/* Stretched overlay for card/row click-through; nested controls sit above (z-index). */
+/* Stretched overlay for card/row click-through. The link sits under the surface
+   layer so action buttons receive clicks; pointer-events pass through the
+   surface except .portfolio-stretched-link-interactive islands. */
+.portfolio-stretched-link-host {
+  position: relative;
+}
+
 .portfolio-stretched-link {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 0;
   border-radius: 0.125rem;
+}
+
+.portfolio-stretched-link-host > .portfolio-stretched-link ~ * {
+  position: relative;
+  z-index: 1;
+}
+
+.portfolio-stretched-link-host .project-row-copy,
+.portfolio-stretched-link-host .project-row-copy *,
+.portfolio-stretched-link-host .project-row-photo,
+.portfolio-stretched-link-host .project-row-photo *,
+.portfolio-stretched-link-host .featured-media,
+.portfolio-stretched-link-host .featured-media *,
+.portfolio-stretched-link-host .featured-copy,
+.portfolio-stretched-link-host .featured-copy * {
+  pointer-events: none;
+}
+
+.portfolio-stretched-link-host .portfolio-stretched-link-interactive,
+.portfolio-stretched-link-host .portfolio-stretched-link-interactive * {
+  pointer-events: auto;
 }
 
 .portfolio-stretched-link:focus-visible {
   outline: 2px solid var(--signal-blue);
   outline-offset: 3px;
+  z-index: 2;
 }
 
 .portfolio-shell .featured-turn:has(.portfolio-stretched-link:hover) .featured-card-title,
