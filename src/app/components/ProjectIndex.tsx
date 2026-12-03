@@ -8,36 +8,70 @@ import {
   portfolioSpaceTight,
   portfolioTextPrimary,
 } from '@/lib/portfolioUi'
+import type { ProjectPageAction } from './ProjectPageActions'
 import PhotoRotator from './PhotoRotator'
 import ProjectPageActions from './ProjectPageActions'
 
-function RowContent({ project }: { project: Project }) {
+function ProjectRowCopy({ project }: { project: Project }) {
   const nameId = `project-${project._id}-name`
   const descriptionId = `project-${project._id}-description`
   return (
-    <>
-      <div className="min-w-0 flex-1">
+    <div className="min-w-0">
+      <p
+        id={nameId}
+        className={`${contentLinkMarkClass} font-medium ${portfolioTextPrimary} underline decoration-ink/30 underline-offset-[3px]`}
+      >
+        {project.name}
+      </p>
+      {project.description ? (
         <p
-          id={nameId}
-          className={`${contentLinkMarkClass} font-medium ${portfolioTextPrimary} underline decoration-ink/30 underline-offset-[3px]`}
+          id={descriptionId}
+          className={`line-clamp-4 ${portfolioBodySecondary} ${portfolioSpaceTight}`}
         >
-          {project.name}
+          {project.description}
         </p>
-        {project.description ? (
-          <p
-            id={descriptionId}
-            className={`line-clamp-4 ${portfolioBodySecondary} ${portfolioSpaceTight}`}
-          >
-            {project.description}
-          </p>
-        ) : null}
-      </div>
-      {project.photos.length > 0 ? (
-        <div className="w-[7rem] shrink-0 sm:w-[11rem]">
-          <PhotoRotator photos={project.photos} sizes="(min-width: 640px) 11rem, 7rem" />
-        </div>
       ) : null}
-    </>
+    </div>
+  )
+}
+
+function ProjectRowMedia({ project }: { project: Project }) {
+  if (project.photos.length === 0) return null
+  return (
+    <div className="project-row-photo w-[7rem] shrink-0 sm:w-[11rem]">
+      <PhotoRotator photos={project.photos} sizes="(min-width: 640px) 11rem, 7rem" />
+    </div>
+  )
+}
+
+function ProjectRowLayout({
+  project,
+  visit,
+  github,
+  newTabNote,
+}: {
+  project: Project
+  visit: ProjectPageAction | null
+  github: ProjectPageAction | null
+  newTabNote: string
+}) {
+  const hasPhoto = project.photos.length > 0
+  const gridClass = hasPhoto
+    ? 'project-row-with-photo'
+    : 'project-row-no-photo'
+
+  return (
+    <div className={`project-row-layout ${gridClass} relative z-0 gap-y-3 sm:items-center`}>
+      <ProjectRowCopy project={project} />
+      <div className="project-row-trailing flex items-center justify-start gap-3 sm:contents">
+        <div className="project-row-actions-slot relative z-[2] flex items-center justify-start">
+          {visit || github ? (
+            <ProjectPageActions visit={visit} github={github} newTabNote={newTabNote} />
+          ) : null}
+        </div>
+        {hasPhoto ? <ProjectRowMedia project={project} /> : null}
+      </div>
+    </div>
   )
 }
 
@@ -65,17 +99,12 @@ function ProjectRow({
     return (
       <li>
         <div className={rowShell}>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-6">
-            <RowContent project={project} />
-            {visit || github ? (
-              <ProjectPageActions
-                className="relative z-[2] shrink-0 self-end sm:self-center sm:ml-auto"
-                visit={visit}
-                github={github}
-                newTabNote={newTabNote}
-              />
-            ) : null}
-          </div>
+          <ProjectRowLayout
+            project={project}
+            visit={visit}
+            github={github}
+            newTabNote={newTabNote}
+          />
         </div>
       </li>
     )
@@ -90,17 +119,12 @@ function ProjectRow({
           {...(project.description ? { 'aria-describedby': descriptionId } : {})}
           className="portfolio-stretched-link"
         />
-        <div className="relative z-0 flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-6">
-          <RowContent project={project} />
-          {visit || github ? (
-            <ProjectPageActions
-              className="relative z-[2] shrink-0 self-end sm:self-center sm:ml-auto"
-              visit={visit}
-              github={github}
-              newTabNote={newTabNote}
-            />
-          ) : null}
-        </div>
+        <ProjectRowLayout
+          project={project}
+          visit={visit}
+          github={github}
+          newTabNote={newTabNote}
+        />
       </div>
     </li>
   )
