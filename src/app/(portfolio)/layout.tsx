@@ -16,7 +16,7 @@ export default async function PortfolioLayout({
   return (
     <div className="portfolio-shell min-h-screen bg-background text-ink">
       <main
-        className={`portfolio-main ${portfolioSpaceMainTop} mx-auto w-full max-w-2xl px-5 pb-16`}
+        className={`portfolio-main ${portfolioSpaceMainTop} mx-auto w-full max-w-2xl px-5`}
       >
         <PortfolioChrome
           heroTitle={site.bigTitle}
