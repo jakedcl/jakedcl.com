@@ -112,16 +112,10 @@ body::before {
   letter-spacing: -0.03em;
   line-height: 1;
   /* Room on the right for the net globe, which sits on the ink rule. Lines gather at the bottom. */
-  --intro-globe: 56px;
+  --intro-globe: 1.3em;
   padding-right: calc(var(--intro-globe) + 0.5rem);
   min-height: calc(var(--intro-globe) + 3px);
   align-content: flex-end;
-}
-
-@media (min-width: 640px) {
-  .intro-name {
-    --intro-globe: 72px;
-  }
 }
 
 .intro-globe {
@@ -757,33 +751,21 @@ body::before {
   }
 }
 
-.site-footer-mark {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 0.75rem;
-}
-
-.site-footer-mark__link {
+.footer-marquee__mark {
   display: block;
-  opacity: 0.7;
+  opacity: 0.8;
   transition: opacity 0.15s ease;
 }
 
-.site-footer-mark__link:hover,
-.site-footer-mark__link:focus-visible {
-  opacity: 0.92;
+.footer-marquee__mark:hover,
+.footer-marquee__mark:focus-visible {
+  opacity: 1;
 }
 
-.site-footer-mark__link:focus-visible {
-  outline: 2px solid var(--signal-blue);
-  outline-offset: 3px;
-  border-radius: 2px;
-}
-
-.site-footer-mark__img {
+.footer-marquee__mark-img {
   display: block;
-  width: clamp(2.75rem, 3.5vw + 1.25rem, 4rem);
-  height: auto;
+  width: auto;
+  height: 1.7em;
 }
 
 @media (min-width: 640px) {
