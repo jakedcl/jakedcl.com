@@ -133,17 +133,17 @@ export const projectsPageType = defineType({
     pageName('Work'),
     defineField({
       name: 'visitSiteLabel',
-      title: 'Visit site link label',
+      title: 'Visit button label',
       type: 'string',
       fieldset: 'projectPage',
-      description: 'The label for each work item\'s live-site link, e.g. Visit site.',
+      description: 'The visible label on each work item page\'s Visit button (top right). Shown only when that item has a live site URL.',
     }),
     defineField({
       name: 'sourceLabel',
-      title: 'GitHub source link label',
+      title: 'GitHub button label',
       type: 'string',
       fieldset: 'projectPage',
-      description: 'The label for each work item\'s GitHub source link, e.g. GitHub source.',
+      description: 'Accessible name for each work item page\'s GitHub icon button (top right). Shown only when that item has a GitHub source URL.',
     }),
     defineField({
       name: 'galleryAriaLabel',

@@ -323,32 +323,63 @@ export async function getHome(): Promise<Home> {
   }
 }
 
-export type ProjectRow = {_id: string; name: string; slug: string; description: string; photos: Image[]}
+export type ProjectRow = {
+  _id: string
+  name: string
+  slug: string
+  description: string
+  link: string
+  githubUrl: string
+  photos: Image[]
+}
 
-export type ProjectsPage = {loadError: boolean; pageName: string; seo: Seo; projects: ProjectRow[]}
+export type ProjectsPage = {
+  loadError: boolean
+  pageName: string
+  seo: Seo
+  visitSiteLabel: string
+  sourceLabel: string
+  projects: ProjectRow[]
+}
 
 export async function getProjectsPage(): Promise<ProjectsPage> {
   try {
     const raw = await sanityFetch<{
-      page?: {pageName?: string | null; seo?: Raw<Seo> | null} | null
+      page?: {
+        pageName?: string | null
+        visitSiteLabel?: string | null
+        sourceLabel?: string | null
+        seo?: Raw<Seo> | null
+      } | null
       projects?: RawProject[] | null
     }>(projectsPageQuery)
     return {
       loadError: false,
       pageName: text(raw.page?.pageName),
       seo: seoFrom(raw.page?.seo),
+      visitSiteLabel: text(raw.page?.visitSiteLabel),
+      sourceLabel: text(raw.page?.sourceLabel),
       projects: (raw.projects ?? [])
         .map((p) => ({
           _id: p._id,
           name: text(p.name),
           slug: slugFrom(p.slug),
           description: text(p.description),
+          link: safeHttpUrlAsTyped(p.link),
+          githubUrl: safeHttpUrlAsTyped(p.githubUrl),
           photos: imagesFrom(p.photos),
         }))
         .filter((p) => p.name),
     }
   } catch {
-    return {loadError: true, pageName: '', seo: EMPTY_SEO, projects: []}
+    return {
+      loadError: true,
+      pageName: '',
+      seo: EMPTY_SEO,
+      visitSiteLabel: '',
+      sourceLabel: '',
+      projects: [],
+    }
   }
 }
 

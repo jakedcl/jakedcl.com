@@ -69,12 +69,19 @@ export const homeQuery = defineQuery(`*[_id == "homePage"][0]{
 }`)
 
 export const projectsPageQuery = defineQuery(`{
-  "page": *[_id == "projectsPage"][0]{ pageName, ${seo} },
+  "page": *[_id == "projectsPage"][0]{
+    pageName,
+    visitSiteLabel,
+    sourceLabel,
+    ${seo}
+  },
   "projects": *[_type == "project"] | order(orderRank asc){
     _id,
     name,
     "slug": slug.current,
     description,
+    link,
+    githubUrl,
     ${photos}
   }
 }`)
