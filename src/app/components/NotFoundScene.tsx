@@ -81,7 +81,7 @@ export default function NotFoundScene({
       if (!ctx) return
       ctx.clearRect(0, 0, w, h)
       const spin = GLOBE.spin + (reduced ? 0 : now * GLOBE.slowSpinPerMs * 0.6)
-      drawScatter(ctx, scene, w / 2, h / 2, Math.min(w, h) * 0.27, spin % TAU)
+      drawScatter(ctx, scene, w / 2, h * 0.42, Math.min(w, h) * 0.27, spin % TAU)
     }
 
     function frame(now: number) {

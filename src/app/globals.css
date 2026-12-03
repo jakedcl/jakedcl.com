@@ -939,7 +939,7 @@ body::before {
   inset: 0;
   display: grid;
   place-items: center;
-  padding-bottom: 14vh;
+  padding-bottom: 24vh;
   pointer-events: none;
 }
 
