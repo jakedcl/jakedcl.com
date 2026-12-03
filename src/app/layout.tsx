@@ -3,8 +3,8 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Bricolage_Grotesque, IBM_Plex_Mono, Syne } from "next/font/google";
 import { getSite } from "@/lib/content";
-import { faviconUrl } from "@/lib/favicon";
 import { pageMetadata } from "@/lib/metadata";
+import { metadataBaseUrl } from "@/lib/safeWeb";
 import LinkHoverCycle from "@/app/components/LinkHoverCycle";
 import "./globals.css";
 
@@ -50,21 +50,22 @@ export async function generateMetadata(): Promise<Metadata> {
     "max-video-preview": -1,
   };
 
+  const metadataBase = metadataBaseUrl(site.siteUrl)
+
   return {
-    ...(site.siteUrl ? { metadataBase: new URL(site.siteUrl) } : {}),
+    ...(metadataBase ? { metadataBase } : {}),
     ...page,
     ...(site.keywords.length > 0 ? { keywords: site.keywords } : {}),
     ...(site.author ? { authors: [{ name: site.author }], creator: site.author } : {}),
     ...(site.category ? { category: site.category } : {}),
-    ...(site.faviconUrl
-      ? {
-          icons: {
-            icon: [{ url: faviconUrl(site.faviconUrl), type: "image/png", sizes: "32x32" }],
-            apple: [{ url: "/apple-icon", type: "image/png" }],
-            shortcut: [faviconUrl(site.faviconUrl)],
-          },
-        }
-      : {}),
+    icons: {
+      icon: [
+        { url: "/favicon-16.png", type: "image/png", sizes: "16x16" },
+        { url: "/favicon.ico", type: "image/png", sizes: "32x32" },
+      ],
+      apple: [{ url: "/apple-icon", type: "image/png" }],
+      shortcut: ["/favicon.ico"],
+    },
     robots: site.allowIndexing
       ? { index: true, follow: true, googleBot }
       : { index: false, follow: false },

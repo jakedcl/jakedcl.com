@@ -1,5 +1,11 @@
 import type {PortableTextBlock} from 'next-sanity'
 
+import {
+  safeAbsoluteHttpUrl,
+  safeHttpUrl,
+  safeHttpUrlAsTyped,
+  sanitizeHref,
+} from '@/lib/safeWeb'
 import {type SectionSlug, SECTION_SLUGS} from '@/lib/routes'
 import {sanityFetch} from '@/sanity/lib/fetch'
 import {
@@ -43,6 +49,8 @@ export type Site = {
   notFoundTitle: string
   notFoundBody: string
   notFoundLinkLabel: string
+  notFoundHint: string
+  photosNavLabel: string
   nav: NavLabels
   siteUrl: string
   allowIndexing: boolean
@@ -57,7 +65,6 @@ export type Site = {
   cardTopLine: string
   cardGreenWord: string
   cardBottomLine: string
-  faviconUrl: string
   appName: string
   appShortName: string
   appDescription: string
@@ -72,34 +79,13 @@ function texts(value: Array<string | null> | null | undefined): string[] {
   return (value ?? []).map((item) => text(item)).filter(Boolean)
 }
 
-export function httpUrl(value: string | null | undefined): string {
-  if (!value) return ''
-  try {
-    const url = new URL(value)
-    return url.protocol === 'https:' || url.protocol === 'http:' ? url.toString() : ''
-  } catch {
-    return ''
-  }
-}
+export {safeHttpUrl as httpUrl}
 
-/** Same check as httpUrl, but keeps the address exactly as typed. */
-function httpUrlAsTyped(value: string | null | undefined): string {
-  return httpUrl(value) ? text(value) : ''
-}
-
-function safeHref(value: string | null | undefined): string {
-  if (!value) return ''
-  try {
-    const url = new URL(value)
-    return ['http:', 'https:', 'mailto:', 'tel:'].includes(url.protocol) ? url.toString() : ''
-  } catch {
-    return ''
-  }
-}
+const httpUrl = safeHttpUrl
 
 /** Site address without a trailing slash, e.g. https://jakedcl.com */
 function siteUrlFrom(value: string | null | undefined): string {
-  return httpUrl(value).replace(/\/+$/, '')
+  return safeAbsoluteHttpUrl(value)
 }
 
 type RawImage = (Raw<{url: string; alt: string; caption: string; width: number; height: number}> & {
@@ -156,7 +142,7 @@ function linksFrom(value: Array<Raw<Link>> | null | undefined): Link[] {
   const items: Link[] = []
   for (const item of value ?? []) {
     const label = text(item.label)
-    const href = safeHref(item.href)
+    const href = sanitizeHref(item.href)
     if (label && href) items.push({_key: item._key ?? undefined, label, href})
   }
   return items
@@ -196,7 +182,9 @@ const EMPTY_SITE: Site = {
   notFoundTitle: '',
   notFoundBody: '',
   notFoundLinkLabel: '',
-  nav: {work: '', experience: '', skills: '', about: '', photos: ''},
+  notFoundHint: '',
+  photosNavLabel: '',
+  nav: {work: '', experience: '', skills: '', about: ''},
   siteUrl: '',
   allowIndexing: false,
   hiddenPaths: [],
@@ -210,7 +198,6 @@ const EMPTY_SITE: Site = {
   cardTopLine: '',
   cardGreenWord: '',
   cardBottomLine: '',
-  faviconUrl: '',
   appName: '',
   appShortName: '',
   appDescription: '',
@@ -224,8 +211,8 @@ type RawSite = {
     experience?: string | null
     skills?: string | null
     about?: string | null
-    photos?: string | null
   }> | null
+  photosNav?: Raw<{label?: string | null}> | null
   seo?: (Raw<Omit<Site, 'shareImage' | 'hiddenPaths' | 'keywords'>> & {
     shareImage?: RawImage
     hiddenPaths?: Array<string | null> | null
@@ -260,6 +247,8 @@ export async function getSite(): Promise<Site> {
     notFoundTitle: text(g.notFoundTitle),
     notFoundBody: text(g.notFoundBody),
     notFoundLinkLabel: text(g.notFoundLinkLabel),
+    notFoundHint: text(g.notFoundHint),
+    photosNavLabel: text(raw?.photosNav?.label),
     nav,
     siteUrl: siteUrlFrom(s.siteUrl),
     allowIndexing: s.allowIndexing === true,
@@ -274,7 +263,6 @@ export async function getSite(): Promise<Site> {
     cardTopLine: text(s.cardTopLine),
     cardGreenWord: text(s.cardGreenWord),
     cardBottomLine: text(s.cardBottomLine),
-    faviconUrl: httpUrl(s.faviconUrl),
     appName: text(s.appName),
     appShortName: text(s.appShortName),
     appDescription: text(s.appDescription),
@@ -427,8 +415,8 @@ export async function getProjectPage(slug: string): Promise<ProjectPage> {
         name,
         slug: projectSlug,
         description: text(p.description),
-        link: httpUrlAsTyped(p.link),
-        githubUrl: httpUrlAsTyped(p.githubUrl),
+        link: safeHttpUrlAsTyped(p.link),
+        githubUrl: safeHttpUrlAsTyped(p.githubUrl),
         photos: imagesFrom(p.photos),
         details: richTextFrom(p.details),
         seo: seoFrom(p.seo),
@@ -619,10 +607,14 @@ export type PathLookup = {
 }
 
 export async function getPathLookup(): Promise<PathLookup> {
-  const raw = await sanityFetch<PathLookupQueryResult>(pathLookupQuery)
-  return {
-    rules: (raw.rules ?? [])
-      .map((r) => ({from: text(r.from), to: text(r.to), permanent: r.permanent === true}))
-      .filter((r) => r.from && r.to),
+  try {
+    const raw = await sanityFetch<PathLookupQueryResult>(pathLookupQuery)
+    return {
+      rules: (raw.rules ?? [])
+        .map((r) => ({from: text(r.from), to: text(r.to), permanent: r.permanent === true}))
+        .filter((r) => r.from && r.to),
+    }
+  } catch {
+    return {rules: []}
   }
 }

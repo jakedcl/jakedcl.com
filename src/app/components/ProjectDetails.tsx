@@ -1,6 +1,7 @@
 import { PortableText, type PortableTextBlock, type PortableTextComponents } from 'next-sanity'
 
 import { contentLinkClass } from '@/lib/contentLink'
+import { sanitizeHref } from '@/lib/safeWeb'
 import {
   portfolioProse,
   portfolioTextPrimary,
@@ -33,7 +34,7 @@ function components(newTabNote: string): PortableTextComponents {
       ),
       em: ({ children }) => <em>{children}</em>,
       link: ({ children, value }) => {
-        const href = value && typeof value.href === 'string' ? value.href : ''
+        const href = sanitizeHref(value && typeof value.href === 'string' ? value.href : '')
         if (!href) return <>{children}</>
         const external = href.startsWith('http')
         return (

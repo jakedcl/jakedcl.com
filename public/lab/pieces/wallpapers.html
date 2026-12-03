@@ -1,0 +1,39 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Wallpapers</title>
+<meta name=robots content="noindex,nofollow"><link rel=stylesheet href=../lib/shared.css>
+<style>
+main{max-width:1200px;margin:0 auto;padding:80px 20px 80px}
+h1{font-size:clamp(40px,7vw,84px);line-height:.9;letter-spacing:-.04em;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;margin-top:22px;align-items:start}
+figure{margin:0;border:2px solid var(--ink);background:var(--cream)}
+figure canvas{width:100%;height:auto;display:block;border-bottom:2px solid var(--ink)}
+figcaption{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;flex-wrap:wrap}
+.phones{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+</style>
+<body class=scroll>
+<main>
+  <h1>Wallpapers</h1>
+  <p class=note><b>Net</b> is a field of small net globes, each at its own spin, as a 2560×1440 desktop and a 1179×2556 phone wallpaper (the full size downloads; the previews are scaled). The phone version keeps the middle clear for the clock and app icons.</p>
+  <h2 class=mono style="margin-top:28px">Desktop · 2560×1440</h2><div class=grid id=desk></div>
+  <h2 class=mono style="margin-top:28px">Phone · 1179×2556</h2><div class="grid phones" id=phone></div>
+</main>
+<script src=../lib/lab-kit.js></script>
+<script src=../lib/globe-config.js></script><script src=../lib/globe3d.js></script>
+<script>
+const G=Globe3D;
+function rnd(seed){let s=seed>>>0;return()=>((s=(s*1664525+1013904223)>>>0)/4294967296)}
+const DESIGNS={
+ City(x,W,H,phone){x.fillStyle=Kit.CREAM;x.fillRect(0,0,W,H);const r=rnd(5),N=phone?9:16,w=phone?W/(N*.62):W/(N*.98),ox=W/2,oy=phone?H*.58:H*.28;
+   for(let s=0;s<N*2-1;s++)for(let i=0;i<N;i++){const j=s-i;if(j<0||j>=N)continue;const hh=w*(.15+1.6*Math.pow(r(),2.2));Kit.box(x,ox+(i-j)*w/2,oy+(i+j)*w/4,w*.94,hh,Kit.SIG[(i*3+j)%4])}},
+ Net(x,W,H,phone){x.fillStyle=Kit.INK;x.fillRect(0,0,W,H);const r=rnd(9),cell=phone?W/4:W/9,R=cell*.36;
+   for(let y=cell/2;y<H+cell;y+=cell)for(let c=0;c<W/cell+1;c++){const cx=c*cell+((Math.round(y/cell))%2?cell/2:0);if(phone&&y>H*.18&&y<H*.62)continue;
+     const k=Math.floor(r()*4);G.drawGlobe(x,cx,y,R,{...G.PRESETS.full,lw:.09,halo:.03,steps:96,bg:Kit.INK,tilt:G.BRAND.tilt,spin:r()*G.TAU,colors:{lat:[0,1,2,3,4].map(i=>Kit.SIG[(k+i)%4]),lon:[1,2,3,4].map(()=>Kit.CREAM)}})}},
+ Bands(x,W,H,phone){Kit.SIG.forEach((c,i)=>{x.fillStyle=c;phone?x.fillRect(0,i*H/4,W,H/4+1):x.fillRect(i*W/4,0,W/4+1,H)});
+   x.fillStyle=Kit.INK;x.font=`800 ${phone?W*.36:H*.42}px Helvetica,Arial,sans-serif`;x.textBaseline='alphabetic';
+   if(phone){x.fillText('dcl',W*.06,H*.17);x.fillText('dev',W*.06,H*.97)}else{x.fillText('dcl',W*.03,H*.45);x.textAlign='right';x.fillText('dev',W*.97,H*.95);x.textAlign='left'}}};
+function card(where,name,W,H,phone){const f=document.createElement('figure'),c=document.createElement('canvas');c.width=W;c.height=H;DESIGNS[name](c.getContext('2d'),W,H,phone);
+  f.appendChild(c);const cap=document.createElement('figcaption');cap.innerHTML=`<span class=mono>${name}</span>`;const b=document.createElement('button');b.className='btn';b.textContent='Download';
+  b.onclick=()=>Kit.savePNG(c,`jakedcl-wallpaper-${name.toLowerCase()}-${W}x${H}.png`);cap.appendChild(b);f.appendChild(cap);document.getElementById(where).appendChild(f)}
+['Net'].forEach(n=>card('desk',n,2560,1440,false));['Net'].forEach(n=>card('phone',n,1179,2556,true));
+</script>
+<a class=lab-back href=/lab>&larr; Lab</a>
+</html>

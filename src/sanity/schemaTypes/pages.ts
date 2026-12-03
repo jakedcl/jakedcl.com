@@ -65,6 +65,13 @@ export const siteGlobalsType = defineType({
     defineField({name: 'notFoundBody', title: 'Text', type: 'string', fieldset: 'notFound'}),
     defineField({name: 'notFoundLinkLabel', title: 'Link back home', type: 'string', fieldset: 'notFound'}),
     defineField({
+      name: 'notFoundHint',
+      title: 'Hint under the text',
+      type: 'string',
+      fieldset: 'notFound',
+      description: 'Small line that tells people the broken globe can be clicked to put it back together. Also the label for the keyboard button. Leave empty to show no hint.',
+    }),
+    defineField({
       name: 'newTabNote',
       title: 'Note on links that open a new tab',
       type: 'string',
@@ -264,6 +271,14 @@ export const photosPageType = defineType({
   ],
   fields: [
     pageName('Photos'),
+    defineField({
+      name: 'showInMenu',
+      title: 'Show in menu',
+      type: 'boolean',
+      initialValue: false,
+      description:
+        'When on, the Photos button appears in the site menu after About. When off, /photos still works for anyone with the link.',
+    }),
     defineField({
       name: 'intro',
       title: 'Intro',
@@ -496,7 +511,9 @@ export const seoSettingsType = defineType({
       title: 'Browser tab icon (favicon)',
       type: 'image',
       fieldset: 'icons',
-      description: 'A square image. Shown in browser tabs and bookmarks, and on the phone home-screen icon.',
+      // Hidden, data kept: the site now draws its icons from the globe config in code.
+      hidden: true,
+      description: 'No longer used. The browser tab and phone icons are drawn from the globe.',
     }),
     defineField({name: 'appName', title: 'App name', type: 'string', fieldset: 'icons', description: 'Full name when the site is installed as an app.'}),
     defineField({

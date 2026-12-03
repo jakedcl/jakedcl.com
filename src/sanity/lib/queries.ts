@@ -35,20 +35,22 @@ const seo = `seo{ title, description, shareTitle, shareDescription }`
 export const siteQuery = defineQuery(`{
   "globals": *[_id == "siteGlobals"][0]{
     bigTitle, name, tagline, footerLinks[]{ _key, label, href }, newTabNote, navAriaLabel,
-    notFoundTitle, notFoundBody, notFoundLinkLabel
+    notFoundTitle, notFoundBody, notFoundLinkLabel, notFoundHint
   },
   "nav": {
     "projects": *[_id == "projectsPage"][0].pageName,
     "experience": *[_id == "experiencePage"][0].pageName,
     "skills": *[_id == "skillsPage"][0].pageName,
-    "about": *[_id == "aboutPage"][0].pageName,
-    "photos": *[_id == "photosPage"][0].pageName
+    "about": *[_id == "aboutPage"][0].pageName
+  },
+  "photosNav": *[_id == "photosPage"][0]{
+    "label": select(showInMenu == true => pageName, null)
   },
   "seo": *[_id == "seoSettings"][0]{
     siteUrl, allowIndexing, hiddenPaths, personSummary, keywords, author, category,
     siteName, "shareImage": shareImage${image}, shareImageAlt,
     cardTopLine, cardGreenWord, cardBottomLine,
-    "faviconUrl": favicon.asset->url, appName, appShortName, appDescription
+    appName, appShortName, appDescription
   },
   "homeSeo": *[_id == "homePage"][0].${seo}
 }`)

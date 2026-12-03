@@ -11,12 +11,15 @@ export const revalidate = 60
 
 export async function generateMetadata(): Promise<Metadata> {
   const [site, page] = await Promise.all([getSite(), getPhotosPage()])
-  return pageMetadata(site, page.seo, '/photos')
+  return {
+    ...pageMetadata(site, page.seo, '/photos'),
+    robots: {index: false, follow: false},
+  }
 }
 
 export default async function PhotosPage() {
   const [site, page] = await Promise.all([getSite(), getPhotosPage()])
-  if (!page.loadError && !page.pageName) notFound()
+  if (!page.loadError && page.photos.length === 0) notFound()
 
   const labels = page.labels
 

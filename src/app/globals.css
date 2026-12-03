@@ -111,8 +111,21 @@ body::before {
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1;
-  /* Hold the final line height while letters are still hidden. */
-  min-height: 1.2em;
+  /* Room on the right for the net globe, which sits on the ink rule. Lines gather at the bottom. */
+  --intro-globe: 1.3em;
+  padding-right: calc(var(--intro-globe) + 0.5rem);
+  min-height: calc(var(--intro-globe) + 3px);
+  align-content: flex-end;
+}
+
+.intro-globe {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: calc(3px + 0.22em);
+  width: var(--intro-globe);
+  height: var(--intro-globe);
+  pointer-events: none;
 }
 
 .intro-name--compact {
@@ -588,7 +601,7 @@ body::before {
   flex: 1 0 auto;
   display: flex;
   flex-direction: column;
-  padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+  padding-bottom: 0;
 }
 
 
@@ -808,46 +821,119 @@ body::before {
   padding-top: 0.75rem;
 }
 
-.site-footer-row {
+/* Footer links run across the full window width, outside the 42rem column. */
+.portfolio-shell {
+  overflow-x: clip;
+}
+
+.footer-marquee {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  overflow: hidden;
+  border-top: 3px solid var(--ink);
+  padding: 0.6rem 0 calc(0.7rem + env(safe-area-inset-bottom, 0px));
+}
+
+.footer-marquee__row {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1rem;
+  width: max-content;
 }
 
-.site-footer-links {
-  flex: 1 1 auto;
-  min-width: 0;
+.footer-marquee__group,
+.footer-marquee__set {
+  display: flex;
   margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.site-footer-mark {
-  flex: 0 0 auto;
-  margin-left: auto;
+.footer-marquee__item {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  padding-right: 0.45em;
+  font-family: var(--font-display);
+  font-size: clamp(0.9rem, 0.55rem + 1.3vw, 1.5rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
 }
 
-.site-footer-mark__link {
+.footer-marquee__link {
+  white-space: nowrap;
+  color: var(--ink);
+  text-decoration: none;
+  transition: color 0.15s;
+}
+
+.footer-marquee__link--outline:not(
+  [href^="tel:" i],
+  [href^="https://linkedin.com/" i],
+  [href^="https://www.linkedin.com/" i]
+) {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--ink);
+}
+
+.footer-marquee__link[href^="tel:" i] {
+  translate: 0 -0.15em;
+}
+
+.footer-marquee__link:hover,
+.footer-marquee__link:focus-visible {
+  color: var(--marquee-hover, var(--signal-yellow));
+  -webkit-text-stroke: 1.5px var(--ink);
+}
+
+@keyframes footer-marquee-slide {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .footer-marquee__row {
+    animation: footer-marquee-slide var(--marquee-duration, 40s) linear infinite;
+  }
+
+  .footer-marquee__row:hover,
+  .footer-marquee__row:focus-within {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-marquee__row {
+    width: auto;
+    padding: 0 1.25rem;
+  }
+
+  .footer-marquee__group {
+    flex-wrap: wrap;
+    row-gap: 0.4em;
+  }
+
+  .footer-marquee__group--repeat,
+  .footer-marquee__set[aria-hidden] {
+    display: none;
+  }
+}
+
+.footer-marquee__mark {
   display: block;
-  opacity: 0.7;
+  opacity: 0.8;
   transition: opacity 0.15s ease;
 }
 
-.site-footer-mark__link:hover,
-.site-footer-mark__link:focus-visible {
-  opacity: 0.92;
+.footer-marquee__mark:hover,
+.footer-marquee__mark:focus-visible {
+  opacity: 1;
 }
 
-.site-footer-mark__link:focus-visible {
-  outline: 2px solid var(--signal-blue);
-  outline-offset: 3px;
-  border-radius: 2px;
-}
-
-.site-footer-mark__img {
+.footer-marquee__mark-img {
   display: block;
-  width: clamp(2.75rem, 3.5vw + 1.25rem, 4rem);
-  height: auto;
+  width: auto;
+  height: 1.7em;
 }
 
 @media (min-width: 640px) {
@@ -971,11 +1057,6 @@ body::before {
   cursor: default;
 }
 
-@media (min-width: 640px) {
-  .portfolio-shell:has(.home-fit) > main.portfolio-main {
-    padding-bottom: 3rem;
-  }
-}
 
 @media (min-width: 640px) and (max-height: 840px) {
   .home-fit .featured-pitch {
@@ -991,4 +1072,65 @@ body::before {
     margin-top: 0.35rem;
   }
 
+}
+
+/* 404 page: four color plates of "404", the broken globe in front, text that inverts over dark rings. */
+.not-found-scene {
+  isolation: isolate;
+}
+
+.not-found-plates {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-bottom: 24vh;
+  pointer-events: none;
+}
+
+.not-found-plate {
+  grid-area: 1 / 1;
+  font-family: var(--font-display);
+  font-size: min(30vw, 50vh);
+  font-weight: 800;
+  letter-spacing: -0.07em;
+  line-height: 0.8;
+  mix-blend-mode: multiply;
+  user-select: none;
+}
+
+.not-found-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* White text with a difference blend reads dark on the cream page and turns light over black rings. */
+.not-found-text {
+  position: relative;
+  z-index: 2;
+  color: #fff;
+  mix-blend-mode: difference;
+}
+
+.not-found-text .content-link,
+.not-found-text p {
+  color: #fff;
+}
+
+.not-found-text a {
+  text-decoration-color: currentColor;
+}
+
+.not-found-hint {
+  display: block;
+  margin: 1.25rem auto 0;
+  color: #fff;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
 }

@@ -1,0 +1,46 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Email Signature</title>
+<meta name=robots content="noindex,nofollow"><link rel=stylesheet href=../lib/shared.css>
+<style>
+main{max-width:900px;margin:0 auto;padding:60px 20px 60px;display:grid;gap:16px}
+h1{font-size:clamp(40px,7vw,84px);line-height:.9;letter-spacing:-.04em;margin:0}
+.mail{border:2px solid var(--ink);background:#fff;padding:22px;font:15px/1.5 -apple-system,Helvetica,Arial,sans-serif;color:#222}
+.mail .body{margin-bottom:18px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+label{display:flex;gap:8px;align-items:center}
+input[type=text]{font:15px Helvetica,Arial,sans-serif;border:1.5px solid var(--ink);background:var(--cream);padding:7px 9px;width:220px}
+input.wide{width:min(100%,420px)}
+textarea{width:100%;height:150px;font:12px ui-monospace,Menlo,monospace;border:1.5px solid var(--ink);background:var(--cream);padding:8px}
+</style>
+<body class=scroll>
+<main>
+  <h1>Email Signature</h1>
+  <div class=row>
+    <label class=mono>Name <input type=text id=n value="Jake DCL"></label>
+    <label class=mono>Line <input type=text id=l value="dcldev.com"></label>
+    <label class=mono>Phone <input type=text id=p value=""></label>
+  </div>
+  <div class=row><label class=mono>Image URL <input class=wide type=text id=u value="https://jakedcl.com/lab/email/globe-128.png"></label></div>
+  <div class=mail aria-label="Preview inside an email"><div class=body>Thanks, talk soon.</div><div id=sig></div></div>
+  <div class=row><button class=btn id=copy>Copy signature HTML</button><button class=btn id=dl>Download globe-128.png</button><span class=mono id=msg></span></div>
+  <textarea id=html readonly aria-label="Signature HTML"></textarea>
+  <p class=note>Built the way email clients can read it: a plain table with inline styles, <b>live text</b> for your name, address and phone (so it shows even when images are blocked, and screen readers read it), and the four color bars as table cells, not images. The only picture is the small globe, and it must be a normal https image link: Gmail, Outlook and Apple Mail all block pasted data images. The Image URL above points at a copy of the globe hosted on jakedcl.com. Paste the HTML into your mail app's signature settings (Gmail: Settings, Signature, paste with the HTML copied; Outlook and Apple Mail: paste the rendered signature from the preview above).</p>
+</main>
+<script src=../lib/lab-kit.js></script>
+<script src=../lib/globe-config.js></script><script src=../lib/globe3d.js></script>
+<script>
+const G=Globe3D,M=G.MASTER,$=id=>document.getElementById(id),esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const globe=document.createElement('canvas');globe.width=globe.height=128;G.drawGlobe(globe.getContext('2d'),64,64,56,{...G.PRESETS.full,lw:.085,halo:.035,bg:'#ffffff',tilt:M.tilt,spin:M.spin,colors:M.colors});
+function build(preview){const src=preview?globe.toDataURL('image/png'):$('u').value,ph=$('p').value.trim();
+ return `<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="font-family:Helvetica,Arial,sans-serif;color:#0a0a0a"><tr>
+<td style="padding-right:14px;vertical-align:middle"><img src="${esc(src)}" width="64" height="64" alt="dcldev globe" style="display:block;border:0;width:64px;height:64px"></td>
+<td style="vertical-align:middle"><div style="font-size:20px;line-height:24px;font-weight:bold">${esc($('n').value)}</div>
+<div style="font-size:13px;line-height:18px;font-family:Helvetica,Arial,sans-serif"><a href="https://${esc($('l').value)}" style="color:#0a0a0a;text-decoration:none;font-weight:bold">${esc($('l').value)}</a>${ph?' &nbsp;&middot;&nbsp; '+esc(ph):''}</div>
+<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="margin-top:8px"><tr><td width="32" height="5" bgcolor="#f5c518" style="font-size:0;line-height:0">&nbsp;</td><td width="32" height="5" bgcolor="#0066ff" style="font-size:0;line-height:0">&nbsp;</td><td width="32" height="5" bgcolor="#e10600" style="font-size:0;line-height:0">&nbsp;</td><td width="32" height="5" bgcolor="#00a651" style="font-size:0;line-height:0">&nbsp;</td></tr></table></td></tr></table>`}
+function draw(){$('sig').innerHTML=build(true);$('html').value=build(false)}
+['n','l','p','u'].forEach(id=>$(id).addEventListener('input',draw));
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('html').value);$('msg').textContent='Copied.'}catch(e){$('html').select();$('msg').textContent='Copy blocked: the HTML is selected, copy by hand.'}};
+$('dl').onclick=()=>Kit.savePNG(globe,'globe-128.png');
+draw();
+</script>
+<a class=lab-back href=/lab>&larr; Lab</a>
+</html>

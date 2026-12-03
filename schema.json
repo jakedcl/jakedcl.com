@@ -1317,6 +1317,13 @@
         },
         "optional": true
       },
+      "showInMenu": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "boolean"
+        },
+        "optional": true
+      },
       "intro": {
         "type": "objectAttribute",
         "value": {
@@ -2246,6 +2253,13 @@
         "optional": true
       },
       "notFoundLinkLabel": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": true
+      },
+      "notFoundHint": {
         "type": "objectAttribute",
         "value": {
           "type": "string"

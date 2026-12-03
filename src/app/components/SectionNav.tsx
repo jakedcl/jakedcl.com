@@ -13,8 +13,7 @@ import {
   portfolioTypeNav,
   portfolioTypeUi,
 } from '@/lib/portfolioUi'
-import type { SectionSlug } from '@/lib/routes'
-import type { SectionNavItem } from '@/lib/sections'
+import type { NavMenuSlug, SectionNavItem } from '@/lib/sections'
 
 const rowLinkBase = `section-nav-link ${portfolioTypeNav} ${portfolioTextPrimary} underline underline-offset-[4px] decoration-2 transition-colors`
 
@@ -70,7 +69,7 @@ export default function SectionNav({
   ariaLabel,
 }: {
   items: SectionNavItem[]
-  active?: SectionSlug
+  active?: NavMenuSlug
   ariaLabel: string
 }) {
   const pathname = usePathname()
