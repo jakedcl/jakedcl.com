@@ -1,0 +1,83 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Favicon &amp; Tab</title>
+<link id=ico rel=icon href="../favicon/globe-32.png">
+<link rel=stylesheet href=../lib/shared.css>
+<style>
+html,body{overflow:auto;height:auto;min-height:100%}
+main{max-width:900px;margin:0 auto;padding:80px 20px 80px;display:grid;gap:20px}
+h1{margin:0;font-size:clamp(40px,7vw,84px);line-height:.9;letter-spacing:-.04em}
+.mono{font:12px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase}
+.tabs{display:grid;gap:10px}
+.tab{display:flex;align-items:center;gap:10px;background:#e4dfd3;border:1.5px solid var(--ink);border-bottom:0;border-radius:10px 10px 0 0;padding:9px 14px;width:min(100%,280px);font:13px Helvetica,Arial,sans-serif}
+.tab canvas{width:16px;height:16px;image-rendering:pixelated}
+.big{display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap}
+.big figure{margin:0;display:grid;gap:6px}.big canvas{image-rendering:pixelated;border:1.5px solid var(--ink);display:block}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row button{font:12px ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.06em;background:var(--cream);color:var(--ink);border:1.5px solid var(--ink);padding:8px 12px;cursor:pointer}
+.row button:hover{background:var(--y)}.row button.on{background:var(--ink);color:var(--cream)}
+.note{max-width:70ch;line-height:1.5;margin:0}
+.log{min-height:1.2em}
+</style>
+<main>
+  <h1>Favicon &amp; tab</h1>
+  <div class=tabs>
+    <span class=mono>Your tab right now (open this piece alone to see the real tab change)</span>
+    <div class=tab><canvas id=t16 width=16 height=16></canvas><span id=ttl>Favicon &amp; tab</span></div>
+  </div>
+  <div class=big>
+    <figure><span class=mono>128</span><canvas id=p128 width=128 height=128 style="width:128px;height:128px"></canvas></figure>
+    <figure><span class=mono>64</span><canvas id=p64 width=64 height=64 style="width:64px;height:64px"></canvas></figure>
+    <figure><span class=mono>32 px</span><canvas id=p32 width=32 height=32 style="width:32px;height:32px"></canvas></figure>
+    <figure><span class=mono>32 × 6</span><canvas id=z32 width=192 height=192></canvas></figure>
+    <figure><span class=mono>16 × 12</span><canvas id=z16 width=192 height=192></canvas></figure>
+  </div>
+  <div class=row id=modes>
+    <button data-m=still class=on>Still</button>
+    <button data-m=loading>Loading (spins 3s)</button>
+    <button data-m=away>When I switch tabs</button>
+    <button data-m=reading>As I scroll</button>
+    <button data-m=typed>Typed title</button>
+  </div>
+  <p class="mono log" id=log></p>
+  <p class=note>One page for everything that happens in the browser tab, all on the master globe from <code>../lib/globe3d.js</code>. <b>Still</b> is the icon at 128 / 64 / 32 / 16 px (the 32 and 16 are the simplified thick-line versions and carry every color). <b>Loading</b> spins it for three seconds. <b>When I switch tabs</b> ticks the icon once a second while the title says come back. <b>As I scroll</b> lights the rings one by one. <b>Typed title</b> types the title with a block caret, then again each time you return to the tab. The static files are in <code>favicon/</code>.</p>
+</main>
+<div id=sp hidden style="height:180vh"></div>
+<script src=../lib/globe3d.js></script>
+<script>
+const G=Globe3D,M=G.MASTER,UN='#d8d3c4',rm=matchMedia('(prefers-reduced-motion:reduce)').matches,ico=document.getElementById('ico'),off=document.createElement('canvas');off.width=off.height=32;
+const BASE_TITLE='Favicon & tab',AWAY_TITLE='← come back';
+let prog=null,spin=M.spin,mode='still',raf=0,timer=0,loadUntil=0;
+function col(){if(prog==null)return M.colors;const on=i=>prog>=(i+1)/9-1e-9;return{lat:M.colors.lat.map((c,i)=>on(i)?c:UN),lon:M.colors.lon.map((c,i)=>on(5+i)?c:UN)}}
+function frame(){G.drawFavicon(off.getContext('2d'),32,{bg:M.bg,tilt:M.tilt,colors:col(),spin});
+  const url=off.toDataURL('image/png');ico.href=url;
+  document.getElementById('p32').getContext('2d').drawImage(off,0,0);
+  [128,64].forEach(n=>G.drawFavicon(document.getElementById('p'+n).getContext('2d'),n,{bg:M.bg,tilt:M.tilt,colors:col(),spin}));
+  const z=document.getElementById('z32').getContext('2d');z.imageSmoothingEnabled=false;z.drawImage(off,0,0,192,192);
+  const s=document.createElement('canvas');s.width=s.height=16;G.drawFavicon(s.getContext('2d'),16,{bg:M.bg,tilt:M.tilt,colors:col(),spin});
+  const q=document.getElementById('z16').getContext('2d');q.imageSmoothingEnabled=false;q.drawImage(s,0,0,192,192);document.getElementById('t16').getContext('2d').drawImage(s,0,0)}
+function stop(){cancelAnimationFrame(raf);clearInterval(timer)}
+function setTitle(t){document.title=t||'\u200b';document.getElementById('ttl').textContent=t}
+function say(t){document.getElementById('log').textContent=t}
+function setMode(m){stop();mode=m;document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  setTitle(BASE_TITLE);clearTimers();
+  prog=null;document.getElementById('sp').hidden=m!=='reading';
+  if(m==='still'){spin=M.spin;frame();say('');return}
+  if(m==='typed'){spin=M.spin;frame();say('Typing the title. It types again each time you come back to this tab.');typeTitle();return}
+  if(m==='reading'){onScroll();say('Scroll this page: the globe fills in ring by ring and turns.');return}
+  if(rm){frame();say('Reduced motion is on, so the icon stays still.');return}
+  if(m==='loading'){loadUntil=performance.now()+3000;say('Spinning…');(function f(t){spin=t/14000*G.TAU*4;frame();if(t<loadUntil)raf=requestAnimationFrame(f);else{say('Done.');setTimeout(()=>setMode('still'),400)}})(performance.now())}
+  if(m==='away'){frame();say(document.hidden?'Away…':'Armed. Switch to another tab and look at this tab\'s icon.');arm()}}
+
+let tt=[];function clearTimers(){tt.forEach(clearTimeout);tt=[]}
+function typeTitle(){clearTimers();const text='Jake DCL — Work';
+  if(rm){setTitle(text);return}
+  let t=0;for(let i=1;i<=text.length;i++){const s=text.slice(0,i);t+=i<5?110:i===9?260:55;tt.push(setTimeout(()=>setTitle(s+'▌'),t))}
+  [1,2,3,4].forEach(k=>tt.push(setTimeout(()=>setTitle(text+(k%2?'':'▌')),t+k*380)));
+  tt.push(setTimeout(()=>setTitle(text),t+5*380))}
+function arm(){clearInterval(timer);if(mode!=='away')return;if(document.hidden){setTitle(AWAY_TITLE);timer=setInterval(()=>{spin+=.5;frame()},1000)}else{setTitle(BASE_TITLE);spin=M.spin;frame()}}
+document.addEventListener('visibilitychange',()=>{arm();if(mode==='typed'&&!document.hidden)typeTitle()});
+function onScroll(){if(mode!=='reading')return;const mx=document.documentElement.scrollHeight-innerHeight;prog=mx>0?Math.min(1,Math.max(0,scrollY/mx)):1;spin=rm?M.spin:M.spin+prog*G.TAU;frame()}
+addEventListener('scroll',onScroll,{passive:true});
+document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+frame();
+</script>
+</html>

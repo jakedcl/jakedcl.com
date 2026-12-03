@@ -1,0 +1,40 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Globe Share Cards</title>
+<link rel=stylesheet href=../lib/shared.css>
+<style>
+main{max-width:1200px;margin:0 auto;padding:80px 20px 80px}
+h1{font-size:clamp(40px,7vw,84px);line-height:.9;letter-spacing:-.04em;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:16px;margin-top:22px}
+figure{margin:0;border:2px solid var(--ink);background:var(--cream);display:grid}
+figure canvas{width:100%;height:auto;display:block;border-bottom:2px solid var(--ink)}
+figcaption{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;gap:10px}
+</style>
+<body class=scroll>
+<main>
+  <h1>Globe Share Cards</h1>
+  <p class=note>Two 1200×630 images for when a jakedcl.com link is pasted into Messages, Slack or LinkedIn. Each one is the net globe plus your name and address. The site already draws its card in code (<code>opengraph-image.tsx</code>) with text from Studio, so these show layouts to copy there, or a fixed image to upload as the share image in Studio.</p>
+  <div class=grid id=grid></div>
+</main>
+<script src=../lib/lab-kit.js></script>
+<script src=../lib/globe3d.js></script>
+<script>
+const G=Globe3D,W=1200,H=630,NAME='DCLDEV',URL_='dcldev.com';
+function globe(x,cx,cy,R,bg,colors,spin){G.drawGlobe(x,cx,cy,R,{...G.PRESETS.full,bg,tilt:G.BRAND.tilt,spin:spin??G.BRAND.spin,colors:colors||G.BRAND.colors})}
+const inkColors=G.onInk(G.BRAND.colors);
+const font=(w,s)=>`${w} ${s}px Helvetica, Arial, sans-serif`,mono=s=>`${s}px ui-monospace, Menlo, monospace`;
+const CARDS=[
+ ['Classic',x=>{x.fillStyle=Kit.CREAM;x.fillRect(0,0,W,H);globe(x,880,315,250,Kit.CREAM);
+   x.fillStyle=Kit.INK;x.font=font(800,140);x.fillText('JAKE',70,250);x.fillText('DCL',70,385);x.font=mono(30);x.fillText(URL_.toUpperCase(),74,470);
+   Kit.SIG.forEach((c,i)=>{x.fillStyle=c;x.fillRect(70+i*90,510,80,16)})}],
+ ['Night',x=>{x.fillStyle=Kit.INK;x.fillRect(0,0,W,H);globe(x,W/2,268,205,Kit.INK,inkColors,1.2);
+   x.fillStyle=Kit.CREAM;x.textAlign='center';x.font=font(800,64);x.fillText(NAME,W/2,560);x.font=mono(22);x.fillText(URL_.toUpperCase(),W/2,598);x.textAlign='left'}],
+ ['Poster',x=>{x.fillStyle=Kit.SIG[0];x.fillRect(0,0,W,H);x.fillStyle=Kit.INK;x.font=font(800,300);x.fillText('JAKE',40,300);x.fillText('DCL',40,575);
+   x.save();x.beginPath();x.arc(940,330,235,0,7);x.fillStyle=Kit.SIG[0];x.fill();x.restore();globe(x,940,330,215,Kit.SIG[0],{lat:[Kit.INK,Kit.INK,Kit.INK,Kit.INK,Kit.INK],lon:[G.PALETTE.cream,G.PALETTE.cream,G.PALETTE.cream,G.PALETTE.cream]},.2);
+   x.font=mono(24);x.fillStyle=Kit.INK;x.fillText(URL_.toUpperCase(),44,612)}],
+ ['Bands',x=>{x.fillStyle=Kit.CREAM;x.fillRect(0,0,W,H);Kit.SIG.forEach((c,i)=>{x.fillStyle=c;x.fillRect(0,430+i*50,W,50)});
+   x.fillStyle=Kit.CREAM;x.beginPath();x.arc(980,330,190,0,7);x.fill();globe(x,980,330,175,Kit.CREAM,null,2.4);
+   x.fillStyle=Kit.INK;x.font=font(800,120);x.fillText(NAME,64,230);x.font=mono(28);x.fillText(URL_.toUpperCase(),68,300)}]];
+const grid=document.getElementById('grid');
+CARDS.filter(c=>c[0]==='Classic'||c[0]==='Night').forEach(([name,draw])=>{const f=document.createElement('figure'),c=document.createElement('canvas');c.width=W;c.height=H;draw(c.getContext('2d'));
+  f.appendChild(c);const cap=document.createElement('figcaption');cap.innerHTML=`<span class=mono>${name} · 1200×630</span>`;const b=document.createElement('button');b.className='btn';b.textContent='Download PNG';b.onclick=()=>Kit.savePNG(c,'jakedcl-share-'+name.toLowerCase()+'.png');cap.appendChild(b);f.appendChild(cap);grid.appendChild(f)});
+</script>
+</html>

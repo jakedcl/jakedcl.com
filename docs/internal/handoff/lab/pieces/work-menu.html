@@ -1,0 +1,38 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Work Menu</title>
+<link rel=stylesheet href=../lib/shared.css>
+<style>
+html,body{overflow:auto}
+main{max-width:1100px;margin:0 auto;padding:40px 20px;display:grid;grid-template-columns:1fr minmax(180px,34%);gap:28px;align-items:center;min-height:100vh}
+h1{font-size:clamp(30px,5vw,56px);letter-spacing:-.04em;line-height:.95;margin:0 0 18px}
+nav{perspective:1100px;display:grid;gap:10px}
+nav a{--h:104px;display:block;height:var(--h);color:var(--ink);text-decoration:none;position:relative}
+.cube{position:absolute;inset:0;transform-style:preserve-3d;transform:translateZ(calc(var(--h)/-2));transition:transform .55s cubic-bezier(.22,1,.36,1)}
+.face{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border:2px solid var(--ink);backface-visibility:hidden}
+.front{background:var(--cream);transform:translateZ(calc(var(--h)/2))}
+.under{background:var(--c);transform:rotateX(-90deg) translateZ(calc(var(--h)/2))}
+.face b{font-size:clamp(34px,6.4vw,72px);letter-spacing:-.05em;line-height:1}
+.face span{font:12px ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;text-align:right}
+nav a:hover .cube,nav a:focus-visible .cube{transform:translateZ(calc(var(--h)/-2)) rotateX(90deg)}
+nav a:focus-visible{outline:3px solid var(--b);outline-offset:4px}
+.g{width:100%;aspect-ratio:1}.g canvas{width:100%;height:100%}
+@media (max-width:640px){main{grid-template-columns:1fr}nav a{--h:84px}.g{width:60%;margin:0 auto}}
+@media (prefers-reduced-motion:reduce){.cube{transition:none}}
+</style>
+<main>
+  <div><h1>The menu, as a rotating bar.</h1>
+  <nav id=nav aria-label="Main"></nav>
+  <p class=note style="margin-top:22px">A normal menu with big readable words. Hover or focus a bar and it rolls forward to show its section color and a line about what is inside, while the globe on the right turns to that section. Four sections, four colors, four quarter turns. Keyboard focus does the same. Reduced motion: the bar and globe switch with no animation. The labels and lines come from Studio on the real site.</p></div>
+  <div class=g><canvas id=c></canvas></div>
+</main>
+<script src=../lib/lab-kit.js></script>
+<script src=../lib/globe3d.js></script>
+<script>
+const G=Globe3D,M=G.MASTER,S=[['Work','Four projects','var(--y)'],['Experience','Roles and years','var(--b)'],['Skills','What I build with','var(--r)'],['About','Who is behind it','var(--g)']];
+const nav=document.getElementById('nav'),c=document.getElementById('c'),x=c.getContext('2d');
+S.forEach(([n,d,col],i)=>{const a=document.createElement('a');a.href='#';a.style.setProperty('--c',col);a.innerHTML=`<div class=cube><div class="face front"><b>${n}</b><span>0${i+1}</span></div><div class="face under"><b>${n}</b><span>${d}</span></div></div>`;
+  a.onclick=e=>e.preventDefault();['pointerenter','focus'].forEach(ev=>a.addEventListener(ev,()=>target=M.spin+i*G.TAU/4));nav.appendChild(a)});
+let target=M.spin,spin=M.spin;
+function size(){const d=Math.min(devicePixelRatio||1,2),w=Math.round(c.getBoundingClientRect().width*d)||300;if(c.width!==w)c.width=c.height=w}
+(function f(){requestAnimationFrame(f);size();spin+=(target-spin)*(Kit.rm?1:.08);G.drawFavicon(x,c.width,{bg:G.PALETTE.cream,tilt:M.tilt,colors:M.colors,spin},'full')})();
+</script>
+</html>

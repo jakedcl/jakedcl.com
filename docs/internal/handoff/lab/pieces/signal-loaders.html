@@ -1,0 +1,62 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Loaders</title>
+<link rel=stylesheet href=../lib/shared.css>
+<style>
+main{max-width:1000px;margin:0 auto;padding:50px 20px 50px}
+h1{font-size:clamp(40px,7vw,84px);line-height:.9;letter-spacing:-.04em;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:20px}
+.cell{border:2px solid var(--ink);background:var(--cream);display:grid;grid-template-rows:170px auto}
+.stage{display:grid;place-items:center;border-bottom:2px solid var(--ink);overflow:hidden}
+.cell figcaption{padding:10px 12px;display:grid;gap:3px}.cell figcaption small{font-size:13px;line-height:1.35;opacity:.75}
+figure{margin:0}
+/* 2 rings: lat bars grow in */
+.bar4{display:flex;width:180px;height:14px;border:2px solid var(--ink)}.bar4 i{flex:1;transform-origin:left;animation:fill 2.4s cubic-bezier(.65,0,.35,1) infinite}
+.bar4 i:nth-child(1){background:var(--y)}.bar4 i:nth-child(2){background:var(--b);animation-delay:.18s}.bar4 i:nth-child(3){background:var(--r);animation-delay:.36s}.bar4 i:nth-child(4){background:var(--g);animation-delay:.54s}
+@keyframes fill{0%{transform:scaleX(0)}45%,70%{transform:scaleX(1)}100%{transform:scaleX(1);opacity:0}}
+.dots{display:flex;gap:10px}.dots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--ink);animation:hop 1s ease-in-out infinite}
+.dots i:nth-child(1){background:var(--y)}.dots i:nth-child(2){background:var(--b);animation-delay:.12s}.dots i:nth-child(3){background:var(--r);animation-delay:.24s}.dots i:nth-child(4){background:var(--g);animation-delay:.36s}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-26px)}}
+.quad{width:64px;height:64px;display:grid;grid-template-columns:1fr 1fr;animation:turn 1.8s steps(1) infinite}
+.quad i:nth-child(1){background:var(--y)}.quad i:nth-child(2){background:var(--b)}.quad i:nth-child(3){background:var(--g)}.quad i:nth-child(4){background:var(--r)}
+@keyframes turn{0%{transform:rotate(0)}25%{transform:rotate(90deg)}50%{transform:rotate(180deg)}75%{transform:rotate(270deg)}}
+.skel{width:200px;display:grid;gap:10px}.skel i{height:12px;background:linear-gradient(90deg,#e4dfd3 0 40%,var(--y) 40% 50%,var(--b) 50% 60%,var(--r) 60% 70%,var(--g) 70% 80%,#e4dfd3 80%) 0 0/300% 100%;animation:sweep 1.6s linear infinite;border:1.5px solid var(--ink)}
+.skel i:nth-child(2){width:80%;animation-delay:.15s}.skel i:nth-child(3){width:55%;animation-delay:.3s}
+@keyframes sweep{from{background-position:100% 0}to{background-position:-100% 0}}
+.stamp{width:88px;height:88px;display:grid;place-items:center;position:relative}.stamp i{position:absolute;border:3px solid;border-radius:50%;animation:ping 1.8s ease-out infinite;opacity:0}
+.stamp i:nth-child(1){inset:36px;border-color:var(--y)}.stamp i:nth-child(2){inset:36px;border-color:var(--b);animation-delay:.45s}.stamp i:nth-child(3){inset:36px;border-color:var(--r);animation-delay:.9s}.stamp i:nth-child(4){inset:36px;border-color:var(--g);animation-delay:1.35s}
+@keyframes ping{0%{inset:36px;opacity:1}100%{inset:0;opacity:0}}
+@media (prefers-reduced-motion:reduce){.bar4 i,.dots i,.quad,.skel i,.stamp i{animation:none!important}.stamp i:nth-child(1){inset:8px;opacity:1}}
+
+.orb{perspective:600px}.orb .g{--s:110px;width:var(--s);height:var(--s);position:relative;transform-style:preserve-3d;animation:ot 9s linear infinite}
+.orb .r{position:absolute;inset:0;border-radius:50%;border:4px solid}
+.orb .r:nth-child(1){border-color:var(--y);animation:ox 4s linear infinite}.orb .r:nth-child(2){border-color:var(--b);animation:oy 5s linear infinite;inset:6%}
+.orb .r:nth-child(3){border-color:var(--r);animation:od 6s linear infinite reverse;inset:12%}.orb .r:nth-child(4){border-color:var(--g);animation:ox 3s linear infinite reverse;inset:24%}
+@keyframes ox{to{transform:rotateX(360deg)}}@keyframes oy{to{transform:rotateY(360deg)}}@keyframes od{to{transform:rotate3d(1,1,0,360deg)}}
+@keyframes ot{from{transform:rotateY(0) rotateX(-12deg)}to{transform:rotateY(360deg) rotateX(-12deg)}}
+@media (prefers-reduced-motion:reduce){.orb .g,.orb .r{animation:none!important}}
+canvas.g{width:140px;height:140px}
+</style>
+<body class=scroll>
+<main>
+  <h1>Loaders</h1>
+  <p class=note>One family: whatever is loading, you recognise it as dcldev because it is always the globe or the four signal colors. One loading bar (the four-bar fill), the globe itself, and the orbit rings. Every one stops under reduced motion and shows a still frame.</p>
+  <div class=grid id=grid></div>
+</main>
+<script src=../lib/globe3d.js></script>
+<script>
+const G=Globe3D,M=G.MASTER,rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const items=[['Globe spin','The master globe turns. Use for page loads and big waits.','g1'],['Rings assemble','The nine rings light in one by one, then reset. Good when you know how far along it is.','g2'],['Loading bar: four-bar fill','The one loading bar. Four bars fill in order, inline, under a button or across the top of a page.','<div class=bar4><i></i><i></i><i></i><i></i></div>'],
+ ['Orbit rings','Four gyroscope rings turning in 3D. Page loads, empty states and the big waits.','<div class=orb><div class=g><div class=r></div><div class=r></div><div class=r></div><div class=r></div></div></div>'],
+ ['Dots hop','Four dots hop in a wave. Short waits.','<div class=dots><i></i><i></i><i></i><i></i></div>'],['Quad turn','Four squares turn a quarter at a time. Small spots like a button.','<div class=quad><i></i><i></i><i></i><i></i></div>'],
+ ['Ping rings','Four rings ping out in turn. Empty and waiting states.','<div class=stamp><i></i><i></i><i></i><i></i></div>']];
+const grid=document.getElementById('grid'),cv=[];
+items.forEach(([n,d,h])=>{const f=document.createElement('figure');f.className='cell';const st=document.createElement('div');st.className='stage';
+ if(h==='g1'||h==='g2'){const c=document.createElement('canvas');c.className='g';c.width=c.height=280;st.appendChild(c);cv.push([h,c.getContext('2d')])}else st.innerHTML=h;
+ f.appendChild(st);f.insertAdjacentHTML('beforeend',`<figcaption><b>${n}</b><small>${d}</small></figcaption>`);grid.appendChild(f)});
+const UN='#d8d3c4';
+(function l(t){cv.forEach(([k,x])=>{let colors=M.colors,spin=M.spin;
+  if(k==='g1')spin=M.spin+(rm?0:t/6000*G.TAU);
+  else{const p=rm?1:(t%3200)/3200,on=i=>p>=(i+1)/10;colors={lat:M.colors.lat.map((c,i)=>on(i)?c:UN),lon:M.colors.lon.map((c,i)=>on(5+i)?c:UN)}}
+  G.drawFavicon(x,280,{bg:G.PALETTE.cream,tilt:M.tilt,colors,spin},'full')});
+  setTimeout(()=>requestAnimationFrame(l),rm?1000:33)})(0);
+</script>
+</html>

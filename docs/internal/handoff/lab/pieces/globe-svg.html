@@ -1,0 +1,64 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Globe SVG</title>
+<link rel=stylesheet href=../lib/shared.css>
+<style>
+main{max-width:1100px;margin:0 auto;padding:80px 20px 80px;display:grid;gap:18px}
+h1{font-size:clamp(40px,7vw,84px);line-height:.9;letter-spacing:-.04em;margin:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.view{display:flex;gap:22px;align-items:flex-end;flex-wrap:wrap}
+.view figure{margin:0;display:grid;gap:6px}
+.view img{display:block;border:1.5px solid var(--ink)}
+</style>
+<body class=scroll>
+<main>
+  <h1>Globe SVG</h1>
+  <div class=row>
+    <button class="btn on" data-bg=cream>Cream</button><button class=btn data-bg=ink>Ink</button>
+    <button class="btn on" data-p=full>Full net</button><button class=btn data-p=small>Simple (for tabs)</button>
+    <span class=mono id=size></span>
+  </div>
+  <div class=view id=view></div>
+  <div class=row><button class=btn id=dl>Download globe.svg</button></div>
+  <p class=note>The same true-3D globe, written out as an SVG instead of pixels, so it is sharp at any size: a <code>favicon.svg</code>, a logo for print, or an inline mark on the site. It is built by running the globe engine against a recorder instead of a canvas. Every near-over-far knockout becomes a background-colored line under the colored one, and runs of the same ring are joined into single polylines to keep the file small. Browsers that support SVG favicons use it in the tab; keep the PNGs for the rest.</p>
+</main>
+<script src=../lib/lab-kit.js></script>
+<script src=../lib/globe3d.js></script>
+<script>
+const G=Globe3D;let bg='cream',preset='full',svgText='';
+// A fake 2D context that records strokes instead of drawing them.
+function recorder(){const ops=[];let path=[];return{ops,lineJoin:'',lineCap:'butt',lineWidth:1,strokeStyle:'#000',fillStyle:'#000',
+  fillRect(){},beginPath(){path=[]},moveTo(a,b){path=[[a,b]]},lineTo(a,b){path.push([a,b])},stroke(){ops.push({pts:path.slice(),w:this.lineWidth,c:this.strokeStyle,cap:this.lineCap})}}}
+const f=n=>Math.round(n*10)/10;
+function build(){
+  const S=512,col=bg==='ink'?G.onInk(G.BRAND.colors):G.BRAND.colors,B=bg==='ink'?G.PALETTE.ink:G.PALETTE.cream;
+  const r=recorder();G.drawFavicon(r,S,{bg:B,tilt:G.BRAND.tilt,spin:G.BRAND.spin,colors:col},preset);
+  // 1) pair each recorded color stroke with its halo (if any), keeping the painter's order as a rank
+  const segs=[];for(let i=0;i<r.ops.length;i++){const o=r.ops[i];if(o.cap==='butt'){segs.push({halo:o.w,line:r.ops[i+1]});i++}else segs.push({halo:0,line:o})}
+  segs.forEach((g,k)=>{g.rank=k;g.a=g.line.pts[0];g.b=g.line.pts[1];g.c=g.line.c;g.w=g.line.w});
+  // 2) chain segments back into rings (a ring is a closed loop of one color whose ends meet)
+  const key=p=>p[0].toFixed(3)+','+p[1].toFixed(3),starts=new Map();segs.forEach(g=>starts.set(g.c+'|'+key(g.a),g));
+  const seen=new Set(),rings=[];for(const g of segs){if(seen.has(g))continue;const ring=[];let cur=g;while(cur&&!seen.has(cur)){seen.add(cur);ring.push(cur);cur=starts.get(cur.c+'|'+key(cur.b))}rings.push(ring)}
+  // 3) cut each ring into chunks whose painter ranks stay close, so one chunk can be drawn as one polyline in the right order
+  const chunks=[];const Q=new URLSearchParams(location.search),SPAN=+Q.get('span')||90,MAXLEN=+Q.get('len')||24;
+  for(const ring of rings){let ch=null;for(const g of ring){if(!ch||g.rank-ch.lo>SPAN||ch.hi-g.rank>SPAN||ch.segs.length>=MAXLEN){ch={segs:[],lo:g.rank,hi:g.rank};chunks.push(ch)}ch.segs.push(g);ch.lo=Math.min(ch.lo,g.rank);ch.hi=Math.max(ch.hi,g.rank)}}
+  chunks.forEach(ch=>ch.order=ch.segs.reduce((t,g)=>t+g.rank,0)/ch.segs.length);chunks.sort((p,q)=>p.order-q.order);
+  const runs=[];for(const ch of chunks){const c=ch.segs[0].c,w=ch.segs[0].w;
+    // halos only where the engine drew them: split into sub-runs of halo-flagged segments
+    let h=null;for(const g of ch.segs){if(g.halo){if(!h){h={halo:g.halo,pts:[g.a]};runs.push({kind:'halo',...h})}runs[runs.length-1].pts.push(g.b)}else h=null}
+    runs.push({kind:'line',c,w,pts:[ch.segs[0].a,...ch.segs.map(g=>g.b)]})}
+  const pl=pts=>pts.map(([a,b])=>f(a)+','+f(b)).join(' ');
+  let out=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${S} ${S}" fill="none" stroke-linejoin="round"><rect width="${S}" height="${S}" fill="${B}"/>`;
+  for(const r2 of runs)out+=r2.kind==='halo'?`<polyline points="${pl(r2.pts)}" stroke="${B}" stroke-width="${f(r2.halo)}" stroke-linecap="butt"/>`:`<polyline points="${pl(r2.pts)}" stroke="${r2.c}" stroke-width="${f(r2.w)}" stroke-linecap="round"/>`;
+  svgText=out+'</svg>';const url=URL.createObjectURL(new Blob([svgText],{type:'image/svg+xml'}));
+  document.getElementById('view').innerHTML=[256,64,32,16].map(z=>`<figure><img src="${url}" width=${z} height=${z} alt="Net globe at ${z} pixels"><span class=mono>${z}</span></figure>`).join('');
+  const sizeEl=document.getElementById('size');sizeEl.textContent=`${runs.length} lines · ${(svgText.length/1024).toFixed(1)} KB`;
+  // check: draw the SVG and the canvas globe at 512 and count pixels that differ noticeably
+  const ref=document.createElement('canvas');ref.width=ref.height=S;G.drawFavicon(ref.getContext('2d'),S,{bg:B,tilt:G.BRAND.tilt,spin:G.BRAND.spin,colors:col},preset);
+  const im=new Image();im.onload=()=>{const t=document.createElement('canvas');t.width=t.height=S;const tx=t.getContext('2d');tx.drawImage(im,0,0,S,S);
+    const A=tx.getImageData(0,0,S,S).data,R=ref.getContext('2d').getImageData(0,0,S,S).data;let bad=0;for(let i=0;i<A.length;i+=4)if(Math.abs(A[i]-R[i])+Math.abs(A[i+1]-R[i+1])+Math.abs(A[i+2]-R[i+2])>96)bad++;
+    sizeEl.textContent+=` · matches the canvas on ${(100-bad/(S*S)*100).toFixed(2)}% of pixels`};im.src=url}
+document.querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{bg=b.dataset.bg;document.querySelectorAll('[data-bg]').forEach(n=>n.classList.toggle('on',n===b));build()});
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{preset=b.dataset.p;document.querySelectorAll('[data-p]').forEach(n=>n.classList.toggle('on',n===b));build()});
+document.getElementById('dl').onclick=()=>Kit.saveText(svgText,`globe-${preset}-${bg}.svg`,'image/svg+xml');
+build();
+</script>
+</html>

@@ -1,0 +1,43 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>App Icons</title>
+<link rel=stylesheet href=../lib/shared.css>
+<style>
+main{max-width:1100px;margin:0 auto;padding:80px 20px 80px}
+h1{font-size:clamp(40px,7vw,84px);line-height:.9;letter-spacing:-.04em;margin:0 0 12px}
+.top{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.cell{border:2px solid var(--ink);background:var(--cream);padding:14px;display:grid;gap:10px;justify-items:start}
+.wrap{position:relative;width:200px;height:200px}
+.wrap canvas{width:200px;height:200px;display:block}
+.wrap.round canvas{border-radius:45px}
+.wrap.mask canvas{border-radius:50%}
+.wrap .safe{position:absolute;inset:20px;border:2px dashed var(--r);border-radius:50%;display:none}
+.show-safe .safe{display:block}
+.home{display:flex;gap:18px;align-items:center;background:#2a2a2a;padding:18px 22px;border-radius:24px;width:max-content;margin-top:24px}
+.home figure{margin:0;display:grid;gap:6px;justify-items:center;color:#eee;font:12px Helvetica,Arial,sans-serif}
+.home canvas{width:64px;height:64px;border-radius:15px;display:block}
+</style>
+<body class=scroll>
+<main>
+  <h1>App Icons</h1>
+  <p class=note>What the site looks like when someone adds it to their phone's home screen. <b>Apple</b> is the 180px touch icon (iOS rounds the corners itself, so it is drawn square). The site already makes its phone icon in <code>apple-icon.tsx</code> and colors in <code>manifest.ts</code>, so these are images to match there.</p>
+  <div class=top><button class="btn" id=safe aria-pressed=false>Show safe zone</button></div>
+  <div class=grid id=grid></div>
+  <div class=home aria-hidden=true id=home></div>
+</main>
+<script src=../lib/lab-kit.js></script>
+<script src=../lib/globe3d.js></script>
+<script>
+const G=Globe3D;
+const THEMES=[['Cream',Kit.CREAM,G.BRAND.colors]];
+// fill: how much of the square the globe fills. Apple: 78% (iOS crops corners). Maskable: 64% so it sits inside the 80% safe circle.
+function icon(size,bg,colors,fill){const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,size,size);
+  const p=G.PRESETS[G.presetFor(size)],R=size*fill/2/(1+p.lw/2);G.drawGlobe(x,size/2,size/2,R,{...p,bg,tilt:G.BRAND.tilt,spin:G.BRAND.spin,colors});return c}
+const grid=document.getElementById('grid'),home=document.getElementById('home');
+THEMES.forEach(([n,bg,col])=>{[['Apple 180',180,.78,'round','apple-touch-icon']].forEach(([label,size,fill,shape,file])=>{
+  const c=icon(size,bg,col,fill),cell=document.createElement('div');cell.className='cell';
+  cell.innerHTML=`<span class=mono>${n} · ${label}</span><div class="wrap ${shape}"><span class=safe></span></div>`;cell.querySelector('.wrap').prepend(c);
+  const b=document.createElement('button');b.className='btn';b.textContent='Download PNG';b.onclick=()=>Kit.savePNG(c,`${file}-${n.toLowerCase()}.png`);cell.appendChild(b);grid.appendChild(cell)});
+  const f=document.createElement('figure');f.appendChild(icon(128,bg,col,.78));f.insertAdjacentHTML('beforeend','<span>Jake DCL</span>');home.appendChild(f)});
+const s=document.getElementById('safe');s.onclick=()=>{const on=s.getAttribute('aria-pressed')!=='true';s.setAttribute('aria-pressed',on);grid.classList.toggle('show-safe',on)};
+</script>
+</html>

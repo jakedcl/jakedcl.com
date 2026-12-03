@@ -1,0 +1,15 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Magnetic Tiles</title>
+<link rel=stylesheet href=../lib/shared.css>
+<style>body{display:grid;place-items:center}.gr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;width:min(88vw,640px)}
+.t{position:relative;aspect-ratio:1.5;border:2px solid var(--ink);background:var(--cream);display:grid;place-items:end start;padding:16px;font:900 clamp(22px,5vw,40px)/1 "Arial Black",Impact,sans-serif;letter-spacing:-.03em;overflow:hidden;transition:transform .25s cubic-bezier(.2,.8,.2,1);will-change:transform;cursor:pointer;color:var(--ink)}
+.t::before{content:"";position:absolute;left:var(--px,50%);top:var(--py,50%);width:0;height:0;border-radius:50%;background:var(--c);transform:translate(-50%,-50%);transition:width .5s cubic-bezier(.2,.8,.2,1),height .5s cubic-bezier(.2,.8,.2,1)}
+.t:hover::before{width:var(--d,0px);height:var(--d,0px)}.t span{position:relative;z-index:1}.t small{position:absolute;top:12px;right:12px;font:11px ui-monospace,Menlo,monospace;letter-spacing:.1em;z-index:1}
+.t:nth-child(1){--c:var(--y)}.t:nth-child(2){--c:var(--b);}.t:nth-child(2):hover{color:#fff}.t:nth-child(3){--c:var(--r)}.t:nth-child(3):hover{color:#fff}.t:nth-child(4){--c:var(--g)}.t:nth-child(4):hover{color:#fff}</style>
+<div class=gr><a class=t><small>01</small><span>Work</span></a><a class=t><small>02</small><span>Experience</span></a><a class=t><small>03</small><span>Skills</span></a><a class=t><small>04</small><span>About</span></a></div>
+<script>
+const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+document.querySelectorAll('.t').forEach(t=>{t.onpointerenter=e=>{const r=t.getBoundingClientRect();t.style.setProperty('--d',Math.hypot(r.width,r.height)*2+'px');t.style.setProperty('--px',e.clientX-r.left+'px');t.style.setProperty('--py',e.clientY-r.top+'px')};
+t.onpointermove=e=>{if(rm)return;const r=t.getBoundingClientRect();t.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.08}px,${(e.clientY-r.top-r.height/2)*.08}px)`};
+t.onpointerleave=e=>{t.style.transform='';const r=t.getBoundingClientRect();t.style.setProperty('--px',e.clientX-r.left+'px');t.style.setProperty('--py',e.clientY-r.top+'px')}});
+</script>
+</html>

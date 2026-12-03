@@ -1,0 +1,46 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Business Card</title>
+<link rel=stylesheet href=../lib/shared.css>
+<style>
+main{max-width:1100px;margin:0 auto;padding:80px 20px 80px;display:grid;gap:18px}
+h1{font-size:clamp(40px,7vw,84px);line-height:.9;letter-spacing:-.04em;margin:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:20px}
+figure{margin:0;display:grid;gap:10px}
+figure canvas{width:100%;height:auto;display:block;box-shadow:0 10px 24px rgba(10,10,10,.18)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+label{display:flex;gap:8px;align-items:center}
+input[type=text]{font:15px Helvetica,Arial,sans-serif;border:1.5px solid var(--ink);background:var(--cream);padding:7px 9px;width:190px}
+</style>
+<body class=scroll>
+<main>
+  <h1>Business Card</h1>
+  <div class=row>
+    <label class=mono>Name <input type=text id=n value="JAKE DCL"></label>
+    <label class=mono>Line <input type=text id=l value="dcldev.com"></label>
+    <button class=btn id=guides aria-pressed=false>Show trim and safe lines</button>
+  </div>
+  <div class=cards><figure><canvas id=front></canvas><div class=row><span class=mono>Front</span><button class=btn id=dlf>Download PNG</button></div></figure>
+  <figure><canvas id=back></canvas><div class=row><span class=mono>Back</span><button class=btn id=dlb>Download PNG</button></div></figure></div>
+  <p class=note>US size, 3.5×2 inches at 300 dpi, plus a 1/8 inch bleed on every side, so each file is 1125×675 pixels. Printers trim at the solid line; keep words inside the dashed safe line. Front: the master globe and your name, like the Classic share card. Back: the same cream and master globe, with the address and the four-color bar. No dark side.</p>
+</main>
+<script src=../lib/lab-kit.js></script>
+<script src=../lib/globe3d.js></script>
+<script>
+const G=Globe3D,DPI=300,BLEED=.125*DPI,W=3.5*DPI+BLEED*2,H=2*DPI+BLEED*2;let guides=false;
+const f=document.getElementById('front'),b=document.getElementById('back');[f,b].forEach(c=>{c.width=W;c.height=H});
+function drawFront(x){x.fillStyle=Kit.CREAM;x.fillRect(0,0,W,H);const M=G.MASTER;G.drawGlobe(x,W-BLEED-250,H/2,200,{...G.PRESETS.full,bg:Kit.CREAM,tilt:M.tilt,spin:M.spin,colors:M.colors});
+  x.fillStyle=Kit.INK;x.font='800 120px Helvetica,Arial,sans-serif';const words=document.getElementById('n').value.split(' ');words.forEach((w,i)=>x.fillText(w,BLEED+70,BLEED+190+i*118));
+  Kit.SIG.forEach((c,i)=>{x.fillStyle=c;x.fillRect(BLEED+70+i*64,H-BLEED-80,56,12)})}
+function drawBack(x){const M=G.MASTER;x.fillStyle=Kit.CREAM;x.fillRect(0,0,W,H);
+  x.fillStyle=Kit.INK;x.textAlign='left';x.font='800 92px Helvetica,Arial,sans-serif';x.fillText(document.getElementById('l').value,BLEED+70,BLEED+210);
+  x.font='30px ui-monospace,Menlo,monospace';x.fillStyle=Kit.INK;['jake@dcldev.com','Logistics software, brand and web'].forEach((t,i)=>x.fillText(t.toUpperCase(),BLEED+70,BLEED+290+i*52));
+  Kit.SIG.forEach((c,i)=>{x.fillStyle=c;x.fillRect(BLEED+70+i*64,H-BLEED-80,56,12)});
+  G.drawGlobe(x,W-BLEED-190,H-BLEED-190,120,{...G.PRESETS.full,bg:Kit.CREAM,tilt:M.tilt,spin:M.spin,colors:M.colors})}
+function overlay(x){x.save();x.strokeStyle=Kit.SIG[2];x.lineWidth=3;x.strokeRect(BLEED,BLEED,W-BLEED*2,H-BLEED*2);x.setLineDash([14,10]);x.strokeRect(BLEED*2,BLEED*2,W-BLEED*4,H-BLEED*4);x.restore()}
+function render(withGuides){const fx=f.getContext('2d'),bx=b.getContext('2d');drawFront(fx);drawBack(bx);if(withGuides){overlay(fx);overlay(bx)}}
+function save(c,name){render(false);Kit.savePNG(c,name);setTimeout(()=>render(guides),50)}
+['n','l'].forEach(id=>document.getElementById(id).addEventListener('input',()=>render(guides)));
+const g=document.getElementById('guides');g.onclick=()=>{guides=!guides;g.setAttribute('aria-pressed',guides);render(guides)};
+document.getElementById('dlf').onclick=()=>save(f,'business-card-front.png');document.getElementById('dlb').onclick=()=>save(b,'business-card-back.png');
+render(false);
+</script>
+</html>
