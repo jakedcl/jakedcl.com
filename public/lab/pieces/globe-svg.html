@@ -1,0 +1,39 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Globe SVG</title>
+<meta name=robots content="noindex,nofollow"><link rel=stylesheet href=../lib/shared.css>
+<style>
+main{max-width:1100px;margin:0 auto;padding:80px 20px 80px;display:grid;gap:18px}
+h1{font-size:clamp(40px,7vw,84px);line-height:.9;letter-spacing:-.04em;margin:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.view{display:flex;gap:22px;align-items:flex-end;flex-wrap:wrap}
+.view figure{margin:0;display:grid;gap:6px}
+.view img{display:block;border:1.5px solid var(--ink)}
+</style>
+<body class=scroll>
+<main>
+  <h1>Globe SVG</h1>
+  <div class=row>
+    <button class="btn on" data-bg=cream>Cream</button><button class=btn data-bg=ink>Ink</button>
+    <button class="btn on" data-p=full>Full net</button><button class=btn data-p=small>Simple (32px)</button><button class=btn data-p=tiny>Simplest (16px)</button>
+    <span class=mono id=size></span>
+  </div>
+  <div class=view id=view></div>
+  <div class=row><button class=btn id=dl>Download globe.svg</button></div>
+  <p class=note>The same globe as the site, written out as an SVG instead of pixels, so it is sharp at any size: a logo for print, or an inline mark. Every ring is a path in its own color, drawn back half first, then the front half. The rings and colors come from the site's one globe file, so changing it there changes this page too.</p>
+</main>
+<script src=../lib/lab-kit.js></script>
+<script src=../lib/globe-config.js></script><script src=../lib/globe3d.js></script>
+<script>
+const G=Globe3D;let bg='cream',preset='full',svgText='';
+function build(){
+  const dark=bg==='ink',B=dark?G.PALETTE.ink:G.PALETTE.cream,col=dark?G.onInk(G.PRESETS.full.colors):G.PRESETS.full.colors;
+  svgText=G.toSvg(512,preset,{bg:B,tilt:G.MASTER.tilt,spin:G.MASTER.spin,colors:col});
+  const url=URL.createObjectURL(new Blob([svgText],{type:'image/svg+xml'}));
+  document.getElementById('view').innerHTML=[256,64,32,16].map(z=>`<figure><img src="${url}" width=${z} height=${z} alt="Net globe at ${z} pixels"><span class=mono>${z}</span></figure>`).join('');
+  document.getElementById('size').textContent=`${(svgText.length/1024).toFixed(1)} KB`}
+document.querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{bg=b.dataset.bg;document.querySelectorAll('[data-bg]').forEach(n=>n.classList.toggle('on',n===b));build()});
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{preset=b.dataset.p;document.querySelectorAll('[data-p]').forEach(n=>n.classList.toggle('on',n===b));build()});
+document.getElementById('dl').onclick=()=>Kit.saveText(svgText,`globe-${preset}-${bg}.svg`,'image/svg+xml');
+build();
+</script>
+<a class=lab-back href=/lab>&larr; Lab</a>
+</html>

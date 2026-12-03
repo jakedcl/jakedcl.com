@@ -1,6 +1,19 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // /lab is a set of static pages in public/lab. Relative links inside the pieces need the
+  // folder URL, so the bare /lab address serves the index page.
+  async rewrites() {
+    return [{ source: '/lab', destination: '/lab/index.html' }]
+  },
+  async headers() {
+    return [
+      {
+        source: '/lab/:path*',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+      },
+    ]
+  },
   async redirects() {
     return [
       {

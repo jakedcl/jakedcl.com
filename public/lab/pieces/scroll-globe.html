@@ -1,0 +1,42 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Scroll Globe</title>
+<meta name=robots content="noindex,nofollow"><link rel=stylesheet href=../lib/shared.css>
+<style>
+main{max-width:640px;margin:0 auto;padding:60px 96px 40vh 20px}
+h1{font-size:clamp(40px,7vw,84px);line-height:.9;letter-spacing:-.04em;margin:0 0 20px}
+main p{font-size:19px;line-height:1.6;margin:0 0 20px}
+.rail{position:fixed;right:22px;top:70px;bottom:70px;width:56px;z-index:10;touch-action:none;cursor:pointer}
+.rail .tr{position:absolute;left:25px;top:0;bottom:0;width:6px;display:grid;grid-template-rows:repeat(4,1fr)}
+.rail .tr i:nth-child(1){background:var(--y)}.rail .tr i:nth-child(2){background:var(--b)}.rail .tr i:nth-child(3){background:var(--r)}.rail .tr i:nth-child(4){background:var(--g)}
+.rail .tr::after{content:"";position:absolute;inset:0;border:1.5px solid var(--ink);pointer-events:none}
+.rail canvas{position:absolute;left:0;width:56px;height:56px;margin-top:-28px;top:0;background:var(--bg);border:2px solid var(--ink);border-radius:50%;pointer-events:none}
+.rail[hidden]{display:none}.rail:focus-visible{outline:3px solid var(--b);outline-offset:4px}
+</style>
+<body class=scroll>
+<main>
+  <h1>Scroll, and ride the rail.</h1>
+  <p>On the right edge a thin four-color line runs the height of the page, and the net globe rides it like a scroll thumb. It slides down as you read and turns once for every screen. It sits quietly at the edge, so it never covers the words.</p>
+  <p>Drag it, or click anywhere on the line, and the page jumps to that spot. Press Home or End on the line (it takes keyboard focus) to go to the top or bottom.</p>
+  <p>An idea for long pages, like a work item with a gallery: it would stand in for the browser's grey scrollbar.</p>
+  <p><b>Only on long pages.</b> The rail appears only when a page is taller than about two and a half screens, so short pages never get it. This demo is padded to be long enough (the filler below); resize the window very tall and the rail disappears.</p>
+  <p>Reduced motion: the globe still tracks your place, but it does not turn.</p>
+  <div id=fill></div><p>The end.</p>
+</main>
+<div class=rail id=rail role=slider tabindex=0 aria-label="Scroll position" aria-valuemin=0 aria-valuemax=100 aria-valuenow=0><div class=tr><i></i><i></i><i></i><i></i></div><canvas id=c></canvas></div>
+<script src=../lib/lab-kit.js></script>
+<script src=../lib/globe-config.js></script><script src=../lib/globe3d.js></script>
+<script>
+const G=Globe3D,M=G.MASTER,rail=document.getElementById('rail'),c=document.getElementById('c'),sx=c.getContext('2d');
+const max=()=>Math.max(1,document.documentElement.scrollHeight-innerHeight);
+const LONG=()=>document.documentElement.scrollHeight>innerHeight*2.5;
+document.getElementById('fill').innerHTML=Array.from({length:22},(_,i)=>'<p>Filler paragraph '+(i+1)+' to make the page long enough for the rail to show.</p>').join('');
+function draw(){rail.hidden=!LONG();if(rail.hidden)return;const p=Math.min(1,scrollY/max()),r=rail.clientHeight;c.style.top=(p*r)+'px';rail.setAttribute('aria-valuenow',Math.round(p*100));
+  const d=Math.min(devicePixelRatio||1,2),px=Math.round(56*d);if(c.width!==px)c.width=c.height=px;
+  G.drawFavicon(sx,px,{bg:G.PALETTE.cream,tilt:M.tilt,colors:M.colors,spin:M.spin+(Kit.rm?0:scrollY/innerHeight*G.TAU)},'small')}
+let pend=false;addEventListener('scroll',()=>{if(!pend){pend=true;requestAnimationFrame(()=>{pend=false;draw()})}},{passive:true});addEventListener('resize',draw);
+function jump(e){const b=rail.getBoundingClientRect();scrollTo({top:Math.min(1,Math.max(0,(e.clientY-b.top)/b.height))*max(),behavior:'auto'})}
+let down=false;rail.addEventListener('pointerdown',e=>{down=true;rail.setPointerCapture(e.pointerId);jump(e)});rail.addEventListener('pointermove',e=>{if(down)jump(e)});rail.addEventListener('pointerup',()=>down=false);
+rail.addEventListener('keydown',e=>{const k=e.key,s=innerHeight*.8;if(k==='Home')scrollTo(0,0);else if(k==='End')scrollTo(0,max());else if(k==='ArrowDown'||k==='PageDown')scrollBy(0,s);else if(k==='ArrowUp'||k==='PageUp')scrollBy(0,-s);else return;e.preventDefault()});
+draw();
+</script>
+<a class=lab-back href=/lab>&larr; Lab</a>
+</html>

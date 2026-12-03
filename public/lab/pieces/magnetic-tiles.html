@@ -1,0 +1,36 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Magnetic Tiles</title>
+<meta name=robots content="noindex,nofollow"><link rel=stylesheet href=../lib/shared.css>
+<style>
+body{display:grid;place-items:center}
+.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px;width:min(92vw,900px);padding:56px 0}
+.t{position:relative;aspect-ratio:1.5;border:2px solid var(--ink);background:var(--cream);display:grid;place-items:end start;padding:16px;font:900 clamp(22px,5vw,40px)/1 "Arial Black",Impact,sans-serif;letter-spacing:-.03em;overflow:hidden;transition:transform .25s cubic-bezier(.2,.8,.2,1);will-change:transform;cursor:pointer;color:var(--ink);text-decoration:none}
+.t::before{content:"";position:absolute;left:var(--px,50%);top:var(--py,50%);width:0;height:0;border-radius:50%;background:var(--c);transform:translate(-50%,-50%);transition:width .5s cubic-bezier(.2,.8,.2,1),height .5s cubic-bezier(.2,.8,.2,1)}
+.t:hover::before,.t:focus-visible::before{width:var(--d,0px);height:var(--d,0px)}
+.t span{position:relative;z-index:1}.t small{position:absolute;top:12px;right:12px;font:11px ui-monospace,Menlo,monospace;letter-spacing:.1em;z-index:1}
+.t:hover,.t:focus-visible{color:var(--on,var(--ink))}
+.t:focus-visible{outline:3px solid var(--b);outline-offset:3px}
+/* shapes: add a name here and use it in TILES below */
+.t.shape-pill{border-radius:999px;aspect-ratio:2.4;padding:0 28px;place-items:center start}
+.t.shape-circle{border-radius:50%;aspect-ratio:1;padding:0;place-items:center}
+.t.shape-tall{aspect-ratio:.8}
+</style>
+<main class=gr id=gr aria-label="Tiles"></main>
+<script>
+// Add a line for each tile: label, color, text color on hover, optional shape (pill, circle, tall).
+const TILES=[
+  {label:'Work',color:'var(--y)',on:'var(--ink)'},
+  {label:'Experience',color:'var(--b)',on:'#fff'},
+  {label:'Skills',color:'var(--r)',on:'#fff'},
+  {label:'About',color:'var(--g)',on:'#fff'}
+];
+const rm=matchMedia('(prefers-reduced-motion:reduce)').matches,gr=document.getElementById('gr');
+TILES.forEach((d,i)=>{const t=document.createElement('a');t.href='#';t.className='t'+(d.shape?' shape-'+d.shape:'');t.style.setProperty('--c',d.color);t.style.setProperty('--on',d.on||'var(--ink)');
+  t.innerHTML=`<small>${String(i+1).padStart(2,'0')}</small><span></span>`;t.querySelector('span').textContent=d.label;t.onclick=e=>e.preventDefault();gr.appendChild(t);
+  const fill=(e)=>{const r=t.getBoundingClientRect();t.style.setProperty('--px',e.clientX-r.left+'px');t.style.setProperty('--py',e.clientY-r.top+'px')};
+  t.onpointerenter=e=>{const r=t.getBoundingClientRect();t.style.setProperty('--d',Math.hypot(r.width,r.height)*2+'px');fill(e)};
+  t.onpointermove=e=>{if(rm)return;const r=t.getBoundingClientRect();t.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.08}px,${(e.clientY-r.top-r.height/2)*.08}px)`};
+  t.onpointerleave=e=>{t.style.transform='';fill(e)};
+  t.addEventListener('focus',()=>{const r=t.getBoundingClientRect();t.style.setProperty('--d',Math.hypot(r.width,r.height)*2+'px');t.style.setProperty('--px','50%');t.style.setProperty('--py','50%')})});
+</script>
+<a class=lab-back href=/lab>&larr; Lab</a>
+</html>

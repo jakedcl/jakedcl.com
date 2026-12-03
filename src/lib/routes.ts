@@ -9,6 +9,7 @@ export type SectionSlug = (typeof SECTION_SLUGS)[number]
 export const RESERVED_FIRST_SEGMENTS: ReadonlySet<string> = new Set([
   ...SECTION_SLUGS,
   'studio',
+  'lab',
   'apple-icon',
   'opengraph-image',
   'manifest.webmanifest',
