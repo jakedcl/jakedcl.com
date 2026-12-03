@@ -65,6 +65,13 @@ export const siteGlobalsType = defineType({
     defineField({name: 'notFoundBody', title: 'Text', type: 'string', fieldset: 'notFound'}),
     defineField({name: 'notFoundLinkLabel', title: 'Link back home', type: 'string', fieldset: 'notFound'}),
     defineField({
+      name: 'notFoundHint',
+      title: 'Hint under the text',
+      type: 'string',
+      fieldset: 'notFound',
+      description: 'Small line that tells people the broken globe can be clicked to put it back together. Also the label for the keyboard button. Leave empty to show no hint.',
+    }),
+    defineField({
       name: 'newTabNote',
       title: 'Note on links that open a new tab',
       type: 'string',

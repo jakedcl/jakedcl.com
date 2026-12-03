@@ -42,6 +42,7 @@ export type Site = {
   notFoundTitle: string
   notFoundBody: string
   notFoundLinkLabel: string
+  notFoundHint: string
   nav: NavLabels
   siteUrl: string
   allowIndexing: boolean
@@ -194,6 +195,7 @@ const EMPTY_SITE: Site = {
   notFoundTitle: '',
   notFoundBody: '',
   notFoundLinkLabel: '',
+  notFoundHint: '',
   nav: {work: '', experience: '', skills: '', about: ''},
   siteUrl: '',
   allowIndexing: false,
@@ -251,6 +253,7 @@ export async function getSite(): Promise<Site> {
     notFoundTitle: text(g.notFoundTitle),
     notFoundBody: text(g.notFoundBody),
     notFoundLinkLabel: text(g.notFoundLinkLabel),
+    notFoundHint: text(g.notFoundHint),
     nav,
     siteUrl: siteUrlFrom(s.siteUrl),
     allowIndexing: s.allowIndexing === true,

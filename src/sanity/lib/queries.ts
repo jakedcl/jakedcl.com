@@ -35,7 +35,7 @@ const seo = `seo{ title, description, shareTitle, shareDescription }`
 export const siteQuery = defineQuery(`{
   "globals": *[_id == "siteGlobals"][0]{
     bigTitle, name, tagline, footerLinks[]{ _key, label, href }, newTabNote, navAriaLabel,
-    notFoundTitle, notFoundBody, notFoundLinkLabel
+    notFoundTitle, notFoundBody, notFoundLinkLabel, notFoundHint
   },
   "nav": {
     "projects": *[_id == "projectsPage"][0].pageName,
