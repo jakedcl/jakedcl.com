@@ -56,7 +56,6 @@ export type Site = {
   cardTopLine: string
   cardGreenWord: string
   cardBottomLine: string
-  faviconUrl: string
   appName: string
   appShortName: string
   appDescription: string
@@ -209,7 +208,6 @@ const EMPTY_SITE: Site = {
   cardTopLine: '',
   cardGreenWord: '',
   cardBottomLine: '',
-  faviconUrl: '',
   appName: '',
   appShortName: '',
   appDescription: '',
@@ -267,7 +265,6 @@ export async function getSite(): Promise<Site> {
     cardTopLine: text(s.cardTopLine),
     cardGreenWord: text(s.cardGreenWord),
     cardBottomLine: text(s.cardBottomLine),
-    faviconUrl: httpUrl(s.faviconUrl),
     appName: text(s.appName),
     appShortName: text(s.appShortName),
     appDescription: text(s.appDescription),

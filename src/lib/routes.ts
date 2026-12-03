@@ -15,6 +15,7 @@ export const RESERVED_FIRST_SEGMENTS: ReadonlySet<string> = new Set([
   'sitemap.xml',
   'robots.txt',
   'favicon.ico',
+  'favicon-16.png',
   '_next',
 ])
 

@@ -1,12 +1,9 @@
-import { getSite } from '@/lib/content'
-import { faviconUrl } from '@/lib/favicon'
+import { globeIconResponse } from '@/lib/globe/icons'
 
-// Must run per request: a cached redirect response is served as an empty file on Vercel.
-export const dynamic = 'force-dynamic'
+// Browsers ask for /favicon.ico on their own. The icon is drawn from the globe config, so it
+// no longer redirects (a cached redirect used to be served as an empty file on Vercel).
+export const dynamic = 'force-static'
 
-// Browsers ask for /favicon.ico on their own; send them to the favicon uploaded in Studio.
-export async function GET() {
-  const site = await getSite()
-  if (!site.faviconUrl) return new Response(null, { status: 404 })
-  return Response.redirect(faviconUrl(site.faviconUrl), 307)
+export function GET() {
+  return globeIconResponse(32)
 }
