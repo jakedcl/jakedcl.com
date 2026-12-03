@@ -122,7 +122,7 @@ body::before {
   position: absolute;
   z-index: 2;
   right: 0;
-  bottom: 3px;
+  bottom: calc(3px + 0.22em);
   width: var(--intro-globe);
   height: var(--intro-globe);
   pointer-events: none;
