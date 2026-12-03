@@ -19,6 +19,7 @@ Jake DCL portfolio (`jakedcl.com`). Next.js 16 App Router, React 19, Tailwind v4
 - Permanent redirects in `next.config.ts`: `/projects` → `/work` and `/projects/:slug*` → `/work/:slug*`.
 - `/studio` — Sanity Studio.
 - `/lab` — static design experiments in `public/lab/` (index + `pieces/*.html`), served by a rewrite in `next.config.ts`. Not in the menu or sitemap, `noindex`, `lab` is a reserved path. Their text lives in code (exception below). They read the globe from `/lab/lib/globe-config.js`, a route that serves `src/lib/globe/config.json`. `public/lab/email/globe-128.png` is a snapshot for the email signature piece and does not follow recolors.
+- `/photos` — photo gallery from Studio (`photosPage`). Not in the menu or sitemap when **Show in menu** is off (default); page metadata uses `noindex,nofollow`; `photos` is a reserved path. 404 when the gallery has no images.
 - Anything else goes to `src/app/[...path]/page.tsx`: the rules in Studio > Redirects (exact path, or `/old/*` → `/new/*`), else 404. Redirects cannot take over a real page path (`RESERVED_FIRST_SEGMENTS` in `src/lib/routes.ts`; Studio blocks them).
 
 ## Content (do not mix sources)
@@ -31,6 +32,7 @@ Jake edits only in Studio. **No copy, SEO text, URLs, or redirects in code, and 
 | Homepage | `homePage` | Bio, links, featured block label, home SEO. Featured projects = projects with `featured` on, in list order |
 | Work | `projectsPage` + `project` docs | Page name/SEO and shared work-item-page labels (visit site link, GitHub source link, screenshot viewer); work items (name, slug, short description, link, featured + optional homepage pitch, photos, rich-text `details`, per-item SEO). Order = drag-and-drop (`orderRank`, @sanity/orderable-document-list). Item facts only from `docs/PROJECT_BRIEFS.md`. |
 | Experience / Skills / About | `experiencePage` / `skillsPage` / `aboutPage` | Page name (menu label + tab title), content, SEO |
+| Photos | `photosPage` | Optional intro, image grid, lightbox labels, SEO; **Show in menu** adds the nav button (default off) |
 | Search & sharing | `seoSettings` | Site address/name, keywords, author, share image, generated card text, app/manifest text (the old favicon field is hidden; icons are drawn from the globe config), indexing + hidden paths |
 | Redirects | `redirects` | Redirect rules (from, to, permanent) |
 
@@ -40,7 +42,7 @@ Queries: `src/sanity/lib/queries.ts`. Normalizing: `src/lib/content.ts`.
 
 ### Allowed to stay in code (keep this list current)
 
-Menu colors and order (`src/lib/sections.ts`), portfolio type/color/spacing tokens (`globals.css`, `src/lib/portfolioUi.ts`), fonts/layout/animation/design colors, the dcldev footer mark (`Footer.tsx`, `public/by-dcldev.png`), all text on the `/lab` pages (public design experiments, contact is `jake@dcldev.com`, no phone number), the “404” numeral and the footer ★ separator (decorative), the “could not load” texts (`LoadError.tsx`, `error.tsx`, shown when Sanity is down), Sanity connection config (`env.ts`), the net globe (colors, ring angles, tilt, spin: `src/lib/globe/config.json`; one file feeds the header globe, the browser tab and phone icons, the 404 page and `/lab`), plus technical constants: `lang="en"`, og locale `en_US`, manifest colors/start_url/display, googleBot directives, JSON-LD `@type: Person`, separators (` - `, `, `), gallery counter (1 / 3), decorative arrows (← ↗), the 3-second screenshot rotation timing, image size defaults, OG card + phone icon layout, the reserved route list.
+Menu colors and order (`src/lib/sections.ts`), portfolio type/color/spacing tokens (`globals.css`, `src/lib/portfolioUi.ts`), fonts/layout/animation/design colors, the dcldev footer mark (`Footer.tsx`, `public/by-dcldev.png`), all text on the `/lab` pages (public design experiments, contact is `jake@dcldev.com`, no phone number), the “404” numeral and the footer ★ separator (decorative), the “could not load” texts (`LoadError.tsx`, `error.tsx`, shown when Sanity is down), Sanity connection config (`env.ts`), the net globe (colors, ring angles, tilt, spin: `src/lib/globe/config.json`; one file feeds the header globe, the browser tab and phone icons, the 404 page and `/lab`), plus technical constants: `lang="en"`, og locale `en_US`, manifest colors/start_url/display, googleBot directives, JSON-LD `@type: Person`, separators (` - `, `, `), gallery counter (1 / 3), decorative arrows (← ↗), the 3-second screenshot rotation timing, image size defaults, OG card + phone icon layout, the reserved route list, `/photos` and `/lab` `noindex,nofollow` metadata.
 
 ## Design — Signal Max (live)
 

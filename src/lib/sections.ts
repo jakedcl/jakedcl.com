@@ -9,19 +9,28 @@ const NAV_SECTION_ACCENTS: Record<SectionSlug, string> = {
   about: 'decoration-signal-green',
 }
 
+const PHOTOS_NAV_ACCENT = 'decoration-signal-yellow'
+
+export type NavMenuSlug = SectionSlug | 'photos'
+
 export type SectionNavItem = {
-  slug: SectionSlug
+  slug: NavMenuSlug
   label: string
   accentDecoration: string
 }
 
 /** A page is in the menu (and exists) only when its Page name is filled in. */
-export function sectionNavItems(nav: NavLabels): SectionNavItem[] {
-  return SECTION_SLUGS.filter((slug) => nav[slug]).map((slug) => ({
+export function sectionNavItems(nav: NavLabels, photosMenuLabel = ''): SectionNavItem[] {
+  const items: SectionNavItem[] = SECTION_SLUGS.filter((slug) => nav[slug]).map((slug) => ({
     slug,
     label: nav[slug],
     accentDecoration: NAV_SECTION_ACCENTS[slug],
   }))
+  const photosLabel = photosMenuLabel.trim()
+  if (photosLabel) {
+    items.push({slug: 'photos', label: photosLabel, accentDecoration: PHOTOS_NAV_ACCENT})
+  }
+  return items
 }
 
 /** Slightly smaller hero type for long one-line section titles on narrow screens. */
