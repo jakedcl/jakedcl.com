@@ -1,0 +1,43 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Globe Sprite</title>
+<meta name=robots content="noindex,nofollow"><link rel=stylesheet href=../lib/shared.css>
+<style>
+main{max-width:1100px;margin:0 auto;padding:80px 20px 80px;display:grid;gap:18px}
+h1{font-size:clamp(40px,7vw,84px);line-height:.9;letter-spacing:-.04em;margin:0}
+.demo{display:flex;gap:24px;align-items:flex-end;flex-wrap:wrap}
+.spin{width:128px;height:128px;background-repeat:no-repeat;background-size:3072px 128px;animation:sprite 2.4s steps(24) infinite}
+.spin.s64{width:64px;height:64px;background-size:1536px 64px;animation-name:sprite64}
+.spin.s32{width:32px;height:32px;background-size:768px 32px;animation-name:sprite32}
+@keyframes sprite{to{background-position:-3072px 0}}@keyframes sprite64{to{background-position:-1536px 0}}@keyframes sprite32{to{background-position:-768px 0}}
+#sheet{width:100%;height:auto;display:block;border:2px solid var(--ink);background:var(--cream)}
+pre{background:var(--ink);color:var(--cream);padding:14px;overflow:auto;font:12px/1.5 ui-monospace,Menlo,monospace;margin:0}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+</style>
+<body class=scroll>
+<main>
+  <h1>Globe Sprite</h1>
+  <p class=note>24 frames of the net globe spinning, side by side in one 3072×128 PNG. A single CSS animation steps through them, so the spin needs no script and no canvas: one image, one class. Good for a loading spot, a 404 or an email header. Reduced motion stops it on the first frame.</p>
+  <div class=demo><div class=spin id=a role=img aria-label="Spinning globe"></div><div class="spin s64" id=b aria-hidden=true></div><div class="spin s32" id=c2 aria-hidden=true></div></div>
+  <canvas id=sheet width=3072 height=128></canvas>
+  <div class=row><button class=btn id=dl>Download sprite PNG</button><button class=btn id=css>Download CSS</button></div>
+  <pre id=code></pre>
+</main>
+<script src=../lib/lab-kit.js></script>
+<script src=../lib/globe-config.js></script><script src=../lib/globe3d.js></script>
+<script>
+const G=Globe3D,FR=24,S=128,sheet=document.getElementById('sheet'),x=sheet.getContext('2d');
+// The globe's four meridians repeat every 45°, but the colored latitudes do not, so the 24 frames cover a full 360° turn.
+for(let f=0;f<FR;f++){const o=document.createElement('canvas');o.width=o.height=S;G.drawFavicon(o.getContext('2d'),S,{bg:Kit.CREAM,tilt:G.BRAND.tilt,colors:G.BRAND.colors,spin:G.BRAND.spin+f/FR*G.TAU});x.drawImage(o,f*S,0)}
+const url=sheet.toDataURL('image/png');['a','b','c2'].forEach(id=>document.getElementById(id).style.backgroundImage=`url(${url})`);
+const CSS=`.globe-spin {
+  width: 128px; height: 128px;
+  background: url("globe-sprite.png") 0 0 / 3072px 128px no-repeat;
+  animation: globe-spin 2.4s steps(24) infinite;
+}
+@keyframes globe-spin { to { background-position: -3072px 0; } }
+@media (prefers-reduced-motion: reduce) { .globe-spin { animation: none; } }`;
+document.getElementById('code').textContent=CSS;
+document.getElementById('dl').onclick=()=>Kit.savePNG(sheet,'globe-sprite.png');document.getElementById('css').onclick=()=>Kit.saveText(CSS,'globe-sprite.css','text/css');
+</script>
+<a class=lab-back href=/lab>&larr; Lab</a>
+</html>
