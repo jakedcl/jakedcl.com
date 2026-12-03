@@ -1,4 +1,5 @@
 import { getHome, getSite, type Site } from '@/lib/content'
+import { serializeJsonLd } from '@/lib/safeWeb'
 import {
   portfolioBody,
   portfolioGapProse,
@@ -19,7 +20,7 @@ export default async function HomePage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData(site)) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData(site)) }}
       />
       <div className="home-fit">
         {site.tagline ? (
