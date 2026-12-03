@@ -441,7 +441,7 @@ body::before {
   flex: 1 0 auto;
   display: flex;
   flex-direction: column;
-  padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+  padding-bottom: 0;
 }
 
 
@@ -671,7 +671,7 @@ body::before {
   margin-left: calc(50% - 50vw);
   overflow: hidden;
   border-top: 3px solid var(--ink);
-  padding: 0.6rem 0 0.7rem;
+  padding: 0.6rem 0 calc(0.7rem + env(safe-area-inset-bottom, 0px));
 }
 
 .footer-marquee__row {
@@ -889,11 +889,6 @@ body::before {
   cursor: default;
 }
 
-@media (min-width: 640px) {
-  .portfolio-shell:has(.home-fit) > main.portfolio-main {
-    padding-bottom: 3rem;
-  }
-}
 
 @media (min-width: 640px) and (max-height: 840px) {
   .home-fit .featured-pitch {
