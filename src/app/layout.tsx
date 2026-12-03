@@ -4,6 +4,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Bricolage_Grotesque, IBM_Plex_Mono, Syne } from "next/font/google";
 import { getSite } from "@/lib/content";
 import { pageMetadata } from "@/lib/metadata";
+import { metadataBaseUrl } from "@/lib/safeWeb";
 import LinkHoverCycle from "@/app/components/LinkHoverCycle";
 import "./globals.css";
 
@@ -49,8 +50,10 @@ export async function generateMetadata(): Promise<Metadata> {
     "max-video-preview": -1,
   };
 
+  const metadataBase = metadataBaseUrl(site.siteUrl)
+
   return {
-    ...(site.siteUrl ? { metadataBase: new URL(site.siteUrl) } : {}),
+    ...(metadataBase ? { metadataBase } : {}),
     ...page,
     ...(site.keywords.length > 0 ? { keywords: site.keywords } : {}),
     ...(site.author ? { authors: [{ name: site.author }], creator: site.author } : {}),
