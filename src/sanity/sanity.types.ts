@@ -223,6 +223,33 @@ export type Slug = {
   source?: string;
 };
 
+export type PhotosPage = {
+  _id: string;
+  _type: "photosPage";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  pageName?: string;
+  showInMenu?: boolean;
+  intro?: string;
+  photos?: Array<{
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    caption?: string;
+    _type: "image";
+    _key: string;
+  }>;
+  galleryAriaLabel?: string;
+  openPhotoLabel?: string;
+  previousPhotoLabel?: string;
+  nextPhotoLabel?: string;
+  closePhotoLabel?: string;
+  seo?: PageSeo;
+};
+
 export type AboutPage = {
   _id: string;
   _type: "aboutPage";
@@ -357,6 +384,7 @@ export type SiteGlobals = {
   notFoundTitle?: string;
   notFoundBody?: string;
   notFoundLinkLabel?: string;
+  notFoundHint?: string;
   newTabNote?: string;
   navAriaLabel?: string;
 };
@@ -531,6 +559,7 @@ export type AllSanitySchemaTypes =
   | Project
   | PageSeo
   | Slug
+  | PhotosPage
   | AboutPage
   | SkillsPage
   | ExperiencePage
@@ -556,7 +585,7 @@ export type AllSanitySchemaTypes =
 
 // Source: src/sanity/lib/queries.ts
 // Variable: siteQuery
-// Query: {  "globals": *[_id == "siteGlobals"][0]{    bigTitle, name, tagline, footerLinks[]{ _key, label, href }, newTabNote, navAriaLabel,    notFoundTitle, notFoundBody, notFoundLinkLabel  },  "nav": {    "projects": *[_id == "projectsPage"][0].pageName,    "experience": *[_id == "experiencePage"][0].pageName,    "skills": *[_id == "skillsPage"][0].pageName,    "about": *[_id == "aboutPage"][0].pageName  },  "seo": *[_id == "seoSettings"][0]{    siteUrl, allowIndexing, hiddenPaths, personSummary, keywords, author, category,    siteName, "shareImage": shareImage{  alt,  caption,  "url": asset->url,  "width": asset->metadata.dimensions.width,  "height": asset->metadata.dimensions.height,  "hotspot": hotspot{ x, y }}, shareImageAlt,    cardTopLine, cardGreenWord, cardBottomLine,    "faviconUrl": favicon.asset->url, appName, appShortName, appDescription  },  "homeSeo": *[_id == "homePage"][0].seo{ title, description, shareTitle, shareDescription }}
+// Query: {  "globals": *[_id == "siteGlobals"][0]{    bigTitle, name, tagline, footerLinks[]{ _key, label, href }, newTabNote, navAriaLabel,    notFoundTitle, notFoundBody, notFoundLinkLabel, notFoundHint  },  "nav": {    "projects": *[_id == "projectsPage"][0].pageName,    "experience": *[_id == "experiencePage"][0].pageName,    "skills": *[_id == "skillsPage"][0].pageName,    "about": *[_id == "aboutPage"][0].pageName  },  "photosNav": *[_id == "photosPage"][0]{    "label": select(showInMenu == true => pageName, null)  },  "seo": *[_id == "seoSettings"][0]{    siteUrl, allowIndexing, hiddenPaths, personSummary, keywords, author, category,    siteName, "shareImage": shareImage{  alt,  caption,  "url": asset->url,  "width": asset->metadata.dimensions.width,  "height": asset->metadata.dimensions.height,  "hotspot": hotspot{ x, y }}, shareImageAlt,    cardTopLine, cardGreenWord, cardBottomLine,    appName, appShortName, appDescription  },  "homeSeo": *[_id == "homePage"][0].seo{ title, description, shareTitle, shareDescription }}
 export type SiteQueryResult = {
   globals:
     | {
@@ -569,6 +598,7 @@ export type SiteQueryResult = {
         notFoundTitle: null;
         notFoundBody: null;
         notFoundLinkLabel: null;
+        notFoundHint: null;
       }
     | {
         bigTitle: null;
@@ -580,6 +610,7 @@ export type SiteQueryResult = {
         notFoundTitle: null;
         notFoundBody: null;
         notFoundLinkLabel: null;
+        notFoundHint: null;
       }
     | {
         bigTitle: string | null;
@@ -595,6 +626,7 @@ export type SiteQueryResult = {
         notFoundTitle: string | null;
         notFoundBody: string | null;
         notFoundLinkLabel: string | null;
+        notFoundHint: string | null;
       }
     | null;
   nav: {
@@ -603,6 +635,14 @@ export type SiteQueryResult = {
     skills: null | string;
     about: null | string;
   };
+  photosNav:
+    | {
+        label: null;
+      }
+    | {
+        label: string | null;
+      }
+    | null;
   seo:
     | {
         siteUrl: null;
@@ -618,7 +658,6 @@ export type SiteQueryResult = {
         cardTopLine: null;
         cardGreenWord: null;
         cardBottomLine: null;
-        faviconUrl: null;
         appName: null;
         appShortName: null;
         appDescription: null;
@@ -647,7 +686,6 @@ export type SiteQueryResult = {
         cardTopLine: string | null;
         cardGreenWord: string | null;
         cardBottomLine: string | null;
-        faviconUrl: string | null;
         appName: string | null;
         appShortName: string | null;
         appDescription: string | null;
@@ -807,6 +845,16 @@ export type ProjectPageQueryResult = {
         previousPhotoLabel: null;
         nextPhotoLabel: null;
         closePhotoLabel: null;
+      }
+    | {
+        pageName: string | null;
+        visitSiteLabel: null;
+        sourceLabel: null;
+        galleryAriaLabel: string | null;
+        openPhotoLabel: string | null;
+        previousPhotoLabel: string | null;
+        nextPhotoLabel: string | null;
+        closePhotoLabel: string | null;
       }
     | {
         pageName: string | null;
@@ -1058,6 +1106,139 @@ export type AboutPageQueryResult =
   | null;
 
 // Source: src/sanity/lib/queries.ts
+// Variable: photosPageQuery
+// Query: *[_id == "photosPage"][0]{  pageName,  intro,  "photos": photos[defined(asset)]{  alt,  caption,  "url": asset->url,  "width": asset->metadata.dimensions.width,  "height": asset->metadata.dimensions.height,  "hotspot": hotspot{ x, y }},  galleryAriaLabel,  openPhotoLabel,  previousPhotoLabel,  nextPhotoLabel,  closePhotoLabel,  seo{ title, description, shareTitle, shareDescription }}
+export type PhotosPageQueryResult =
+  | {
+      pageName: null;
+      intro: null;
+      photos: null;
+      galleryAriaLabel: null;
+      openPhotoLabel: null;
+      previousPhotoLabel: null;
+      nextPhotoLabel: null;
+      closePhotoLabel: null;
+      seo: null;
+    }
+  | {
+      pageName: null;
+      intro: null;
+      photos: null;
+      galleryAriaLabel: null;
+      openPhotoLabel: null;
+      previousPhotoLabel: null;
+      nextPhotoLabel: null;
+      closePhotoLabel: null;
+      seo: {
+        title: string | null;
+        description: string | null;
+        shareTitle: string | null;
+        shareDescription: string | null;
+      } | null;
+    }
+  | {
+      pageName: null;
+      intro: null;
+      photos: Array<{
+        alt: string | null;
+        caption: string | null;
+        url: string | null;
+        width: number | null;
+        height: number | null;
+        hotspot: {
+          x: number | null;
+          y: number | null;
+        } | null;
+      }> | null;
+      galleryAriaLabel: null;
+      openPhotoLabel: null;
+      previousPhotoLabel: null;
+      nextPhotoLabel: null;
+      closePhotoLabel: null;
+      seo: {
+        title: string | null;
+        description: string | null;
+        shareTitle: string | null;
+        shareDescription: string | null;
+      } | null;
+    }
+  | {
+      pageName: string | null;
+      intro: null;
+      photos: null;
+      galleryAriaLabel: null;
+      openPhotoLabel: null;
+      previousPhotoLabel: null;
+      nextPhotoLabel: null;
+      closePhotoLabel: null;
+      seo: {
+        title: string | null;
+        description: string | null;
+        shareTitle: string | null;
+        shareDescription: string | null;
+      } | null;
+    }
+  | {
+      pageName: null;
+      intro: string | null;
+      photos: null;
+      galleryAriaLabel: string | null;
+      openPhotoLabel: null;
+      previousPhotoLabel: null;
+      nextPhotoLabel: null;
+      closePhotoLabel: null;
+      seo: {
+        title: string | null;
+        description: string | null;
+        shareTitle: string | null;
+        shareDescription: string | null;
+      } | null;
+    }
+  | {
+      pageName: string | null;
+      intro: null;
+      photos: null;
+      galleryAriaLabel: string | null;
+      openPhotoLabel: string | null;
+      previousPhotoLabel: string | null;
+      nextPhotoLabel: string | null;
+      closePhotoLabel: string | null;
+      seo: {
+        title: string | null;
+        description: string | null;
+        shareTitle: string | null;
+        shareDescription: string | null;
+      } | null;
+    }
+  | {
+      pageName: string | null;
+      intro: string | null;
+      photos: Array<{
+        alt: string | null;
+        caption: string | null;
+        url: string | null;
+        width: number | null;
+        height: number | null;
+        hotspot: {
+          x: number | null;
+          y: number | null;
+        } | null;
+      }> | null;
+      galleryAriaLabel: string | null;
+      openPhotoLabel: string | null;
+      previousPhotoLabel: string | null;
+      nextPhotoLabel: string | null;
+      closePhotoLabel: string | null;
+      seo: {
+        title: string | null;
+        description: string | null;
+        shareTitle: string | null;
+        shareDescription: string | null;
+      } | null;
+    }
+  | null;
+
+// Source: src/sanity/lib/queries.ts
 // Variable: pathLookupQuery
 // Query: {  "rules": *[_id == "redirects"][0].rules[]{ from, to, permanent }}
 export type PathLookupQueryResult = {
@@ -1071,7 +1252,7 @@ export type PathLookupQueryResult = {
 // Query TypeMap
 declare global {
   interface SanityQueries {
-    '{\n  "globals": *[_id == "siteGlobals"][0]{\n    bigTitle, name, tagline, footerLinks[]{ _key, label, href }, newTabNote, navAriaLabel,\n    notFoundTitle, notFoundBody, notFoundLinkLabel\n  },\n  "nav": {\n    "projects": *[_id == "projectsPage"][0].pageName,\n    "experience": *[_id == "experiencePage"][0].pageName,\n    "skills": *[_id == "skillsPage"][0].pageName,\n    "about": *[_id == "aboutPage"][0].pageName\n  },\n  "seo": *[_id == "seoSettings"][0]{\n    siteUrl, allowIndexing, hiddenPaths, personSummary, keywords, author, category,\n    siteName, "shareImage": shareImage{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n}, shareImageAlt,\n    cardTopLine, cardGreenWord, cardBottomLine,\n    "faviconUrl": favicon.asset->url, appName, appShortName, appDescription\n  },\n  "homeSeo": *[_id == "homePage"][0].seo{ title, description, shareTitle, shareDescription }\n}': SiteQueryResult;
+    '{\n  "globals": *[_id == "siteGlobals"][0]{\n    bigTitle, name, tagline, footerLinks[]{ _key, label, href }, newTabNote, navAriaLabel,\n    notFoundTitle, notFoundBody, notFoundLinkLabel, notFoundHint\n  },\n  "nav": {\n    "projects": *[_id == "projectsPage"][0].pageName,\n    "experience": *[_id == "experiencePage"][0].pageName,\n    "skills": *[_id == "skillsPage"][0].pageName,\n    "about": *[_id == "aboutPage"][0].pageName\n  },\n  "photosNav": *[_id == "photosPage"][0]{\n    "label": select(showInMenu == true => pageName, null)\n  },\n  "seo": *[_id == "seoSettings"][0]{\n    siteUrl, allowIndexing, hiddenPaths, personSummary, keywords, author, category,\n    siteName, "shareImage": shareImage{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n}, shareImageAlt,\n    cardTopLine, cardGreenWord, cardBottomLine,\n    appName, appShortName, appDescription\n  },\n  "homeSeo": *[_id == "homePage"][0].seo{ title, description, shareTitle, shareDescription }\n}': SiteQueryResult;
     '*[_id == "homePage"][0]{\n  bio[]{\n  _key,\n  _type,\n  style,\n  children[]{ _key, _type, marks, text },\n  markDefs[]{ _key, _type, href }\n},\n  featureLabel,\n  "featured": *[_type == "project" && featured == true && defined(slug.current)] | order(orderRank asc){\n    _id,\n    name,\n    "slug": slug.current,\n    description,\n    featuredPitch,\n    "photos": photos[defined(asset)]{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n}\n  }\n}': HomeQueryResult;
     '{\n  "page": *[_id == "projectsPage"][0]{ pageName, seo{ title, description, shareTitle, shareDescription } },\n  "projects": *[_type == "project"] | order(orderRank asc){\n    _id,\n    name,\n    "slug": slug.current,\n    description,\n    "photos": photos[defined(asset)]{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n}\n  }\n}': ProjectsPageQueryResult;
     '{\n  "page": *[_id == "projectsPage"][0]{\n    pageName,\n    visitSiteLabel,\n    sourceLabel,\n    galleryAriaLabel,\n    openPhotoLabel,\n    previousPhotoLabel,\n    nextPhotoLabel,\n    closePhotoLabel\n  },\n  "project": *[_type == "project" && slug.current == $slug][0]{\n    _id,\n    name,\n    "slug": slug.current,\n    description,\n    link,\n    githubUrl,\n    "photos": photos[defined(asset)]{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n},\n    details[]{\n  _key,\n  _type,\n  style,\n  listItem,\n  level,\n  children[]{ _key, _type, marks, text },\n  markDefs[]{ _key, _type, href }\n},\n    seo{ title, description, shareTitle, shareDescription }\n  }\n}': ProjectPageQueryResult;
@@ -1079,6 +1260,7 @@ declare global {
     '*[_id == "experiencePage"][0]{\n  pageName,\n  roles[]{ _key, title, organization, organizationUrl, period, bullets, hideBehindSeeMore },\n  seeMoreLabel,\n  seeLessLabel,\n  educationHeading,\n  education[]{ _key, title, organization, organizationUrl, period, bullets },\n  certificationsHeading,\n  certifications[]{ _key, name, issuer, date, credentialLinkText, credentialUrl },\n  seo{ title, description, shareTitle, shareDescription }\n}': ExperiencePageQueryResult;
     '*[_id == "skillsPage"][0]{\n  pageName,\n  groups[]{ _key, label, items },\n  seo{ title, description, shareTitle, shareDescription }\n}': SkillsPageQueryResult;
     '*[_id == "aboutPage"][0]{\n  pageName,\n  body[]{\n  _key,\n  _type,\n  style,\n  children[]{ _key, _type, marks, text },\n  markDefs[]{ _key, _type, href }\n},\n  seo{ title, description, shareTitle, shareDescription }\n}': AboutPageQueryResult;
+    '*[_id == "photosPage"][0]{\n  pageName,\n  intro,\n  "photos": photos[defined(asset)]{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n},\n  galleryAriaLabel,\n  openPhotoLabel,\n  previousPhotoLabel,\n  nextPhotoLabel,\n  closePhotoLabel,\n  seo{ title, description, shareTitle, shareDescription }\n}': PhotosPageQueryResult;
     '{\n  "rules": *[_id == "redirects"][0].rules[]{ from, to, permanent }\n}': PathLookupQueryResult;
   }
 }

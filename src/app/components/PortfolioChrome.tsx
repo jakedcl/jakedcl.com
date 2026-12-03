@@ -7,7 +7,7 @@ import { useEffect, useReducer, type ReactNode } from 'react'
 import { contentLinkBareClass } from '@/lib/contentLink'
 import { portfolioSpaceStack } from '@/lib/portfolioUi'
 import { isSectionSlug } from '@/lib/routes'
-import { introTitleCompact, type SectionNavItem } from '@/lib/sections'
+import { introTitleCompact, type NavMenuSlug, type SectionNavItem } from '@/lib/sections'
 import IntroName from './IntroName'
 import SectionNav from './SectionNav'
 
@@ -62,8 +62,12 @@ export default function PortfolioChrome({
 }) {
   const segment = useSelectedLayoutSegment()
   const isHome = segment === null
-  const active =
-    segment && isSectionSlug(segment) ? segment : undefined
+  const active: NavMenuSlug | undefined =
+    segment === 'photos'
+      ? 'photos'
+      : segment && isSectionSlug(segment)
+        ? segment
+        : undefined
 
   const [introState, dispatchIntro] = useReducer(
     introReducer,

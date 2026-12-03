@@ -256,6 +256,78 @@ export const aboutPageType = defineType({
   preview: {prepare: () => ({title: 'About'})},
 })
 
+export const photosPageType = defineType({
+  name: 'photosPage',
+  title: 'Photos',
+  type: 'document',
+  description: 'Everything on jakedcl.com/photos.',
+  fieldsets: [
+    {
+      name: 'photoViewer',
+      title: 'Photo viewer',
+      description: 'The full-screen view that opens when someone clicks a photo.',
+      options: {collapsible: true, collapsed: true},
+    },
+  ],
+  fields: [
+    pageName('Photos'),
+    defineField({
+      name: 'showInMenu',
+      title: 'Show in menu',
+      type: 'boolean',
+      initialValue: false,
+      description:
+        'When on, the Photos button appears in the site menu after About. When off, /photos still works for anyone with the link.',
+    }),
+    defineField({
+      name: 'intro',
+      title: 'Intro',
+      type: 'text',
+      rows: 3,
+      description: 'Optional short line above the gallery.',
+    }),
+    defineField({
+      name: 'photos',
+      title: 'Photos',
+      type: 'array',
+      description: 'Drag to reorder. Each photo keeps its natural proportions in the grid.',
+      of: [
+        defineArrayMember({
+          type: 'image',
+          options: {hotspot: true},
+          fields: [
+            defineField({
+              name: 'alt',
+              title: 'Image description (alt text)',
+              type: 'string',
+            }),
+            defineField({name: 'caption', title: 'Caption', type: 'string'}),
+          ],
+        }),
+      ],
+    }),
+    defineField({
+      name: 'galleryAriaLabel',
+      title: 'Screen-reader name for the gallery',
+      type: 'string',
+      fieldset: 'photoViewer',
+      description: 'Not visible. What screen readers call the photo grid, e.g. Photo gallery.',
+    }),
+    defineField({
+      name: 'openPhotoLabel',
+      title: 'Screen-reader text on each photo',
+      type: 'string',
+      fieldset: 'photoViewer',
+      description: 'Not visible. Read before a photo\'s description to say it opens larger, e.g. View larger.',
+    }),
+    defineField({name: 'previousPhotoLabel', title: 'Previous button', type: 'string', fieldset: 'photoViewer'}),
+    defineField({name: 'nextPhotoLabel', title: 'Next button', type: 'string', fieldset: 'photoViewer'}),
+    defineField({name: 'closePhotoLabel', title: 'Close button', type: 'string', fieldset: 'photoViewer'}),
+    seo,
+  ],
+  preview: {prepare: () => ({title: 'Photos'})},
+})
+
 export const caseStudyPageType = defineType({
   name: 'caseStudyPage',
   title: 'Case study (archive)',

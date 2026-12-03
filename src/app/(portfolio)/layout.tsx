@@ -20,7 +20,7 @@ export default async function PortfolioLayout({
       >
         <PortfolioChrome
           heroTitle={site.bigTitle}
-          navItems={sectionNavItems(site.nav)}
+          navItems={sectionNavItems(site.nav, site.photosNavLabel)}
           navAriaLabel={site.navAriaLabel}
         >
           <div className="portfolio-page-stack flex flex-col">
