@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useState, useSyncExternalStore, type CSSProperties } from 'react'
 
-import { contentLinkBareClass, contentLinkClass } from '@/lib/contentLink'
+import { contentLinkMarkClass } from '@/lib/contentLink'
 import {
   portfolioBodySecondary,
   portfolioMeta,
@@ -20,7 +20,7 @@ import useReducedMotion from './useReducedMotion'
 
 /** How long each featured project stays on screen. Photos advance at half this. */
 const TURN_MS = 4500
-const nameLinkClass = contentLinkClass
+const featuredTitleClass = `featured-card-title ${contentLinkMarkClass} underline decoration-ink/30 underline-offset-[3px]`
 
 type Seed = { order: FeaturedProject[]; firstPhotos: Image[]; nextPhotos: Image[] }
 
@@ -111,7 +111,7 @@ function preloadAll(photos: Image[]): Promise<void> {
  * Each turn shows two random screenshots — or one, if that's all the project
  * has — at half the turn interval. The next project's photos are preloaded so
  * a project change crossfades like a photo change, with no blank frame.
- * Hover or keyboard focus on the project title link or the photo pauses;
+ * Hover or keyboard focus on the featured card pauses;
  * reduced motion turns the automatic turns off (the bars still switch projects).
  */
 export default function FeaturedProjects({
@@ -189,9 +189,21 @@ export default function FeaturedProjects({
         <p className={portfolioMeta}>{label}</p>
       ) : null}
 
-      <div className={`featured-turn ${portfolioSpaceNudge}`}>
+      <div
+        className={`featured-turn relative ${portfolioSpaceNudge}`}
+        data-featured-pause=""
+        onMouseEnter={pause}
+        onMouseLeave={resumeUnlessMovingToPauseTarget}
+      >
+        <Link
+          href={`/work/${current.slug}`}
+          aria-label={current.name}
+          className="featured-card-stretched-link"
+          onFocus={pause}
+          onBlur={resumeUnlessMovingToPauseTarget}
+        />
         <div
-          className={`grid gap-4 ${
+          className={`relative z-0 grid gap-4 ${
             shownPhotos.length > 0
               ? 'sm:grid-cols-[minmax(0,3fr)_minmax(0,5fr)] sm:items-start sm:gap-3.5'
               : ''
@@ -199,28 +211,25 @@ export default function FeaturedProjects({
         >
           {shownPhotos.length > 0 ? (
             <div className="featured-media min-w-0 w-full sm:col-start-2 sm:row-start-1">
-              <Link
-                href={`/work/${current.slug}`}
-                aria-label={current.name}
-                className={contentLinkBareClass}
-                data-featured-pause=""
-                onMouseEnter={pause}
-                onMouseLeave={resumeUnlessMovingToPauseTarget}
-                onFocus={pause}
-                onBlur={resumeUnlessMovingToPauseTarget}
-              >
-                <PhotoRotator
-                  photos={shownPhotos}
-                  preloadPhotos={preloadPhotos}
-                  sizes="(min-width: 640px) 26rem, 100vw"
-                  intervalMs={photoMs}
-                  fit="contain"
+              <PhotoRotator
+                photos={shownPhotos}
+                preloadPhotos={preloadPhotos}
+                sizes="(min-width: 640px) 26rem, 100vw"
+                intervalMs={photoMs}
+                fit="contain"
+                paused={paused}
+                priority={index === 0}
+                className="featured-photo-frame"
+              />
+              {count > 1 ? (
+                <FeaturedProgress
+                  projects={order}
+                  index={index}
                   paused={paused}
-                  priority={index === 0}
-                  className="featured-photo-frame"
+                  reduced={reduced}
+                  onGoTo={goTo}
                 />
-              </Link>
-              {count > 1 ? <FeaturedProgress projects={order} index={index} paused={paused} reduced={reduced} onGoTo={goTo} /> : null}
+              ) : null}
             </div>
           ) : null}
           <FeaturedCopy
@@ -228,8 +237,7 @@ export default function FeaturedProjects({
             projects={order}
             currentId={current._id}
             reduced={reduced}
-            onPause={pause}
-            onResume={resumeUnlessMovingToPauseTarget}
+            titleClass={featuredTitleClass}
           />
         </div>
       </div>
@@ -269,7 +277,7 @@ function FeaturedProgress({
             aria-label={project.name}
             aria-current={active ? 'true' : undefined}
             onClick={() => onGoTo(i)}
-            className="group relative h-[2.5px] w-[13px] after:absolute after:-inset-y-2 after:-inset-x-px"
+            className="group relative z-[2] h-[2.5px] w-[13px] after:absolute after:-inset-y-2 after:-inset-x-px"
           >
             <span className="relative block h-full w-full overflow-hidden rounded-[1px] bg-ink/15 group-hover:bg-ink/30">
               {active ? (
@@ -301,39 +309,22 @@ function FeaturedCopy({
   projects,
   currentId,
   reduced,
-  onPause,
-  onResume,
+  titleClass,
 }: {
   className?: string
   projects: FeaturedProject[]
   currentId: string
   reduced: boolean
-  onPause: () => void
-  onResume: (event: { relatedTarget: EventTarget | null }) => void
+  titleClass: string
 }) {
   /* Every project's title and pitch stay stacked in the same grid cell so the
      block keeps a stable height, and the outgoing copy stays visible until the
      incoming one is ready (the parent waits for the next photo). They then
-     crossfade together. Only the current title is a link, so hover and
-     keyboard focus on that link (not the pitch) can pause the rotation. */
-  function title(project: FeaturedProject, interactive: boolean) {
+     crossfade together. One stretched link on the turn covers the whole card. */
+  function title(project: FeaturedProject) {
     return (
       <h2 className={`${portfolioTypeDisplaySm} ${portfolioTextPrimary}`}>
-        {interactive ? (
-          <Link
-            href={`/work/${project.slug}`}
-            className={nameLinkClass}
-            data-featured-pause=""
-            onMouseEnter={onPause}
-            onMouseLeave={onResume}
-            onFocus={onPause}
-            onBlur={onResume}
-          >
-            {project.name}
-          </Link>
-        ) : (
-          <span className={nameLinkClass}>{project.name}</span>
-        )}
+        <span className={titleClass}>{project.name}</span>
       </h2>
     )
   }
@@ -343,7 +334,7 @@ function FeaturedCopy({
     if (!current) return null
     return (
       <div className={`featured-copy min-w-0${className ? ` ${className}` : ''}`}>
-        {title(current, true)}
+        {title(current)}
         {current.pitch ? (
           <p className={`featured-pitch ${portfolioBodySecondary} ${portfolioSpaceNudge}`}>
             {current.pitch}
@@ -362,7 +353,7 @@ function FeaturedCopy({
             project._id === currentId ? 'opacity-100' : 'pointer-events-none opacity-0'
           }`}
         >
-          {title(project, project._id === currentId)}
+          {title(project)}
           {project.pitch ? (
             <p className={`featured-pitch ${portfolioBodySecondary} ${portfolioSpaceNudge}`}>
               {project.pitch}

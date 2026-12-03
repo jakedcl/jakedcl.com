@@ -1,17 +1,12 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
-import ExternalLinkArrow from '@/app/components/ExternalLinkArrow'
 import LoadError, { WORK_LOAD_ERROR } from '@/app/components/LoadError'
-import NewTabNote from '@/app/components/NewTabNote'
 import ProjectDetails from '@/app/components/ProjectDetails'
 import ProjectGallery from '@/app/components/ProjectGallery'
+import ProjectPageActions from '@/app/components/ProjectPageActions'
 import SectionPageShell from '@/app/components/SectionPageShell'
 import { getProjectPage, getProjectSlugs, getSite } from '@/lib/content'
-import {
-  contentLinkExternalAnchorClass,
-  contentLinkExternalMarkClass,
-} from '@/lib/contentLink'
 import {
   portfolioBody,
   portfolioSpaceNudge,
@@ -19,7 +14,6 @@ import {
   portfolioSpaceSectionLg,
   portfolioSpaceStack,
   portfolioTextPrimary,
-  portfolioTypeBody,
   portfolioTypeDisplayLg,
 } from '@/lib/portfolioUi'
 import { pageMetadata } from '@/lib/metadata'
@@ -65,48 +59,25 @@ export default async function ProjectPage({ params }: Params) {
   return (
     <SectionPageShell loadError={site.loadError} >
       <article>
-        <h2 className={`${portfolioTypeDisplayLg} ${portfolioTextPrimary} ${portfolioSpaceStack}`}>
-          {project.name}
-        </h2>
+        <div
+          className={`flex flex-wrap items-start justify-between gap-x-3 gap-y-2 ${portfolioSpaceStack}`}
+        >
+          <h2
+            className={`min-w-0 flex-1 ${portfolioTypeDisplayLg} ${portfolioTextPrimary} leading-tight`}
+          >
+            {project.name}
+          </h2>
+          <ProjectPageActions
+            className="ml-auto"
+            visit={visitLink}
+            github={sourceLink}
+            newTabNote={site.newTabNote}
+          />
+        </div>
 
         {project.description ? (
           <p className={`max-w-[38rem] ${portfolioBody} ${portfolioSpaceNudge}`}>
             {project.description}
-          </p>
-        ) : null}
-
-        {visitLink || sourceLink ? (
-          <p
-            className={`flex flex-wrap gap-x-4 gap-y-2 ${portfolioTypeBody} ${portfolioTextPrimary} ${portfolioSpaceStack}`}
-          >
-            {visitLink ? (
-              <a
-                href={visitLink.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={contentLinkExternalAnchorClass}
-              >
-                <span className={contentLinkExternalMarkClass}>
-                  {visitLink.label}
-                  <ExternalLinkArrow />
-                </span>
-                <NewTabNote note={site.newTabNote} />
-              </a>
-            ) : null}
-            {sourceLink ? (
-              <a
-                href={sourceLink.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={contentLinkExternalAnchorClass}
-              >
-                <span className={contentLinkExternalMarkClass}>
-                  {sourceLink.label}
-                  <ExternalLinkArrow />
-                </span>
-                <NewTabNote note={site.newTabNote} />
-              </a>
-            ) : null}
           </p>
         ) : null}
 

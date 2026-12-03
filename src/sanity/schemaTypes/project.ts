@@ -35,14 +35,14 @@ export const projectType = defineType({
       name: 'link',
       title: 'Live site link',
       type: 'url',
-      description: 'The live site. Shown on the project\'s page as a plain link (the web address, without https:// or www).',
+      description: 'The live site. Powers the Visit button at the top of the work item\'s page when filled in.',
       validation: (rule) => rule.uri({scheme: ['http', 'https']}),
     }),
     defineField({
       name: 'githubUrl',
       title: 'GitHub source link',
       type: 'url',
-      description: 'The project\'s source on GitHub. Shown on the project\'s page next to the live site link when this is filled in.',
+      description: 'The project\'s public GitHub repository. Powers the GitHub button at the top of the work item\'s page when filled in.',
       validation: (rule) => rule.uri({scheme: ['http', 'https']}),
     }),
     defineField({
