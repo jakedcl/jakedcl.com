@@ -16,7 +16,7 @@ function ProjectRowCopy({ project }: { project: Project }) {
   const nameId = `project-${project._id}-name`
   const descriptionId = `project-${project._id}-description`
   return (
-    <div className="min-w-0">
+    <div className="project-row-copy min-w-0">
       <p
         id={nameId}
         className={`${contentLinkMarkClass} font-medium ${portfolioTextPrimary} underline decoration-ink/30 underline-offset-[3px]`}
