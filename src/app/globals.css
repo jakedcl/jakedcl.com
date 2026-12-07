@@ -602,6 +602,7 @@ body::before {
 .portfolio-stretched-link-host > .portfolio-stretched-link ~ * {
   position: relative;
   z-index: 1;
+  pointer-events: none;
 }
 
 .portfolio-stretched-link-host .project-row-copy,
