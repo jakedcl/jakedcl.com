@@ -111,7 +111,7 @@ function preloadAll(photos: Image[]): Promise<void> {
  * Each turn shows two random screenshots — or one, if that's all the project
  * has — at half the turn interval. The next project's photos are preloaded so
  * a project change crossfades like a photo change, with no blank frame.
- * Hover or keyboard focus on the featured card pauses;
+ * Keyboard focus on the featured link pauses rotation;
  * reduced motion turns the automatic turns off (the bars still switch projects).
  */
 export default function FeaturedProjects({
@@ -192,8 +192,6 @@ export default function FeaturedProjects({
       <div
         className={`featured-turn portfolio-stretched-link-host relative ${portfolioSpaceNudge}`}
         data-featured-pause=""
-        onMouseEnter={pause}
-        onMouseLeave={resumeUnlessMovingToPauseTarget}
       >
         <Link
           href={`/work/${current.slug}`}
