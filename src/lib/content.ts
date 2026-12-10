@@ -148,6 +148,30 @@ function linksFrom(value: Array<Raw<Link>> | null | undefined): Link[] {
   return items
 }
 
+function isGitHubProfileHref(href: string): boolean {
+  if (!href.startsWith('http')) return false
+  try {
+    const url = new URL(href)
+    if (url.hostname.replace(/^www\./, '') !== 'github.com') return false
+    return url.pathname.split('/').filter(Boolean).length === 1
+  } catch {
+    return false
+  }
+}
+
+/** Phone, email, and GitHub profile from Site-wide footer links (homepage contact row). */
+export function homeContactLinks(links: Link[]): Link[] {
+  let phone: Link | undefined
+  let email: Link | undefined
+  let github: Link | undefined
+  for (const link of links) {
+    if (!phone && link.href.startsWith('tel:')) phone = link
+    else if (!email && link.href.startsWith('mailto:')) email = link
+    else if (!github && isGitHubProfileHref(link.href)) github = link
+  }
+  return [phone, email, github].filter((item): item is Link => item !== undefined)
+}
+
 function rolesFrom(
   value: Array<Raw<Omit<Role, 'hideBehindSeeMore'>> & {bullets?: Array<string | null> | null; hideBehindSeeMore?: boolean | null}> | null | undefined,
 ): Role[] {

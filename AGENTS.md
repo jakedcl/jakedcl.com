@@ -13,7 +13,7 @@ Jake DCL portfolio (`jakedcl.com`). Next.js 16 App Router, React 19, Tailwind v4
 
 ## Routes
 
-- `/` — intro (big title, name, tagline, bio, featured projects rotator, links)
+- `/` — intro (big title, name, homepage contact links from Site-wide footer links, bio, featured projects rotator)
 - `/work`, `/experience`, `/skills`, `/about` — one section each. A section is hidden (menu + page 404) when its page name is empty in Studio.
 - `/work/[slug]` — one page per work item (slug = the item's Page address in Studio). 404 for an unknown slug or when the Work page name is empty.
 - Permanent redirects in `next.config.ts`: `/projects` → `/work` and `/projects/:slug*` → `/work/:slug*`.
