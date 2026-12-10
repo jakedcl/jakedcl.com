@@ -3,12 +3,11 @@ import { serializeJsonLd } from '@/lib/safeWeb'
 import {
   portfolioBody,
   portfolioGapProse,
-  portfolioMeta,
-  portfolioSpaceRole,
   portfolioSpaceTight,
 } from '@/lib/portfolioUi'
 import BioCopy from '../components/BioCopy'
 import FeaturedProjects from '../components/FeaturedProjects'
+import HomeContactLinks from '../components/HomeContactLinks'
 import LoadError, { PAGE_LOAD_ERROR } from '../components/LoadError'
 
 export const revalidate = 60
@@ -23,11 +22,7 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData(site)) }}
       />
       <div className="home-fit">
-        {site.tagline ? (
-          <p className={`${portfolioMeta} ${portfolioSpaceRole} max-w-full`}>
-            {site.tagline}
-          </p>
-        ) : null}
+        <HomeContactLinks links={site.footerLinks} newTabNote={site.newTabNote} />
 
         {site.loadError || home.loadError ? <LoadError>{PAGE_LOAD_ERROR}</LoadError> : null}
 
