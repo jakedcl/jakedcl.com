@@ -44,13 +44,8 @@ function shuffled<T>(items: T[]): T[] {
   return next
 }
 
-function pickPhotos(photos: Image[]): Image[] {
-  if (photos.length <= 1) return photos
-  return shuffled(photos).slice(0, 2)
-}
-
-/** First paint only: a deterministic slice so server HTML matches hydration. */
-function firstPaintPhotos(photos: Image[]): Image[] {
+/** First two project photos in Studio order (or fewer if the project has only one). */
+function turnPhotos(photos: Image[]): Image[] {
   return photos.slice(0, Math.min(2, photos.length))
 }
 
@@ -60,8 +55,8 @@ function getClientSeed(projects: FeaturedProject[]): Seed {
   const order = shuffled(projects)
   const seed = {
     order,
-    firstPhotos: pickPhotos(order[0]?.photos ?? []),
-    nextPhotos: order.length > 1 ? pickPhotos(order[1]?.photos ?? []) : [],
+    firstPhotos: turnPhotos(order[0]?.photos ?? []),
+    nextPhotos: order.length > 1 ? turnPhotos(order[1]?.photos ?? []) : [],
   }
   clientSeeds.set(projects, seed)
   return seed
@@ -72,7 +67,7 @@ function getServerSeed(projects: FeaturedProject[]): Seed {
   if (cached) return cached
   const seed = {
     order: projects,
-    firstPhotos: firstPaintPhotos(projects[0]?.photos ?? []),
+    firstPhotos: turnPhotos(projects[0]?.photos ?? []),
     nextPhotos: [] as Image[],
   }
   serverSeeds.set(projects, seed)
@@ -108,7 +103,8 @@ function preloadAll(photos: Image[]): Promise<void> {
 /**
  * Homepage feature. Every project marked "Featured on homepage" takes a turn.
  * Order is shuffled on each page load (after mount, so hydration stays stable).
- * Each turn shows two random screenshots — or one, if that's all the project
+ * Each turn shows the project's first two screenshots in Studio order — or one,
+ * if that's all the project
  * has — at half the turn interval. The next project's photos are preloaded so
  * a project change crossfades like a photo change, with no blank frame.
  * Keyboard focus on the featured link pauses rotation;
@@ -142,8 +138,8 @@ export default function FeaturedProjects({
     if (count < 2 || paused || reduced) return
     const nextIndex = (index + 1) % count
     const nextPhotos =
-      preloadPhotos.length > 0 ? preloadPhotos : pickPhotos(order[nextIndex]?.photos ?? [])
-    const following = pickPhotos(order[(nextIndex + 1) % count]?.photos ?? [])
+      preloadPhotos.length > 0 ? preloadPhotos : turnPhotos(order[nextIndex]?.photos ?? [])
+    const following = turnPhotos(order[(nextIndex + 1) % count]?.photos ?? [])
     const timer = window.setTimeout(() => {
       void preloadAll(nextPhotos.slice(0, 1)).finally(() => {
         setIndex(nextIndex)
@@ -159,8 +155,8 @@ export default function FeaturedProjects({
     const nextIsPreloaded = nextIndex === (index + 1) % count && preloadPhotos.length > 0
     const nextPhotos = nextIsPreloaded
       ? preloadPhotos
-      : pickPhotos(order[nextIndex]?.photos ?? [])
-    const following = pickPhotos(order[(nextIndex + 1) % count]?.photos ?? [])
+      : turnPhotos(order[nextIndex]?.photos ?? [])
+    const following = turnPhotos(order[(nextIndex + 1) % count]?.photos ?? [])
     void preloadAll(nextPhotos.slice(0, 1)).finally(() => {
       setIndex(nextIndex)
       setPhotos(nextPhotos)
