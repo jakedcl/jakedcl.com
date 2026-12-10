@@ -10,6 +10,21 @@ const START_SPIN = globeConfig.spin
 const TILT = globeConfig.tilt
 const DRAG_DECAY = 0.92
 const DRAG_SENS = 0.005
+const CAMERA_FOV_DEG = 32
+/** Margin on bounding-sphere fit (~55–60% of the smaller viewport axis). */
+const FIT_MARGIN = 1.6
+
+function fitCameraDistance(
+  radius: number,
+  aspect: number,
+  vFovDeg: number,
+  margin: number,
+): number {
+  const vFov = (vFovDeg * Math.PI) / 180
+  const hFov = 2 * Math.atan(Math.tan(vFov / 2) * aspect)
+  const limitingFov = Math.min(vFov, hFov)
+  return (radius / Math.sin(limitingFov / 2)) * margin
+}
 
 export default function NetGlobe3DViewer() {
   const hostRef = useRef<HTMLDivElement>(null)
@@ -22,6 +37,7 @@ export default function NetGlobe3DViewer() {
     let raf = 0
     let renderer: import('three').WebGLRenderer | null = null
     let resizeObserver: ResizeObserver | null = null
+    let fitCamera: (() => void) | null = null
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     let autoSpin = START_SPIN
@@ -40,12 +56,13 @@ export default function NetGlobe3DViewer() {
       if (disposed || !mount) return
 
       const scene = new THREE.Scene()
-      const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 20)
-      camera.position.set(0, 0, 4.2)
+      const camera = new THREE.PerspectiveCamera(CAMERA_FOV_DEG, 1, 0.1, 200)
+      let boundsRadius = 0
 
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
       renderer.setClearColor(0x000000, 0)
+      renderer.domElement.className = 'block h-full w-full max-h-full max-w-full'
       mount.appendChild(renderer.domElement)
 
       const ambient = new THREE.AmbientLight(0xffffff, 0.55)
@@ -55,11 +72,38 @@ export default function NetGlobe3DViewer() {
 
       const tiltGroup = new THREE.Group()
       const spinGroup = new THREE.Group()
+      const content = new THREE.Group()
       tiltGroup.add(spinGroup)
+      spinGroup.add(content)
       scene.add(tiltGroup)
 
       tiltGroup.rotation.x = TILT
       spinGroup.rotation.y = START_SPIN
+
+
+      function placeCamera() {
+        if (!renderer || boundsRadius <= 0) return
+        const w = mount.clientWidth
+        const h = mount.clientHeight
+        if (w < 1 || h < 1) return
+        const aspect = w / h
+        const distance = fitCameraDistance(boundsRadius, aspect, CAMERA_FOV_DEG, FIT_MARGIN)
+        camera.aspect = aspect
+        camera.position.set(0, 0, distance)
+        camera.near = Math.max(0.01, distance / 50)
+        camera.far = distance * 50
+        camera.updateProjectionMatrix()
+        camera.lookAt(0, 0, 0)
+      }
+
+      fitCamera = () => {
+        if (!renderer) return
+        const w = mount.clientWidth
+        const h = mount.clientHeight
+        if (w < 1 || h < 1) return
+        renderer.setSize(w, h, false)
+        placeCamera()
+      }
 
       const loader = new GLTFLoader()
       loader.load(
@@ -68,7 +112,16 @@ export default function NetGlobe3DViewer() {
           if (disposed) return
           const root = gltf.scene
           root.rotation.x = -Math.PI / 2
-          spinGroup.add(root)
+          const boundsProbe = new THREE.Group()
+          boundsProbe.add(root)
+          const box = new THREE.Box3().setFromObject(boundsProbe)
+          const center = box.getCenter(new THREE.Vector3())
+          const size = box.getSize(new THREE.Vector3())
+          root.position.sub(center)
+          boundsRadius = Math.max(size.x, size.y, size.z) / 2
+          boundsProbe.remove(root)
+          content.add(root)
+          fitCamera?.()
         },
         undefined,
         (err) => {
@@ -76,19 +129,9 @@ export default function NetGlobe3DViewer() {
         },
       )
 
-      function fit() {
-        if (!renderer) return
-        const w = mount.clientWidth
-        const h = mount.clientHeight
-        if (w < 1 || h < 1) return
-        renderer.setSize(w, h, false)
-        camera.aspect = w / h
-        camera.updateProjectionMatrix()
-      }
-
-      resizeObserver = new ResizeObserver(fit)
+      resizeObserver = new ResizeObserver(() => fitCamera?.())
       resizeObserver.observe(mount)
-      fit()
+      fitCamera()
 
       function onPointerDown(e: PointerEvent) {
         if (pointerId !== null) return
@@ -169,7 +212,7 @@ export default function NetGlobe3DViewer() {
   return (
     <div
       ref={hostRef}
-      className="net-globe-3d-stage aspect-square w-[min(60vmin,100%)] max-w-full touch-none"
+      className="net-globe-3d-stage h-full min-h-0 w-full min-w-0 touch-none overflow-hidden"
       role="img"
       aria-hidden
     />

@@ -6,5 +6,9 @@ export const metadata: Metadata = {
 }
 
 export default function LabLayout({ children }: { children: ReactNode }) {
-  return <div className="lab-route min-h-dvh bg-background text-ink">{children}</div>
+  return (
+    <div className="lab-route h-svh max-h-svh w-full max-w-[100vw] overflow-hidden bg-background text-ink">
+      {children}
+    </div>
+  )
 }
