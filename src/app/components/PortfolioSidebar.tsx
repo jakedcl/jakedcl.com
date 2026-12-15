@@ -206,10 +206,6 @@ export default function PortfolioSidebar({
       >
         {site.menuCloseLabel ? (
           <div className="sidebar-drawer__head">
-            <Link href="/" className="mobile-topbar__brand" onClick={() => setOpen(false)}>
-              <HeaderGlobe zap={false} zapDelaySeconds={0} />
-              <span className="font-display">{site.bigTitle}</span>
-            </Link>
             <button type="button" className="mobile-menu-btn" onClick={() => setOpen(false)}>
               {site.menuCloseLabel}
             </button>
