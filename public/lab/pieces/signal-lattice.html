@@ -1,16 +1,17 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Signal Lattice</title>
 <meta name=robots content="noindex,nofollow"><link rel=stylesheet href=../lib/shared.css>
 <style>canvas{position:fixed;inset:0;touch-action:none}</style>
-<canvas id=c aria-label="Warped tile grid with magnetic color fills"></canvas>
+<canvas id=c aria-label="Warped grid with magnetic goo cell fills"></canvas>
 <script>
-const sig=['#f5c518','#0066ff','#e10600','#00a651'],cream='#fffcf7',ink='#0a0a0a',TAU=6.283;
-const c=document.getElementById('c'),x=c.getContext('2d',{alpha:false}),rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let W,H,D,rip=[],LIFE=1400,RN=0,CELL=0,cols=0,rows=0,tiles=[],hoverId=-1,activeId=-1,hand=null;
+const GAP=34,sig=['#f5c518','#0066ff','#e10600','#00a651'],ink='#0a0a0a',TAU=6.283;
+const c=document.getElementById('c'),x=c.getContext('2d'),rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let W,H,D,rip=[],LIFE=1400,RN=0,cols=0,rows=0,tiles=[],hoverId=-1,activeId=-1,hand=null;
 const BN=9,blobs=Array.from({length:BN},(_,i)=>({x:0,y:0,ph:Math.random()*TAU,sp:.0004+Math.random()*.0007,R:80+Math.random()*180}));
-const m={x:-999,y:-999,t:{x:-999,y:-999}};
-function layout(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;c.style.width=W+'px';c.style.height=H+'px';LIFE=Math.hypot(W,H)+160;
-  const minCell=Math.min(260,Math.max(168,W*.42));cols=Math.max(2,Math.floor(W/minCell));CELL=W/cols;rows=Math.ceil(H/CELL)+1;
-  tiles=[];for(let r=0;r<rows;r++)for(let col=0;col<cols;col++)tiles.push({col,r,id:tiles.length,fill:0,px:0,py:0});
+const m={x:-999,y:-999,t:{x:-999,y:-999}};let off,ox;
+function syncOff(){if(!off){off=document.createElement('canvas');ox=off.getContext('2d',{alpha:true})}if(off.width!==c.width||off.height!==c.height){off.width=c.width;off.height=c.height}}
+function clipQuads(ctx,quads){ctx.beginPath();for(const corners of quads){corners.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath()}ctx.clip()}
+function layout(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;LIFE=Math.hypot(W,H)+160;
+  cols=Math.ceil(W/GAP)+1;rows=Math.ceil(H/GAP)+1;tiles=[];for(let r=0;r<rows-1;r++)for(let col=0;col<cols-1;col++)tiles.push({col,r,id:tiles.length,fill:0,px:0,py:0});
   const cx=W/2,cy=H/2;m.x=m.t.x=cx;m.t.y=cy;hoverId=activeId=-1;hand=null;blobs.forEach(b=>{b.x=cx;b.y=cy})}
 layout();addEventListener('resize',layout);
 addEventListener('pointerdown',e=>{if(e.target.closest('a'))return;rip.push({x:e.clientX,y:e.clientY,t:rm?LIFE*.5:0,n:RN++});c.setPointerCapture?.(e.pointerId)});
@@ -19,50 +20,47 @@ addEventListener('pointerup',e=>c.releasePointerCapture?.(e.pointerId));
 function warp(px,py,t){const dx=px-m.x,dy=py-m.y,d=Math.hypot(dx,dy)||1,f=Math.exp(-d*d/(2*130*130))*70,w=rm?0:Math.sin(px*.012+t*.001)*Math.cos(py*.012-t*.0008)*5;let rx=0,ry=0,rf=0,best=0,bc=null;
   for(const r of rip){const qx=px-r.x,qy=py-r.y,q=Math.hypot(qx,qy)||1,k=Math.abs(q-r.t),fade=1-r.t/LIFE;if(k<90&&fade>0){const e=(1-k/90)*fade,a=e*30;rx+=qx/q*a;ry+=qy/q*a;rf+=a*.9;if(e>best){best=e;const ang=Math.atan2(qy,qx)/(Math.PI*2)*8,band=(r.t-q)/22;bc=sig[(((Math.floor(ang+band)+r.n)%4)+4)%4]}}}
   return[px+dx/d*f+w+rx,py+dy/d*f+w*.6+ry,f+rf,bc,best]}
-function buildPts(ts){const vr=rows+1,vc=cols+1,pts=[];for(let j=0;j<vr;j++){pts[j]=[];for(let i=0;i<vc;i++){const p=warp(i*CELL,j*CELL,ts);pts[j][i]={x:p[0],y:p[1],f:p[2],bc:p[3],pulse:p[4],i,j}}}return pts}
+function buildPts(ts){const pts=[];for(let j=0;j<rows;j++){pts[j]=[];for(let i=0;i<cols;i++){const p=warp(i*GAP,j*GAP,ts);pts[j][i]={x:p[0],y:p[1],f:p[2],bc:p[3],pulse:p[4],i,j}}}return pts}
 function tileCorners(pts,t){const{col,r}=t;return[pts[r][col],pts[r][col+1],pts[r+1][col+1],pts[r+1][col]]}
-function drawQuad(ctx,c){ctx.beginPath();c.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath()}
 function inQuad(mx,my,c){let in_=false;for(let a=0,b=3;a<4;b=a++){const p=c[a],n=c[b];if((p.y>my)!==(n.y>my)&&mx<(n.x-p.x)*(my-p.y)/(n.y-p.y)+p.x)in_=!in_}return in_}
 function ctr(c){let x=0,y=0;c.forEach(p=>{x+=p.x;y+=p.y});return{x:x/4,y:y/4}}
 function adj(a,b){return Math.abs(a.col-b.col)+Math.abs(a.r-b.r)===1}
-function edgeP(tile,h,pts){const{col,r}=tile;let a,b;if(h.col>col){a=pts[r][col+1];b=pts[r+1][col+1]}else if(h.col<col){a=pts[r][col];b=pts[r+1][col]}else if(h.r>r){a=pts[r+1][col];b=pts[r+1][col+1]}else{a=pts[r][col];b=pts[r][col+1]}return{x:(a.x+b.x)/2,y:(a.y+b.y)/2}}
-function majorOn(id){return(id%4)===0?ink:'#fff'}
 function blobLean(i,tid){return(i%4)===(tid%4)?1.5:i===0?1.15:.9}
 function stepBlobs(ts){blobs.forEach((b,i)=>{let tx,ty;if(i===0){tx=m.x;ty=m.y}else{const a=ts*b.sp+b.ph;tx=m.x+Math.cos(a)*b.R;ty=m.y+Math.sin(a*1.3)*b.R*.7}
   const k=rm?1:(i===0?.22:.05+i*.01);b.x+=(tx-b.x)*k;b.y+=(ty-b.y)*k})}
-function paintGooBlend(tidA,tidB,blend){const w0=1-blend;x.save();x.filter=rm?'blur(16px)':'blur(24px)';
-  for(let i=0;i<BN;i++){const lean=blobLean(i,tidA)*w0+blobLean(i,tidB)*blend,r=(i===0?CELL*.92:CELL*(.58+(i%5)*.06))*lean,b=blobs[i];
-    x.fillStyle=sig[i%4];x.globalAlpha=.93;x.beginPath();x.arc(b.x,b.y,r,0,TAU);x.fill()}
-  x.filter='none';x.globalAlpha=1;x.restore()}
-function paintFill(q){const t=q.tile;if(t.fill<.004)return;const maxR=CELL*2.05*Math.SQRT2;x.save();
-  drawQuad(x,q.corners);x.clip();x.beginPath();x.arc(t.px,t.py,maxR*t.fill,0,TAU);x.clip();paintGooBlend(t.id,t.id,0);x.restore()}
-function paintBridge(qa,qb,tidA,tidB,amt){if(amt<.02)return;const a=ctr(qa.corners),b=ctr(qb.corners),dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,nx=-dy/d,ny=dx/d;
-  const bulge=CELL*.14*amt,w=bulge+CELL*.32*amt;
-  const poly=[{x:a.x+nx*w,y:a.y+ny*w},{x:a.x-nx*w,y:a.y-ny*w},{x:b.x-nx*w,y:b.y-ny*w},{x:b.x+nx*w,y:b.y+ny*w}];
-  x.save();drawQuad(x,poly);x.clip();x.beginPath();x.arc(a.x+(b.x-a.x)*amt,a.y+(b.y-a.y)*amt,CELL*1.6*amt,0,TAU);x.clip();paintGooBlend(tidA,tidB,amt);x.restore()}
-function strokeGrid(pts){x.strokeStyle=ink;x.lineWidth=2;const vr=pts.length,vc=pts[0].length;
+function drawGoo(ctx,tidA,tidB,blend){const w0=1-blend;ctx.save();ctx.filter=rm?'blur(10px)':'blur(16px)';
+  for(let i=0;i<BN;i++){const lean=blobLean(i,tidA)*w0+blobLean(i,tidB)*blend,r=(i===0?GAP*2.65:GAP*(1.55+(i%5)*.12))*lean,b=blobs[i];
+    ctx.fillStyle=sig[i%4];ctx.globalAlpha=.93;ctx.beginPath();ctx.arc(b.x,b.y,r,0,TAU);ctx.fill()}
+  ctx.filter='none';ctx.globalAlpha=1;ctx.restore()}
+function maskQuadsArc(ctx,quads,cx,cy,rad){clipQuads(ctx,quads);ctx.beginPath();ctx.arc(cx,cy,rad,0,TAU);ctx.clip()}
+function blitGoo(quads,cx,cy,rad,tidA,tidB,blend){if(rad<.004)return;syncOff();ox.setTransform(D,0,0,D,0,0);ox.clearRect(0,0,W,H);
+  drawGoo(ox,tidA,tidB,blend);ox.save();ox.globalCompositeOperation='destination-in';maskQuadsArc(ox,quads,cx,cy,rad);
+  ox.fillStyle='#000';ox.fillRect(-9e3,-9e3,18e3,18e3);ox.restore();ox.globalCompositeOperation='source-over';
+  x.save();clipQuads(x,quads);x.drawImage(off,0,0,W,H);x.restore()}
+const fillR=()=>GAP*2.05*Math.SQRT2;
+function paintFill(q){const t=q.tile;if(t.fill<.004)return;blitGoo([q.corners],t.px,t.py,fillR()*t.fill,t.id,t.id,0)}
+function paintBridge(qa,qb,tidA,tidB,amt){if(amt<.02)return;const a=ctr(qa.corners),b=ctr(qb.corners);
+  blitGoo([qa.corners,qb.corners],(a.x+b.x)*.5,(a.y+b.y)*.5,fillR()*(.35+amt*.65),tidA,tidB,amt)}
+function strokeGrid(pts){x.strokeStyle=ink;x.lineWidth=1.2;const vr=pts.length,vc=pts[0].length;
   for(let j=0;j<vr;j++){x.beginPath();for(let i=0;i<vc;i++){const p=pts[j][i];i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y)}x.stroke()}
   for(let i=0;i<vc;i++){x.beginPath();for(let j=0;j<vr;j++){const p=pts[j][i];j?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y)}x.stroke()}}
 function pickHover(mesh){hoverId=-1;for(const q of mesh)if(inQuad(m.x,m.y,q.corners))hoverId=q.tile.id}
-function stepHand(mesh,pts,ts){pickHover(mesh);
+function stepHand(mesh){pickHover(mesh);
   if(hoverId>=0&&hoverId!==activeId&&!hand){const prev=activeId>=0?tiles[activeId]:null,next=tiles[hoverId];
     if(prev&&adj(prev,next))hand={from:activeId,to:hoverId,p:0};else{activeId=hoverId;tiles.forEach(t=>{t.fill=t.id===activeId?1:0;});}}
-  if(hand){hand.p+=rm?0.22:0.09;const fp=1-hand.p;const a=tiles[hand.from],b=tiles[hand.to],ea=edgeP(a,b,pts),eb=edgeP(b,a,pts);
-    a.fill=fp;b.fill=hand.p;a.px=ea.x;a.py=ea.y;b.px=eb.x+(ctr(mesh[hand.to].corners).x-eb.x)*Math.min(1,hand.p+.35);b.py=eb.y+(ctr(mesh[hand.to].corners).y-eb.y)*Math.min(1,hand.p+.35);
+  if(hand){hand.p+=rm?0.22:0.09;const fp=1-hand.p;const a=tiles[hand.from],b=tiles[hand.to],ca=ctr(mesh[hand.from].corners),cb=ctr(mesh[hand.to].corners);
+    a.fill=fp;b.fill=hand.p;a.px=ca.x;a.py=ca.y;b.px=cb.x;b.py=cb.y;
     tiles.forEach(t=>{if(t.id!==hand.from&&t.id!==hand.to)t.fill=0});if(hand.p>=1){activeId=hand.to;a.fill=0;b.fill=1;b.px=m.x;b.py=m.y;hand=null}}
   else if(hoverId>=0){activeId=hoverId;tiles.forEach(t=>{if(t.id===activeId){t.fill+=(1-t.fill)*(rm?1:.16);t.px=m.x;t.py=m.y}else t.fill+=(0-t.fill)*(rm?1:.12)})}
   else if(activeId>=0){tiles.forEach(t=>{t.fill+=(0-t.fill)*(rm?1:.1)});if(tiles[activeId].fill<.02)activeId=-1}
 }
 (function f(ts){requestAnimationFrame(f);rip=rip.filter(r=>(r.t+=rm?LIFE:9)<LIFE);m.x+=(m.t.x-m.x)*.18;m.y+=(m.t.y-m.y)*.18;stepBlobs(ts);x.setTransform(D,0,0,D,0,0);
-  x.fillStyle=cream;x.fillRect(0,0,W,H);const pts=buildPts(ts);const mesh=tiles.map(t=>({corners:tileCorners(pts,t),tile:t}));stepHand(mesh,pts,ts);
-  if(hand){const qa=mesh[hand.from],qb=mesh[hand.to];const mid=hand.p*(1-hand.p)*4;paintBridge(qa,qb,hand.from,hand.to,Math.min(1,mid+.15))}
+  x.clearRect(0,0,W,H);const pts=buildPts(ts);const mesh=tiles.map(t=>({corners:tileCorners(pts,t),tile:t}));stepHand(mesh);
+  if(hand){const qa=mesh[hand.from],qb=mesh[hand.to];paintBridge(qa,qb,hand.from,hand.to,Math.min(1,hand.p*(1-hand.p)*4+.15))}
   mesh.forEach(paintFill);strokeGrid(pts);
-  for(let j=0;j<pts.length;j++)for(let i=0;i<pts[0].length;i++){const p=pts[j][i];
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const p=pts[j][i];
     if(p.pulse>.03){x.fillStyle=p.bc;const s=3+p.pulse*13;x.globalAlpha=Math.min(1,.45+p.pulse);x.beginPath();x.arc(p.x,p.y,s/2,0,TAU);x.fill();x.globalAlpha=1}
-    else if(p.f>8){x.fillStyle=sig[(p.i+p.j)%4];const s=2+p.f/9;x.fillRect(p.x-s/2,p.y-s/2,s,s)}}
-  x.font='11px ui-monospace,Menlo,monospace';x.textAlign='right';x.textBaseline='top';x.lineWidth=3;x.lineJoin='round';
-  mesh.forEach(q=>{const t=q.tile,num=String((t.id%4)+1).padStart(2,'0');const tr=q.corners[1],tl=q.corners[0],br=q.corners[2],nx=tr.x-(tr.x-tl.x)*.08,ny=tr.y+(br.y-tr.y)*.08;
-    const lit=t.fill>.35;x.strokeStyle=cream;x.strokeText(num,nx-12,ny+12);x.fillStyle=lit?majorOn(t.id):ink;x.fillText(num,nx-12,ny+12)})})(0);
+    else if(p.f>8){x.fillStyle=sig[(i+j)%4];const s=2+p.f/9;x.fillRect(p.x-s/2,p.y-s/2,s,s)}}})(0);
 </script>
 <a class=lab-back href=/lab>&larr; Lab</a>
 </html>
