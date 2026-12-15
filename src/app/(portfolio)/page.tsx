@@ -30,7 +30,7 @@ export default async function HomePage() {
 
       {site.loadError || home.loadError ? <LoadError>{PAGE_LOAD_ERROR}</LoadError> : null}
 
-      {(home.headline || home.intro) && (
+      {(home.headline || home.intro || home.emailMeLabel || home.seeWorkLabel) && (
         <header className="opt1-hero">
           {home.headline ? <h1 className="opt1-hero__title">{home.headline}</h1> : null}
           {home.intro ? <p className="opt1-hero__lede">{home.intro}</p> : null}

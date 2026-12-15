@@ -160,6 +160,45 @@ function richTextFrom(value: PortableTextBlock[] | null | undefined): PortableTe
   })
 }
 
+function plainTextFromBlocks(blocks: PortableTextBlock[]): string {
+  const parts: string[] = []
+  for (const block of blocks) {
+    if (block._type !== 'block' || !Array.isArray(block.children)) continue
+    for (const child of block.children) {
+      if (child && typeof child === 'object' && 'text' in child && typeof child.text === 'string') {
+        const piece = child.text.trim()
+        if (piece) parts.push(piece)
+      }
+    }
+  }
+  return parts.join(' ')
+}
+
+/** When dedicated hero fields are empty, split published home bio at the first sentence. */
+function heroFromBio(blocks: PortableTextBlock[]): {headline: string; intro: string} {
+  const plain = plainTextFromBlocks(blocks)
+  if (!plain) return {headline: '', intro: ''}
+  const periodSpace = plain.indexOf('. ')
+  if (periodSpace === -1) return {headline: plain, intro: ''}
+  return {
+    headline: plain.slice(0, periodSpace + 1).trim(),
+    intro: plain.slice(periodSpace + 2).trim(),
+  }
+}
+
+function skillGroupsFrom(
+  value: Array<{_key?: string; label?: string | null; items?: Array<string | null> | null}> | null | undefined,
+): SkillGroup[] {
+  const groups: SkillGroup[] = []
+  for (const group of value ?? []) {
+    const label = text(group.label)
+    const items = texts(group.items)
+    if (!label || items.length === 0) continue
+    groups.push({_key: group._key, label, items})
+  }
+  return groups
+}
+
 function linksFrom(value: Array<Raw<Link>> | null | undefined): Link[] {
   const items: Link[] = []
   for (const item of value ?? []) {
@@ -420,6 +459,7 @@ export async function getHome(): Promise<Home> {
     const raw = await sanityFetch<{
       headline?: string | null
       intro?: string | null
+      bio?: PortableTextBlock[] | null
       emailMeLabel?: string | null
       seeWorkLabel?: string | null
       mainStackHeading?: string | null
@@ -446,10 +486,17 @@ export async function getHome(): Promise<Home> {
         howItWorks: howItWorksFrom(p.howItWorks),
       })
     }
+    let headline = text(raw?.headline)
+    let intro = text(raw?.intro)
+    if (!headline && !intro) {
+      const fromBio = heroFromBio(richTextFrom(raw?.bio))
+      headline = fromBio.headline
+      intro = fromBio.intro
+    }
     return {
       loadError: false,
-      headline: text(raw?.headline),
-      intro: text(raw?.intro),
+      headline,
+      intro,
       emailMeLabel: text(raw?.emailMeLabel),
       seeWorkLabel: text(raw?.seeWorkLabel),
       mainStackHeading: text(raw?.mainStackHeading),
@@ -724,6 +771,7 @@ export type StackPage = {
   workflowHeading: string
   workflowSteps: WorkflowStep[]
   workflowSourceNote: string
+  legacyGroups: SkillGroup[]
 }
 
 export async function getStackPage(): Promise<StackPage> {
@@ -741,6 +789,7 @@ export async function getStackPage(): Promise<StackPage> {
     workflowHeading: '',
     workflowSteps: [],
     workflowSourceNote: '',
+    legacyGroups: [],
   }
   try {
     const raw = await sanityFetch<{
@@ -750,6 +799,7 @@ export async function getStackPage(): Promise<StackPage> {
       mainStackHeading?: string | null
       aroundHeading?: string | null
       aiToolsHeading?: string | null
+      groups?: Array<{_key?: string; label?: string | null; items?: Array<string | null> | null}> | null
       stackItems?: Array<{_key?: string; name?: string | null; iconSlug?: string | null; roleLabel?: string | null; section?: string | null}> | null
       workflowHeading?: string | null
       workflowSteps?: Array<{_key?: string; title?: string | null; body?: string | null; accent?: string | null}> | null
@@ -779,6 +829,7 @@ export async function getStackPage(): Promise<StackPage> {
       workflowHeading: text(raw?.workflowHeading),
       workflowSteps,
       workflowSourceNote: text(raw?.workflowSourceNote),
+      legacyGroups: skillGroupsFrom(raw?.groups),
     }
   } catch {
     return empty

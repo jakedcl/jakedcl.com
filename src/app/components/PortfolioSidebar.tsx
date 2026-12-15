@@ -88,9 +88,11 @@ function SidebarPanel({
         </p>
       ) : null}
 
-      {contactLinks.length > 0 && site.contactSidebarLabel ? (
+      {contactLinks.length > 0 ? (
         <div className="sidebar-block">
-          <h2 className="sidebar-block__label">{site.contactSidebarLabel}</h2>
+          {site.contactSidebarLabel ? (
+            <h2 className="sidebar-block__label">{site.contactSidebarLabel}</h2>
+          ) : null}
           <ul className="sidebar-contact">
             {contactLinks.map((link: ContentLink) => (
               <li key={link._key ?? link.href}>

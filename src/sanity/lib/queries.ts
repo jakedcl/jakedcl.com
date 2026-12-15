@@ -64,7 +64,7 @@ export const siteQuery = defineQuery(`{
 }`)
 
 export const homeQuery = defineQuery(`*[_id == "homePage"][0]{
-  headline, intro, emailMeLabel, seeWorkLabel,
+  headline, intro, bio${richText}, emailMeLabel, seeWorkLabel,
   mainStackHeading, stackPageLinkLabel, workExplainedHeading, allProjectsLinkLabel,
   "mainStack": *[_id == "skillsPage"][0].stackItems[section == "main"]{ _key, name, iconSlug },
   "featured": *[_type == "project" && featured == true && defined(slug.current)] | order(orderRank asc){
@@ -154,6 +154,7 @@ export const skillsPageQuery = defineQuery(`*[_id == "skillsPage"][0]{
   mainStackHeading,
   aroundHeading,
   aiToolsHeading,
+  groups[]{ _key, label, items },
   ${stackItems},
   workflowHeading,
   workflowSteps[]{ _key, title, body, accent },

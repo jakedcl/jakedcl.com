@@ -2,6 +2,7 @@ import {notFound} from 'next/navigation'
 
 import FlowDiagram from '@/app/components/FlowDiagram'
 import LoadError, {PAGE_LOAD_ERROR} from '@/app/components/LoadError'
+import {SkillsList} from '@/app/components/ResumeSections'
 import StackIcon from '@/app/components/StackIcon'
 import type {HowItWorksStep, StackIconRef, WorkflowStep} from '@/lib/content'
 import {getSite, getStackPage} from '@/lib/content'
@@ -64,6 +65,11 @@ export default async function StackPage() {
   }
   if (!page.pageName) notFound()
 
+  const hasIconStack =
+    page.mainStack.length > 0 || page.aroundStack.length > 0 || page.aiTools.length > 0
+  const hasNewStackContent =
+    hasIconStack || !!page.summary || page.workflowSteps.length > 0
+
   return (
     <main className="opt1-main">
       {site.loadError ? <LoadError>{PAGE_LOAD_ERROR}</LoadError> : null}
@@ -96,6 +102,12 @@ export default async function StackPage() {
           {page.workflowHeading ? <h2 className="opt1-section__title">{page.workflowHeading}</h2> : null}
           <FlowDiagram steps={workflowToFlow(page.workflowSteps)} size="md" />
           {page.workflowSourceNote ? <p className="opt1-muted">{page.workflowSourceNote}</p> : null}
+        </section>
+      ) : null}
+
+      {!hasNewStackContent && page.legacyGroups.length > 0 ? (
+        <section className="opt1-section">
+          <SkillsList groups={page.legacyGroups} />
         </section>
       ) : null}
     </main>
