@@ -1,7 +1,6 @@
 import {notFound} from 'next/navigation'
 
 import LoadError, {WORK_LOAD_ERROR} from '@/app/components/LoadError'
-import ProjectIndex from '@/app/components/ProjectIndex'
 import WorkDesktopRedirect from '@/app/components/WorkDesktopRedirect'
 import {getProjectsPage, getSite} from '@/lib/content'
 import {pageMetadata} from '@/lib/metadata'
@@ -30,12 +29,6 @@ export default async function ProjectsPage() {
     <div className="work-detail-inner work-index-mobile">
       {first ? <WorkDesktopRedirect firstSlug={first.slug} /> : null}
       {site.loadError ? <LoadError>{WORK_LOAD_ERROR}</LoadError> : null}
-      <ProjectIndex
-        projects={page.projects}
-        visitSiteLabel={page.visitSiteLabel}
-        sourceLabel={page.sourceLabel}
-        newTabNote={site.newTabNote}
-      />
     </div>
   )
 }
