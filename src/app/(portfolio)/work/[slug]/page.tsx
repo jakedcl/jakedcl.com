@@ -71,14 +71,7 @@ export default async function ProjectPage({params}: Params) {
         </div>
       ) : null}
 
-      <div className="work-project-page__head">
-        <h1 className="work-project-page__title">{project.name}</h1>
-        <ProjectPageActions
-          visit={visitLink}
-          github={sourceLink}
-          newTabNote={site.newTabNote}
-        />
-      </div>
+      <h1 className="work-project-page__title">{project.name}</h1>
 
       {project.description ? <p className="work-project-page__desc">{project.description}</p> : null}
 
