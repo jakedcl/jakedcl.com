@@ -18,9 +18,13 @@ export default function WorkProjectList({
 }) {
   const pathname = usePathname()
   const activeSlug = pathname.startsWith('/work/') ? pathname.split('/')[2] : undefined
+  const isWorkIndex = pathname === '/work'
 
   return (
-    <aside className="work-project-list" aria-label={pageName}>
+    <aside
+      className={`work-project-list${isWorkIndex ? ' work-project-list--mobile-index' : ''}`}
+      aria-label={pageName}
+    >
       {pageName ? <h1 className="work-project-list__title">{pageName}</h1> : null}
       {projectCountLabel ? <p className="work-project-list__count">{projectCountLabel}</p> : null}
       <ul className="work-project-list__items">
