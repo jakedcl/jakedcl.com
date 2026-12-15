@@ -29,7 +29,7 @@ export default async function AboutPage() {
 
       <div className="about-intro">
         {page.body.length > 0 ? (
-          <div className="about-prose">
+          <div className="about-prose portfolio-gap-prose">
             <BioCopy blocks={page.body} newTabNote={site.newTabNote} />
           </div>
         ) : null}
