@@ -2060,7 +2060,7 @@ body.sidebar-menu-open .mobile-topbar > .mobile-menu-btn {
 }
 
 @media (min-width: 900px) {
-  .about-intro:has(.about-intro__photos) {
+  .about-intro:has(.about-intro__photo-column) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 21rem);
     gap: 3.5rem;
     align-items: start;
@@ -2073,8 +2073,14 @@ body.sidebar-menu-open .mobile-topbar > .mobile-menu-btn {
   max-width: 38rem;
 }
 
-.about-intro:not(:has(.about-intro__photos)) .about-prose {
+.about-intro:not(:has(.about-intro__photo-column)) .about-prose {
   max-width: none;
+}
+
+.about-intro__photo-column {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
 }
 
 .about-intro__photos {
