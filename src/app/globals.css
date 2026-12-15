@@ -1316,25 +1316,30 @@ body::before {
 /* --- Option 1 sidebar layout (opt1) --- */
 .portfolio-opt1 {
   display: flex;
+  flex-direction: column;
   min-height: 100vh;
 }
 
 .portfolio-page-body {
   flex: 1;
   min-width: 0;
+  width: 100%;
 }
 
 .mobile-topbar {
   display: flex;
+  flex: none;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
+  width: 100%;
   padding: 0.85rem 1.1rem;
   border-bottom: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
   background: color-mix(in srgb, var(--background) 88%, #ebe7dd);
 }
 
 .mobile-topbar__brand {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 0.65rem;
@@ -1343,6 +1348,7 @@ body::before {
   font-weight: 800;
   font-size: 1.15rem;
   letter-spacing: -0.02em;
+  --intro-globe: 1.15em;
 }
 
 .mobile-menu-btn {
@@ -1370,12 +1376,24 @@ body::before {
 }
 
 .sidebar-brand {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 0.65rem;
   padding: 0 0.35rem 1.25rem;
   color: var(--ink);
   text-decoration: none;
+  --intro-globe: 1.25em;
+}
+
+.sidebar-brand .intro-globe,
+.mobile-topbar__brand .intro-globe {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  flex: none;
+  width: var(--intro-globe);
+  height: var(--intro-globe);
 }
 
 .sidebar-brand__title {
@@ -1544,6 +1562,10 @@ body.sidebar-menu-open {
 }
 
 @media (min-width: 900px) {
+  .portfolio-opt1 {
+    flex-direction: row;
+  }
+
   .mobile-topbar,
   .sidebar-drawer,
   .sidebar-overlay {
