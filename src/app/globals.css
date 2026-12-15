@@ -1666,6 +1666,12 @@ body.sidebar-menu-open {
   color: color-mix(in srgb, var(--ink) 55%, transparent);
 }
 
+.stack-icon--empty {
+  box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+}
+
 .main-stack-row {
   display: flex;
   flex-wrap: wrap;

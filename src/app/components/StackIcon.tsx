@@ -14,7 +14,15 @@ export default function StackIcon({
   className?: string
 }) {
   const src = stackIconSrc(slug)
-  if (!src) return null
+  if (!src) {
+    return (
+      <span
+        className={`stack-icon stack-icon--empty shrink-0 ${className}`}
+        style={{width: size, height: size}}
+        aria-hidden
+      />
+    )
+  }
   return (
     <Image
       src={src}

@@ -262,8 +262,8 @@ function stackItemsFrom(
   const items: StackIconRef[] = []
   for (const item of value ?? []) {
     const name = text(item.name)
+    if (!name) continue
     const iconSlug = text(item.iconSlug)
-    if (!name || !iconSlug) continue
     items.push({_key: item._key, name, iconSlug, roleLabel: text(item.roleLabel) || undefined})
   }
   return items
