@@ -279,6 +279,95 @@ export const certificationType = defineType({
   preview: {select: {title: 'name', subtitle: 'issuer'}},
 })
 
+const signalAccentOptions = {list: [
+  {title: 'Yellow', value: 'yellow'},
+  {title: 'Blue', value: 'blue'},
+  {title: 'Red', value: 'red'},
+  {title: 'Green', value: 'green'},
+]}
+
+export const stackItemType = defineType({
+  name: 'stackItem',
+  title: 'Stack item',
+  type: 'object',
+  fields: [
+    defineField({name: 'name', title: 'Name', type: 'string', validation: (rule) => rule.required()}),
+    defineField({
+      name: 'iconSlug',
+      title: 'Icon file name',
+      type: 'string',
+      description:
+        'Matches a file in the site’s stack-icons folder (no .svg), e.g. typescript, nextdotjs, postgresql.',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'roleLabel',
+      title: 'Short label',
+      type: 'string',
+      description: 'Optional caption under the name on the Stack page, e.g. Language or Framework.',
+    }),
+    defineField({
+      name: 'section',
+      title: 'Section',
+      type: 'string',
+      options: {
+        list: [
+          {title: 'Main stack', value: 'main'},
+          {title: 'Around it', value: 'around'},
+          {title: 'AI coding tools', value: 'ai'},
+        ],
+        layout: 'radio',
+      },
+      validation: (rule) => rule.required(),
+    }),
+  ],
+  preview: {
+    select: {title: 'name', subtitle: 'section'},
+  },
+})
+
+export const howItWorksStepType = defineType({
+  name: 'howItWorksStep',
+  title: 'How-it-works step',
+  type: 'object',
+  fields: [
+    defineField({name: 'title', title: 'Step title', type: 'string', validation: (rule) => rule.required()}),
+    defineField({name: 'body', title: 'Step text', type: 'text', rows: 3}),
+    defineField({
+      name: 'iconSlug',
+      title: 'Icon file name',
+      type: 'string',
+      description: 'Optional stack-icons file (no .svg) shown beside the title.',
+    }),
+    defineField({
+      name: 'accent',
+      title: 'Top border color',
+      type: 'string',
+      options: signalAccentOptions,
+      validation: (rule) => rule.required(),
+    }),
+  ],
+  preview: {select: {title: 'title', subtitle: 'accent'}},
+})
+
+export const workflowStepType = defineType({
+  name: 'workflowStep',
+  title: 'Workflow step',
+  type: 'object',
+  fields: [
+    defineField({name: 'title', title: 'Step title', type: 'string', validation: (rule) => rule.required()}),
+    defineField({name: 'body', title: 'Step text', type: 'text', rows: 3}),
+    defineField({
+      name: 'accent',
+      title: 'Top border color',
+      type: 'string',
+      options: signalAccentOptions,
+      validation: (rule) => rule.required(),
+    }),
+  ],
+  preview: {select: {title: 'title'}},
+})
+
 export const skillGroupType = defineType({
   name: 'skillGroup',
   title: 'Skill group',
@@ -334,6 +423,9 @@ export const objectTypes = [
   experienceRoleType,
   educationEntryType,
   certificationType,
+  stackItemType,
+  howItWorksStepType,
+  workflowStepType,
   skillGroupType,
   caseStudyFactType,
   caseStudyStepType,

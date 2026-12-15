@@ -11,7 +11,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (!site.siteUrl) return []
   const paths = [
     '',
-    ...sectionNavItems(site.nav).map((item) => `/${item.slug}`),
+    ...sectionNavItems(site, site.nav, site.photosNavLabel)
+      .filter((item) => item.slug !== 'overview')
+      .map((item) => item.href),
     ...(site.nav.work ? slugs.map((slug) => `/work/${slug}`) : []),
   ]
   const lastModified = new Date()

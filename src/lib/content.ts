@@ -38,7 +38,29 @@ export type Certification = {_key?: string; name: string; issuer: string; date: 
 export type SkillGroup = {_key?: string; label: string; items: string[]}
 export type NavLabels = Record<SectionSlug, string>
 
-export type Site = {
+export type SiteChrome = {
+  overviewNavLabel: string
+  stackNavLabel: string
+  mainStackSidebarLabel: string
+  contactSidebarLabel: string
+  availabilityLine: string
+  menuOpenLabel: string
+  menuCloseLabel: string
+}
+
+export type StackIconRef = {_key?: string; name: string; iconSlug: string; roleLabel?: string}
+
+export type SignalAccent = 'yellow' | 'blue' | 'red' | 'green'
+
+export type HowItWorksStep = {
+  _key?: string
+  title: string
+  body: string
+  iconSlug: string
+  accent: SignalAccent
+}
+
+export type Site = SiteChrome & {
   loadError: boolean
   bigTitle: string
   name: string
@@ -51,6 +73,7 @@ export type Site = {
   notFoundLinkLabel: string
   notFoundHint: string
   photosNavLabel: string
+  sidebarMainStack: StackIconRef[]
   nav: NavLabels
   siteUrl: string
   allowIndexing: boolean
@@ -138,6 +161,45 @@ function richTextFrom(value: PortableTextBlock[] | null | undefined): PortableTe
   })
 }
 
+function plainTextFromBlocks(blocks: PortableTextBlock[]): string {
+  const parts: string[] = []
+  for (const block of blocks) {
+    if (block._type !== 'block' || !Array.isArray(block.children)) continue
+    for (const child of block.children) {
+      if (child && typeof child === 'object' && 'text' in child && typeof child.text === 'string') {
+        const piece = child.text.trim()
+        if (piece) parts.push(piece)
+      }
+    }
+  }
+  return parts.join(' ')
+}
+
+/** When dedicated hero fields are empty, split published home bio at the first sentence. */
+function heroFromBio(blocks: PortableTextBlock[]): {headline: string; intro: string} {
+  const plain = plainTextFromBlocks(blocks)
+  if (!plain) return {headline: '', intro: ''}
+  const periodSpace = plain.indexOf('. ')
+  if (periodSpace === -1) return {headline: plain, intro: ''}
+  return {
+    headline: plain.slice(0, periodSpace + 1).trim(),
+    intro: plain.slice(periodSpace + 2).trim(),
+  }
+}
+
+function skillGroupsFrom(
+  value: Array<{_key?: string; label?: string | null; items?: Array<string | null> | null}> | null | undefined,
+): SkillGroup[] {
+  const groups: SkillGroup[] = []
+  for (const group of value ?? []) {
+    const label = text(group.label)
+    const items = texts(group.items)
+    if (!label || items.length === 0) continue
+    groups.push({_key: group._key, label, items})
+  }
+  return groups
+}
+
 function linksFrom(value: Array<Raw<Link>> | null | undefined): Link[] {
   const items: Link[] = []
   for (const item of value ?? []) {
@@ -195,8 +257,59 @@ function rolesFrom(
 
 export const EMPTY_SEO: Seo = {title: '', description: '', shareTitle: '', shareDescription: ''}
 
+function stackItemsFrom(
+  value: Array<{_key?: string; name?: string | null; iconSlug?: string | null; roleLabel?: string | null}> | null | undefined,
+): StackIconRef[] {
+  const items: StackIconRef[] = []
+  for (const item of value ?? []) {
+    const name = text(item.name)
+    if (!name) continue
+    const iconSlug = text(item.iconSlug)
+    items.push({_key: item._key, name, iconSlug, roleLabel: text(item.roleLabel) || undefined})
+  }
+  return items
+}
+
+const signalAccent = (value: string | null | undefined): SignalAccent | '' => {
+  const v = text(value)
+  if (v === 'yellow' || v === 'blue' || v === 'red' || v === 'green') return v
+  return ''
+}
+
+function howItWorksFrom(
+  value: Array<{
+    _key?: string
+    title?: string | null
+    body?: string | null
+    iconSlug?: string | null
+    accent?: string | null
+  }> | null | undefined,
+): HowItWorksStep[] {
+  const steps: HowItWorksStep[] = []
+  for (const step of value ?? []) {
+    const title = text(step.title)
+    const accent = signalAccent(step.accent)
+    if (!title || !accent) continue
+    steps.push({
+      _key: step._key,
+      title,
+      body: text(step.body),
+      iconSlug: text(step.iconSlug),
+      accent,
+    })
+  }
+  return steps
+}
+
 const EMPTY_SITE: Site = {
   loadError: false,
+  overviewNavLabel: '',
+  stackNavLabel: '',
+  mainStackSidebarLabel: '',
+  contactSidebarLabel: '',
+  availabilityLine: '',
+  menuOpenLabel: '',
+  menuCloseLabel: '',
   bigTitle: '',
   name: '',
   tagline: '',
@@ -208,7 +321,8 @@ const EMPTY_SITE: Site = {
   notFoundLinkLabel: '',
   notFoundHint: '',
   photosNavLabel: '',
-  nav: {work: '', experience: '', skills: '', about: ''},
+  sidebarMainStack: [],
+  nav: {work: '', stack: '', about: ''},
   siteUrl: '',
   allowIndexing: false,
   hiddenPaths: [],
@@ -229,13 +343,13 @@ const EMPTY_SITE: Site = {
 }
 
 type RawSite = {
-  globals?: (Raw<Omit<Site, 'footerLinks'>> & {footerLinks?: Array<Raw<Link>> | null}) | null
+  globals?: (Raw<Omit<Site, 'footerLinks' | 'sidebarMainStack'>> & {footerLinks?: Array<Raw<Link>> | null}) | null
   nav?: Raw<{
     projects?: string | null
-    experience?: string | null
-    skills?: string | null
+    stack?: string | null
     about?: string | null
   }> | null
+  sidebarStack?: Parameters<typeof stackItemsFrom>[0]
   photosNav?: Raw<{label?: string | null}> | null
   seo?: (Raw<Omit<Site, 'shareImage' | 'hiddenPaths' | 'keywords'>> & {
     shareImage?: RawImage
@@ -258,16 +372,29 @@ export async function getSite(): Promise<Site> {
   const navRaw = raw?.nav
   for (const slug of SECTION_SLUGS) {
     const queryKey = slug === 'work' ? 'projects' : slug
-    nav[slug] = text(navRaw?.[queryKey as keyof typeof navRaw])
+    const pageLabel = text(navRaw?.[queryKey as keyof typeof navRaw])
+    if (slug === 'stack') {
+      nav.stack = text(g.stackNavLabel) || pageLabel
+    } else {
+      nav[slug] = pageLabel
+    }
   }
   return {
     loadError: false,
+    overviewNavLabel: text(g.overviewNavLabel),
+    stackNavLabel: text(g.stackNavLabel),
+    mainStackSidebarLabel: text(g.mainStackSidebarLabel),
+    contactSidebarLabel: text(g.contactSidebarLabel),
+    availabilityLine: text(g.availabilityLine),
+    menuOpenLabel: text(g.menuOpenLabel),
+    menuCloseLabel: text(g.menuCloseLabel),
     bigTitle: text(g.bigTitle),
     name: text(g.name),
     tagline: text(g.tagline),
     footerLinks: linksFrom(g.footerLinks),
     newTabNote: text(g.newTabNote),
     navAriaLabel: text(g.navAriaLabel),
+    sidebarMainStack: stackItemsFrom(raw?.sidebarStack),
     notFoundTitle: text(g.notFoundTitle),
     notFoundBody: text(g.notFoundBody),
     notFoundLinkLabel: text(g.notFoundLinkLabel),
@@ -294,12 +421,29 @@ export async function getSite(): Promise<Site> {
   }
 }
 
-export type FeaturedProject = {_id: string; name: string; slug: string; pitch: string; photos: Image[]}
+export type FeaturedProject = {
+  _id: string
+  name: string
+  slug: string
+  pitch: string
+  description: string
+  link: string
+  githubUrl: string
+  photos: Image[]
+  howItWorks: HowItWorksStep[]
+}
 
 export type Home = {
   loadError: boolean
-  bio: PortableTextBlock[]
-  featureLabel: string
+  headline: string
+  intro: string
+  emailMeLabel: string
+  seeWorkLabel: string
+  mainStackHeading: string
+  stackPageLinkLabel: string
+  workExplainedHeading: string
+  allProjectsLinkLabel: string
+  mainStack: StackIconRef[]
   featured: FeaturedProject[]
 }
 
@@ -311,6 +455,8 @@ type RawProject = {
   featuredPitch?: string | null
   link?: string | null
   githubUrl?: string | null
+  builtWith?: Array<string | null> | null
+  howItWorks?: Parameters<typeof howItWorksFrom>[0]
   photos?: RawImage[] | null
   details?: PortableTextBlock[] | null
   seo?: Raw<Seo> | null
@@ -319,8 +465,16 @@ type RawProject = {
 export async function getHome(): Promise<Home> {
   try {
     const raw = await sanityFetch<{
+      headline?: string | null
+      intro?: string | null
       bio?: PortableTextBlock[] | null
-      featureLabel?: string | null
+      emailMeLabel?: string | null
+      seeWorkLabel?: string | null
+      mainStackHeading?: string | null
+      stackPageLinkLabel?: string | null
+      workExplainedHeading?: string | null
+      allProjectsLinkLabel?: string | null
+      mainStack?: Parameters<typeof stackItemsFrom>[0]
       featured?: RawProject[] | null
     } | null>(homeQuery)
     const featured: FeaturedProject[] = []
@@ -333,17 +487,47 @@ export async function getHome(): Promise<Home> {
         name,
         slug,
         pitch: text(p.featuredPitch) || text(p.description),
+        description: text(p.description),
+        link: safeHttpUrlAsTyped(p.link),
+        githubUrl: safeHttpUrlAsTyped(p.githubUrl),
         photos: imagesFrom(p.photos),
+        howItWorks: howItWorksFrom(p.howItWorks),
       })
+    }
+    let headline = text(raw?.headline)
+    let intro = text(raw?.intro)
+    if (!headline && !intro) {
+      const fromBio = heroFromBio(richTextFrom(raw?.bio))
+      headline = fromBio.headline
+      intro = fromBio.intro
     }
     return {
       loadError: false,
-      bio: richTextFrom(raw?.bio),
-      featureLabel: text(raw?.featureLabel),
+      headline,
+      intro,
+      emailMeLabel: text(raw?.emailMeLabel),
+      seeWorkLabel: text(raw?.seeWorkLabel),
+      mainStackHeading: text(raw?.mainStackHeading),
+      stackPageLinkLabel: text(raw?.stackPageLinkLabel),
+      workExplainedHeading: text(raw?.workExplainedHeading),
+      allProjectsLinkLabel: text(raw?.allProjectsLinkLabel),
+      mainStack: stackItemsFrom(raw?.mainStack),
       featured,
     }
   } catch {
-    return {loadError: true, bio: [], featureLabel: '', featured: []}
+    return {
+      loadError: true,
+      headline: '',
+      intro: '',
+      emailMeLabel: '',
+      seeWorkLabel: '',
+      mainStackHeading: '',
+      stackPageLinkLabel: '',
+      workExplainedHeading: '',
+      allProjectsLinkLabel: '',
+      mainStack: [],
+      featured: [],
+    }
   }
 }
 
@@ -363,6 +547,10 @@ export type ProjectsPage = {
   seo: Seo
   visitSiteLabel: string
   sourceLabel: string
+  projectCountLabel: string
+  builtWithHeading: string
+  howItWorksHeading: string
+  detailsLinkLabel: string
   projects: ProjectRow[]
 }
 
@@ -373,6 +561,10 @@ export async function getProjectsPage(): Promise<ProjectsPage> {
         pageName?: string | null
         visitSiteLabel?: string | null
         sourceLabel?: string | null
+        projectCountLabel?: string | null
+        builtWithHeading?: string | null
+        howItWorksHeading?: string | null
+        detailsLinkLabel?: string | null
         seo?: Raw<Seo> | null
       } | null
       projects?: RawProject[] | null
@@ -383,6 +575,10 @@ export async function getProjectsPage(): Promise<ProjectsPage> {
       seo: seoFrom(raw.page?.seo),
       visitSiteLabel: text(raw.page?.visitSiteLabel),
       sourceLabel: text(raw.page?.sourceLabel),
+      projectCountLabel: text(raw.page?.projectCountLabel),
+      builtWithHeading: text(raw.page?.builtWithHeading),
+      howItWorksHeading: text(raw.page?.howItWorksHeading),
+      detailsLinkLabel: text(raw.page?.detailsLinkLabel),
       projects: (raw.projects ?? [])
         .map((p) => ({
           _id: p._id,
@@ -402,6 +598,10 @@ export async function getProjectsPage(): Promise<ProjectsPage> {
       seo: EMPTY_SEO,
       visitSiteLabel: '',
       sourceLabel: '',
+      projectCountLabel: '',
+      builtWithHeading: '',
+      howItWorksHeading: '',
+      detailsLinkLabel: '',
       projects: [],
     }
   }
@@ -416,6 +616,10 @@ export type ProjectPageLabels = {
   previousPhotoLabel: string
   nextPhotoLabel: string
   closePhotoLabel: string
+  projectCountLabel: string
+  builtWithHeading: string
+  howItWorksHeading: string
+  detailsLinkLabel: string
 }
 
 export type ProjectDetail = {
@@ -424,6 +628,8 @@ export type ProjectDetail = {
   description: string
   link: string
   githubUrl: string
+  builtWith: string[]
+  howItWorks: HowItWorksStep[]
   photos: Image[]
   details: PortableTextBlock[]
   seo: Seo
@@ -440,6 +646,10 @@ const EMPTY_PROJECT_LABELS: ProjectPageLabels = {
   previousPhotoLabel: '',
   nextPhotoLabel: '',
   closePhotoLabel: '',
+  projectCountLabel: '',
+  builtWithHeading: '',
+  howItWorksHeading: '',
+  detailsLinkLabel: '',
 }
 
 export async function getProjectPage(slug: string): Promise<ProjectPage> {
@@ -458,6 +668,10 @@ export async function getProjectPage(slug: string): Promise<ProjectPage> {
       previousPhotoLabel: text(l.previousPhotoLabel),
       nextPhotoLabel: text(l.nextPhotoLabel),
       closePhotoLabel: text(l.closePhotoLabel),
+      projectCountLabel: text(l.projectCountLabel),
+      builtWithHeading: text(l.builtWithHeading),
+      howItWorksHeading: text(l.howItWorksHeading),
+      detailsLinkLabel: text(l.detailsLinkLabel),
     }
     const p = raw.project
     const name = text(p?.name)
@@ -472,6 +686,8 @@ export async function getProjectPage(slug: string): Promise<ProjectPage> {
         description: text(p.description),
         link: safeHttpUrlAsTyped(p.link),
         githubUrl: safeHttpUrlAsTyped(p.githubUrl),
+        builtWith: texts(p.builtWith),
+        howItWorks: howItWorksFrom(p.howItWorks),
         photos: imagesFrom(p.photos),
         details: richTextFrom(p.details),
         seo: seoFrom(p.seo),
@@ -547,25 +763,96 @@ export async function getExperiencePage(): Promise<ExperiencePage> {
   }
 }
 
-export type SkillsPage = {loadError: boolean; pageName: string; seo: Seo; groups: SkillGroup[]}
+export type WorkflowStep = {_key?: string; title: string; body: string; accent: SignalAccent}
 
-export async function getSkillsPage(): Promise<SkillsPage> {
+export type StackPage = {
+  loadError: boolean
+  pageName: string
+  seo: Seo
+  summary: string
+  mainStackHeading: string
+  aroundHeading: string
+  aiToolsHeading: string
+  mainStack: StackIconRef[]
+  aroundStack: StackIconRef[]
+  aiTools: StackIconRef[]
+  workflowHeading: string
+  workflowSteps: WorkflowStep[]
+  workflowSourceNote: string
+  legacyGroups: SkillGroup[]
+}
+
+export async function getStackPage(): Promise<StackPage> {
+  const empty: StackPage = {
+    loadError: true,
+    pageName: '',
+    seo: EMPTY_SEO,
+    summary: '',
+    mainStackHeading: '',
+    aroundHeading: '',
+    aiToolsHeading: '',
+    mainStack: [],
+    aroundStack: [],
+    aiTools: [],
+    workflowHeading: '',
+    workflowSteps: [],
+    workflowSourceNote: '',
+    legacyGroups: [],
+  }
   try {
     const raw = await sanityFetch<{
       pageName?: string | null
       seo?: Raw<Seo> | null
+      summary?: string | null
+      mainStackHeading?: string | null
+      aroundHeading?: string | null
+      aiToolsHeading?: string | null
       groups?: Array<{_key?: string; label?: string | null; items?: Array<string | null> | null}> | null
+      stackItems?: Array<{_key?: string; name?: string | null; iconSlug?: string | null; roleLabel?: string | null; section?: string | null}> | null
+      workflowHeading?: string | null
+      workflowSteps?: Array<{_key?: string; title?: string | null; body?: string | null; accent?: string | null}> | null
+      workflowSourceNote?: string | null
     } | null>(skillsPageQuery)
-    const groups: SkillGroup[] = []
-    for (const group of raw?.groups ?? []) {
-      const label = text(group.label)
-      const items = texts(group.items)
-      if (label && items.length > 0) groups.push({_key: group._key, label, items})
+    const all = raw?.stackItems ?? []
+    const bySection = (section: string) =>
+      stackItemsFrom(all.filter((item) => text(item.section) === section))
+    const workflowSteps: WorkflowStep[] = []
+    for (const step of raw?.workflowSteps ?? []) {
+      const title = text(step.title)
+      const accent = signalAccent(step.accent)
+      if (!title || !accent) continue
+      workflowSteps.push({_key: step._key, title, body: text(step.body), accent})
     }
-    return {loadError: false, pageName: text(raw?.pageName), seo: seoFrom(raw?.seo), groups}
+    return {
+      loadError: false,
+      pageName: text(raw?.pageName),
+      seo: seoFrom(raw?.seo),
+      summary: text(raw?.summary),
+      mainStackHeading: text(raw?.mainStackHeading),
+      aroundHeading: text(raw?.aroundHeading),
+      aiToolsHeading: text(raw?.aiToolsHeading),
+      mainStack: bySection('main'),
+      aroundStack: bySection('around'),
+      aiTools: bySection('ai'),
+      workflowHeading: text(raw?.workflowHeading),
+      workflowSteps,
+      workflowSourceNote: text(raw?.workflowSourceNote),
+      legacyGroups: skillGroupsFrom(raw?.groups),
+    }
   } catch {
-    return {loadError: true, pageName: '', seo: EMPTY_SEO, groups: []}
+    return empty
   }
+}
+
+/** @deprecated Use getStackPage */
+export const getSkillsPage = getStackPage
+
+export type AboutResumeRole = {
+  _key?: string
+  title: string
+  organization: string
+  organizationUrl: string
+  period: string
 }
 
 export type AboutPage = {
@@ -573,23 +860,120 @@ export type AboutPage = {
   pageName: string
   seo: Seo
   body: PortableTextBlock[]
+  experienceHeading: string
+  educationHeading: string
+  certificationsHeading: string
+  stackStripHeading: string
+  stackStripLinkLabel: string
+  photos: Image[]
+  roles: AboutResumeRole[]
+  education: AboutResumeRole[]
+  certifications: Certification[]
+  mainStack: StackIconRef[]
 }
 
 export async function getAboutPage(): Promise<AboutPage> {
+  const empty: AboutPage = {
+    loadError: true,
+    pageName: '',
+    seo: EMPTY_SEO,
+    body: [],
+    experienceHeading: '',
+    educationHeading: '',
+    certificationsHeading: '',
+    stackStripHeading: '',
+    stackStripLinkLabel: '',
+    photos: [],
+    roles: [],
+    education: [],
+    certifications: [],
+    mainStack: [],
+  }
   try {
     const raw = await sanityFetch<{
-      pageName?: string | null
-      seo?: Raw<Seo> | null
-      body?: PortableTextBlock[] | null
-    } | null>(aboutPageQuery)
+      about?: {
+        pageName?: string | null
+        seo?: Raw<Seo> | null
+        body?: PortableTextBlock[] | null
+        experienceHeading?: string | null
+        educationHeading?: string | null
+        certificationsHeading?: string | null
+        stackStripHeading?: string | null
+        stackStripLinkLabel?: string | null
+        photos?: RawImage[] | null
+      } | null
+      experience?: {
+        roles?: Array<{
+          _key?: string
+          title?: string | null
+          organization?: string | null
+          organizationUrl?: string | null
+          period?: string | null
+        }> | null
+        educationHeading?: string | null
+        education?: Parameters<typeof rolesFrom>[0]
+        certificationsHeading?: string | null
+        certifications?: Array<Raw<{_key: string; name: string; issuer: string; date: string; credentialLinkText: string; credentialUrl: string}>> | null
+      } | null
+      mainStack?: Parameters<typeof stackItemsFrom>[0]
+    }>(aboutPageQuery)
+    const about = raw.about ?? {}
+    const experience = raw.experience ?? {}
+    const resumeRoles: AboutResumeRole[] = []
+    for (const role of experience.roles ?? []) {
+      const title = text(role.title)
+      const organization = text(role.organization)
+      if (!title || !organization) continue
+      resumeRoles.push({
+        _key: role._key,
+        title,
+        organization,
+        organizationUrl: httpUrl(role.organizationUrl),
+        period: text(role.period),
+      })
+    }
+    const education: AboutResumeRole[] = []
+    for (const entry of rolesFrom(experience.education)) {
+      education.push({
+        _key: entry._key,
+        title: entry.title,
+        organization: entry.organization,
+        organizationUrl: entry.organizationUrl,
+        period: entry.period,
+      })
+    }
+    const certifications: Certification[] = []
+    for (const c of experience.certifications ?? []) {
+      const name = text(c.name)
+      if (!name) continue
+      certifications.push({
+        _key: c._key ?? undefined,
+        name,
+        issuer: text(c.issuer),
+        date: text(c.date),
+        linkText: text(c.credentialLinkText),
+        url: httpUrl(c.credentialUrl),
+      })
+    }
     return {
       loadError: false,
-      pageName: text(raw?.pageName),
-      seo: seoFrom(raw?.seo),
-      body: richTextFrom(raw?.body),
+      pageName: text(about.pageName),
+      seo: seoFrom(about.seo),
+      body: richTextFrom(about.body),
+      experienceHeading: text(about.experienceHeading),
+      educationHeading: text(about.educationHeading) || text(experience.educationHeading),
+      certificationsHeading:
+        text(about.certificationsHeading) || text(experience.certificationsHeading),
+      stackStripHeading: text(about.stackStripHeading),
+      stackStripLinkLabel: text(about.stackStripLinkLabel),
+      photos: imagesFrom(about.photos),
+      roles: resumeRoles,
+      education,
+      certifications,
+      mainStack: stackItemsFrom(raw.mainStack),
     }
   } catch {
-    return {loadError: true, pageName: '', seo: EMPTY_SEO, body: []}
+    return empty
   }
 }
 

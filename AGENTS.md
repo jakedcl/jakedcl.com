@@ -13,10 +13,14 @@ Jake DCL portfolio (`jakedcl.com`). Next.js 16 App Router, React 19, Tailwind v4
 
 ## Routes
 
-- `/` — intro (big title, name, homepage contact links from Site-wide footer links, bio, featured projects rotator)
-- `/work`, `/experience`, `/skills`, `/about` — one section each. A section is hidden (menu + page 404) when its page name is empty in Studio.
-- `/work/[slug]` — one page per work item (slug = the item's Page address in Studio). 404 for an unknown slug or when the Work page name is empty.
+- `/` — overview (hero headline, intro, CTAs, main stack strip, work-explained project cards). Labels and copy from `homePage` + `siteGlobals`.
+- `/work` — mobile project index; wide view opens the first project (list + detail shell).
+- `/work/[slug]` — one page per work item (slug = the item's Page address in Studio). Desktop keeps the project list beside the detail. 404 for an unknown slug or when the Work page name is empty.
+- `/stack` — stack page (icons from `skillsPage` `stackItems` / related fields). Section hidden when its page name is empty in Studio.
+- `/about` — bio, about photos, experience rows (from `experiencePage` roles), education; no separate Experience nav item.
+- `/experience`, `/skills` — permanent redirects to `/about` and `/stack` (`next.config.ts` plus client fallbacks).
 - Permanent redirects in `next.config.ts`: `/projects` → `/work` and `/projects/:slug*` → `/work/:slug*`.
+- Portfolio chrome: sticky sidebar (Overview, Work, Stack, About; optional Photos when **Show in menu** is on). Mobile **Menu** opens the same sidebar as a panel (M1).
 - `/studio` — Sanity Studio.
 - `/lab` — static design experiments in `public/lab/` (index + `pieces/*.html`), served by a rewrite in `next.config.ts`. Not in the menu or sitemap, `noindex`, `lab` is a reserved path. Their text lives in code (exception below). They read the globe from `/lab/lib/globe-config.js`, a route that serves `src/lib/globe/config.json`. `public/lab/email/globe-128.png` is a snapshot for the email signature piece and does not follow recolors.
 - `/photos` — photo gallery from Studio (`photosPage`). Not in the menu or sitemap when **Show in menu** is off (default); page metadata uses `noindex,nofollow`; `photos` is a reserved path. 404 when the gallery has no images.
@@ -28,10 +32,12 @@ Jake edits only in Studio. **No copy, SEO text, URLs, or redirects in code, and 
 
 | Studio item | Document | Powers |
 | --- | --- | --- |
-| Site-wide | `siteGlobals` | Big title, name, tagline, footer links (shown as the running footer strip), screen-reader texts, 404 page (heading, text, link, click hint) |
-| Homepage | `homePage` | Bio, links, featured block label, home SEO. Featured projects = projects with `featured` on, in list order |
-| Work | `projectsPage` + `project` docs | Page name/SEO and shared work-item-page labels (visit site link, GitHub source link, screenshot viewer); work items (name, slug, short description, link, featured + optional homepage pitch, photos, rich-text `details`, per-item SEO). Order = drag-and-drop (`orderRank`, @sanity/orderable-document-list). Item facts only from `docs/PROJECT_BRIEFS.md`. |
-| Experience / Skills / About | `experiencePage` / `skillsPage` / `aboutPage` | Page name (menu label + tab title), content, SEO |
+| Site-wide | `siteGlobals` | Big title, name, tagline, footer links (running footer strip + sidebar contact), overview nav label, optional stack nav label (overrides `skillsPage` page name for sidebar + `/stack` title), availability line, sidebar main-stack heading, mobile menu open/close labels, screen-reader texts, 404 page |
+| Homepage | `homePage` | Headline, intro, primary/secondary CTAs, main-stack + work-explained section labels/links, home SEO. Work-explained cards = featured projects with `howItWorks` (homepage pitch + short description when set) |
+| Work | `projectsPage` + `project` docs | Page name/SEO, project-count label, built-with / how-it-works / details link labels; work items add `builtWith` and `howItWorks` diagram steps, plus slug, description, links, photos, rich-text `details`, SEO. Order = drag-and-drop (`orderRank`). Item facts only from `docs/PROJECT_BRIEFS.md`. |
+| Stack | `skillsPage` | Page name, summary, `stackItems` (main), `aroundStack`, `aiTools`, AI workflow diagram + quote, SEO. Legacy `groups` kept in Studio but not shown on `/stack`. |
+| About | `aboutPage` | Page name, bio content, `aboutPhotos`, experience/education section headings, stack strip labels, SEO. Experience rows come from published `experiencePage` roles (that singleton stays editable; `/experience` redirects here). |
+| Experience | `experiencePage` | Roles list (title, organization, period, bullets). No nav item; content surfaces on About. |
 | Photos | `photosPage` | Optional intro, image grid, lightbox labels, SEO; **Show in menu** adds the nav button (default off) |
 | Search & sharing | `seoSettings` | Site address/name, keywords, author, share image, generated card text, app/manifest text (the old favicon field is hidden; icons are drawn from the globe config), indexing + hidden paths |
 | Redirects | `redirects` | Redirect rules (from, to, permanent) |
@@ -42,7 +48,7 @@ Queries: `src/sanity/lib/queries.ts`. Normalizing: `src/lib/content.ts`.
 
 ### Allowed to stay in code (keep this list current)
 
-Menu colors and order (`src/lib/sections.ts`), portfolio type/color/spacing tokens (`globals.css`, `src/lib/portfolioUi.ts`), fonts/layout/animation/design colors, the dcldev footer mark (`Footer.tsx`, `public/by-dcldev.png`), all text on the `/lab` pages (public design experiments, contact is `jake@dcldev.com`, no phone number), the “404” numeral and the footer ★ separator (decorative), the “could not load” texts (`LoadError.tsx`, `error.tsx`, shown when Sanity is down), Sanity connection config (`env.ts`), the net globe (colors, ring angles, tilt, spin: `src/lib/globe/config.json`; one file feeds the header globe, the browser tab and phone icons, the 404 page and `/lab`), plus technical constants: `lang="en"`, og locale `en_US`, manifest colors/start_url/display, googleBot directives, JSON-LD `@type: Person`, separators (` - `, `, `), gallery counter (1 / 3), decorative arrows (← ↗), the 3-second screenshot rotation timing, image size defaults, OG card + phone icon layout, the reserved route list, `/photos` and `/lab` `noindex,nofollow` metadata.
+Menu colors and order (`src/lib/sections.ts`), sidebar rotating nav bars (Work Menu lab pattern; `PortfolioSidebar.tsx`, `globals.css` `.sidebar-bar-nav`), Signal Cursor trail overlay (`SignalCursorTrail.tsx`; native cursor unchanged), sidebar layout breakpoints and flow-diagram chrome (`globals.css` `.portfolio-opt1`, `FlowDiagram.tsx`), stack icon files (`public/stack-icons/*.svg`, resolved by `iconSlug` in `src/lib/stackIcon.ts`), portfolio type/color/spacing tokens (`globals.css`, `src/lib/portfolioUi.ts`), fonts/layout/animation/design colors, the dcldev footer mark (`PortfolioSidebar.tsx`, `public/by-dcldev.png`), all text on the `/lab` pages (public design experiments, contact is `jake@dcldev.com`, no phone number), the “404” numeral and the footer ★ separator (decorative), the “could not load” texts (`LoadError.tsx`, `error.tsx`, shown when Sanity is down), Sanity connection config (`env.ts`), the net globe (colors, ring angles, tilt, spin: `src/lib/globe/config.json`; feeds sidebar/mobile globe, browser tab and phone icons, 404, `/lab`), plus technical constants: `lang="en"`, og locale `en_US`, manifest colors/start_url/display, googleBot directives, JSON-LD `@type: Person`, separators (` - `, `, `), gallery counter (1 / 3), decorative arrows (← ↗), flow step arrows, the 3-second screenshot rotation timing, image size defaults, OG card + phone icon layout, the reserved route list, `/photos` and `/lab` `noindex,nofollow` metadata, desktop `/work` first-project redirect width (`WorkDesktopRedirect.tsx`).
 
 ## Design — Signal Max (live)
 

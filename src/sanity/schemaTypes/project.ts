@@ -76,6 +76,21 @@ export const projectType = defineType({
         }),
       ],
     }),
+    defineField({
+      name: 'builtWith',
+      title: 'Built with',
+      type: 'array',
+      description: 'Stack names shown as pills on the work page. Match names from Stack items when possible.',
+      of: [{type: 'string'}],
+      options: {layout: 'tags'},
+    }),
+    defineField({
+      name: 'howItWorks',
+      title: 'How it works',
+      type: 'array',
+      description: 'Flow steps on the work page and on the homepage Work, explained block.',
+      of: [defineArrayMember({type: 'howItWorksStep'})],
+    }),
     detailedRichTextField(
       'details',
       'Work page write-up',
