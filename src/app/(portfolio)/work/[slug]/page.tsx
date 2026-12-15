@@ -3,6 +3,7 @@ import {notFound} from 'next/navigation'
 
 import BuiltWithPills from '@/app/components/BuiltWithPills'
 import FlowDiagram from '@/app/components/FlowDiagram'
+import LogiPartyHowItWorksDiagram from '@/app/components/LogiPartyHowItWorksDiagram'
 import LoadError, {WORK_LOAD_ERROR} from '@/app/components/LoadError'
 import ProjectDetails from '@/app/components/ProjectDetails'
 import ProjectGallery from '@/app/components/ProjectGallery'
@@ -91,12 +92,18 @@ export default async function ProjectPage({params}: Params) {
         newTabNote={site.newTabNote}
       />
 
-      {labels.howItWorksHeading || project.howItWorks.length > 0 ? (
+      {labels.howItWorksHeading ||
+      project.howItWorks.length > 0 ||
+      slug === 'logiparty' ? (
         <section className="work-project-page__block">
           {labels.howItWorksHeading ? (
             <h2 className="work-project-page__subhead">{labels.howItWorksHeading}</h2>
           ) : null}
-          <FlowDiagram steps={project.howItWorks} size="md" />
+          {slug === 'logiparty' ? (
+            <LogiPartyHowItWorksDiagram />
+          ) : (
+            <FlowDiagram steps={project.howItWorks} size="md" />
+          )}
         </section>
       ) : null}
 

@@ -1906,6 +1906,402 @@ body.sidebar-menu-open .mobile-topbar > .mobile-menu-btn {
   }
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* /work/logiparty — architecture diagram (copy in LogiPartyHowItWorksDiagram.tsx) */
+.lp-hiw {
+  margin: 0;
+  max-width: 52rem;
+}
+
+.lp-hiw__lede {
+  margin: 0 0 1rem;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--ink) 78%, transparent);
+}
+
+.lp-hiw__mono {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+}
+
+.lp-hiw__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1.1rem;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.25rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.lp-hiw__swatch {
+  display: inline-block;
+  width: 0.65rem;
+  height: 0.65rem;
+  margin-right: 0.35rem;
+  vertical-align: -0.05em;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 25%, transparent);
+}
+
+.lp-hiw__swatch--blue {
+  background: var(--signal-blue);
+}
+
+.lp-hiw__swatch--yellow {
+  background: var(--signal-yellow);
+}
+
+.lp-hiw__swatch--green {
+  background: var(--signal-green);
+}
+
+.lp-hiw__panel {
+  margin-top: 1.5rem;
+  padding-top: 1.35rem;
+  border-top: 2px solid color-mix(in srgb, var(--ink) 12%, transparent);
+}
+
+.lp-hiw__panel:first-of-type {
+  border-top: none;
+  padding-top: 0;
+  margin-top: 0;
+}
+
+.lp-hiw__panel-title {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.85rem;
+  line-height: 1.2;
+}
+
+.lp-hiw__node {
+  background: var(--cream);
+  box-shadow: 0 0 0 2px var(--ink);
+  border-top: 0.32rem solid var(--lp-accent, var(--ink));
+  padding: 0.65rem 0.75rem;
+  min-width: 0;
+}
+
+.lp-hiw__node--mono .lp-hiw__node-title {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.lp-hiw__node-title {
+  font-weight: 700;
+  font-size: 0.86rem;
+  line-height: 1.3;
+}
+
+.lp-hiw__node-detail {
+  margin: 0.35rem 0 0;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: color-mix(in srgb, var(--ink) 68%, transparent);
+}
+
+.lp-hiw__vlink {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.2rem 0;
+  min-height: 1.35rem;
+}
+
+.lp-hiw__vlink-line {
+  width: 2px;
+  flex: 1;
+  min-height: 0.65rem;
+  background: var(--ink);
+  position: relative;
+}
+
+.lp-hiw__vlink-line::after {
+  content: "";
+  position: absolute;
+  left: -4px;
+  bottom: -1px;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 7px solid var(--ink);
+}
+
+.lp-hiw__vlink-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--ink) 55%, transparent);
+  margin-bottom: 0.15rem;
+  text-align: center;
+}
+
+.lp-hiw__hlink {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex: none;
+  min-width: 0;
+}
+
+.lp-hiw__hlink-line {
+  flex: 1;
+  min-width: 0.75rem;
+  height: 2px;
+  background: var(--ink);
+  position: relative;
+}
+
+.lp-hiw__hlink-line::after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  top: -4px;
+  border-left: 7px solid var(--ink);
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+}
+
+.lp-hiw__hlink-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--ink) 55%, transparent);
+  max-width: 7rem;
+  line-height: 1.25;
+}
+
+.lp-hiw__people {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  margin-bottom: 1.25rem;
+}
+
+.lp-hiw__person {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.lp-hiw__arch {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.lp-hiw__split {
+  display: grid;
+  gap: 0.75rem;
+  align-items: start;
+}
+
+@media (min-width: 720px) {
+  .lp-hiw__split {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 0.5rem 0.35rem;
+  }
+}
+
+.lp-hiw__split-col {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.lp-hiw__split-bridge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem 0;
+}
+
+@media (min-width: 720px) {
+  .lp-hiw__split-bridge {
+    align-self: center;
+    padding: 0 0.15rem;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+  }
+}
+
+.lp-hiw__dashed-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: color-mix(in srgb, var(--ink) 50%, transparent);
+  border: 2px dashed color-mix(in srgb, var(--ink) 28%, transparent);
+  padding: 0.35rem 0.5rem;
+  background: color-mix(in srgb, var(--signal-yellow) 18%, var(--cream));
+}
+
+.lp-hiw__note {
+  margin: 0.85rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--ink) 65%, transparent);
+}
+
+.lp-hiw__route {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  max-width: 44rem;
+}
+
+.lp-hiw__route-forks {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 0.15rem;
+  padding-left: 0.5rem;
+  border-left: 2px solid color-mix(in srgb, var(--ink) 15%, transparent);
+}
+
+.lp-hiw__route-branch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.35rem;
+  min-width: 0;
+}
+
+.lp-hiw__route-branch--wide {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.lp-hiw__route-sub {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  width: 100%;
+  padding-left: 0.75rem;
+}
+
+.lp-hiw__route-mini {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.lp-hiw__route-tag {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  min-width: 1.75rem;
+}
+
+.lp-hiw__route-roles {
+  margin: 0.5rem 0 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.lp-hiw__roles {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+}
+
+.lp-hiw__roles li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.65rem;
+  align-items: baseline;
+  padding: 0.4rem 0.55rem;
+  background: color-mix(in srgb, var(--ink) 4%, var(--cream));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent);
+}
+
+.lp-hiw__roles strong {
+  font-weight: 700;
+}
+
+.lp-hiw__roles span {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  color: color-mix(in srgb, var(--ink) 70%, transparent);
+}
+
+.lp-hiw__jobflow {
+  list-style: none;
+  padding: 0 0 0 0.35rem;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border-left: 2px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  max-width: 26rem;
+}
+
+.lp-hiw__jobflow > li {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-left: 0.85rem;
+  position: relative;
+}
+
+.lp-hiw__jobflow > li::before {
+  content: "";
+  position: absolute;
+  left: -0.42rem;
+  top: 0.85rem;
+  width: 0.55rem;
+  height: 0.55rem;
+  background: var(--cream);
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+.lp-hiw__jobflow > li + li {
+  margin-top: 0.5rem;
+}
+
+.lp-hiw__jobflow > li:not(:last-child)::after {
+  content: "";
+  display: block;
+  width: 2px;
+  height: 0.5rem;
+  margin: 0.35rem 0 0 0.35rem;
+  background: color-mix(in srgb, var(--ink) 25%, transparent);
+}
+
+.lp-hiw__demoflow {
+  max-width: 28rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.lp-hiw__demo-controls {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  margin-top: 0.15rem;
+}
+
 .work-shell {
   display: flex;
   min-height: 100%;
