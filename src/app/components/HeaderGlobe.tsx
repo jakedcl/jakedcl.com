@@ -9,9 +9,11 @@ import { GLOBE, TAU, drawGlobe, preset, radiusFor } from '@/lib/globe/engine'
 // With `zap` it appears after the name has been typed: it starts as a point, grows to full
 // size already spinning fast, and eases down to the slow resting spin. Without it, it is
 // simply spinning slowly. Reduced motion: a still globe.
+// With navSectionCount set, eases to a quarter-turn (per section) like the Work Menu lab piece.
 const ZAP_GROW_MS = 700
 const ZAP_FAST_PER_MS = 0.03
 const ZAP_EASE_MS = 1100
+const NAV_SPIN_EASE = 0.08
 
 function easeOutBack(t: number) {
   const c1 = 1.4
@@ -22,14 +24,27 @@ function easeOutBack(t: number) {
 export default function HeaderGlobe({
   zap,
   zapDelaySeconds,
+  navSpinIndex,
+  navSectionCount,
 }: {
   /** Replay the zap-in (home intro). Read once when the globe mounts. */
   zap: boolean
   /** Seconds after mount to start the zap: just after the last letter is typed. */
   zapDelaySeconds: number
+  /** Section index for sidebar nav (0-based); eases globe spin when navSectionCount is set. */
+  navSpinIndex?: number
+  /** Number of sidebar nav sections; enables lab-style section spin when > 0. */
+  navSectionCount?: number
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const initial = useRef({ zap, delay: zapDelaySeconds * 1000 })
+  const navSpinIndexRef = useRef(navSpinIndex ?? 0)
+  const navSectionCountRef = useRef(navSectionCount ?? 0)
+
+  useEffect(() => {
+    navSpinIndexRef.current = navSpinIndex ?? 0
+    navSectionCountRef.current = navSectionCount ?? 0
+  }, [navSpinIndex, navSectionCount])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -44,6 +59,14 @@ export default function HeaderGlobe({
     let raf = 0
     let onScreen = true
     let width = 0
+    let navEasedSpin = GLOBE.spin
+
+    function navTargetSpin() {
+      const count = navSectionCountRef.current
+      if (count <= 0) return GLOBE.spin
+      const idx = navSpinIndexRef.current
+      return GLOBE.spin + idx * (TAU / count)
+    }
 
     function fit() {
       if (!canvas || !ctx) return
@@ -60,7 +83,13 @@ export default function HeaderGlobe({
       ctx.clearRect(0, 0, width, width)
       let scale = 1
       let spin = GLOBE.spin
-      if (!reduced) {
+      const navSections = navSectionCountRef.current
+
+      if (navSections > 0) {
+        const target = navTargetSpin()
+        navEasedSpin += (target - navEasedSpin) * (reduced ? 1 : NAV_SPIN_EASE)
+        spin = navEasedSpin
+      } else if (!reduced) {
         const age = doZap ? now - mountedAt - delay : now - mountedAt
         if (doZap && age < 0) return
         const t = Math.max(0, age)
@@ -70,6 +99,7 @@ export default function HeaderGlobe({
           scale = Math.max(0.02, easeOutBack(Math.min(1, t / ZAP_GROW_MS)))
         }
       }
+
       drawGlobe(ctx, width / 2, width / 2, radiusFor(width, p) * scale, p, spin % TAU)
     }
 
@@ -80,7 +110,8 @@ export default function HeaderGlobe({
     }
 
     function schedule() {
-      if (reduced || !onScreen || document.hidden || raf) return
+      if (!onScreen || document.hidden || raf) return
+      if (reduced && navSectionCountRef.current <= 0) return
       raf = requestAnimationFrame(loop)
     }
 

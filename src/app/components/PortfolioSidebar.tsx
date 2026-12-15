@@ -3,14 +3,13 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import {usePathname} from 'next/navigation'
-import {useEffect, useId, useState, type ReactNode} from 'react'
+import {useEffect, useId, useMemo, useState, type CSSProperties, type ReactNode} from 'react'
 
 import HeaderGlobe from '@/app/components/HeaderGlobe'
 import NewTabNote from '@/app/components/NewTabNote'
-import StackIcon from '@/app/components/StackIcon'
 import type {Link as ContentLink, Site} from '@/lib/content'
 import {contentLinkClass} from '@/lib/contentLink'
-import {type NavMenuSlug, type SectionNavItem} from '@/lib/sections'
+import {type NavMenuSlug, navBarAccentCssVar, type SectionNavItem} from '@/lib/sections'
 
 function activeSlug(pathname: string): NavMenuSlug | undefined {
   if (pathname === '/') return 'overview'
@@ -27,66 +26,69 @@ function SidebarPanel({
   navItems,
   active,
   onNavigate,
+  navGlobeIndex,
+  onNavGlobeIndex,
   footer,
 }: {
   site: Site
   navItems: SectionNavItem[]
   active: NavMenuSlug | undefined
   onNavigate?: () => void
+  navGlobeIndex: number
+  onNavGlobeIndex: (index: number | null) => void
   footer?: ReactNode
 }) {
   const contactLinks = site.footerLinks
+  const navSectionCount = navItems.length
 
   return (
-  <>
+    <>
       <Link href="/" className="sidebar-brand" onClick={onNavigate}>
-        <HeaderGlobe zap={false} zapDelaySeconds={0} />
+        <HeaderGlobe
+          zap={false}
+          zapDelaySeconds={0}
+          navSpinIndex={navGlobeIndex}
+          navSectionCount={navSectionCount}
+        />
         <span className="sidebar-brand__title font-display">{site.bigTitle}</span>
       </Link>
 
-      <nav className="sidebar-nav" aria-label={site.navAriaLabel}>
-        {navItems.map((item) => {
+      <nav
+        className="sidebar-bar-nav"
+        aria-label={site.navAriaLabel}
+        onPointerLeave={() => onNavGlobeIndex(null)}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) onNavGlobeIndex(null)
+        }}
+      >
+        {navItems.map((item, index) => {
           const on = item.slug === active
           return (
             <Link
               key={item.slug}
               href={item.href}
-              className={`sidebar-nav__link${on ? ' sidebar-nav__link--on' : ''}`}
+              className={`sidebar-bar-nav__item${on ? ' sidebar-bar-nav__item--on' : ''}`}
+              style={
+                {'--bar-accent': navBarAccentCssVar(item.accentDecoration)} as CSSProperties
+              }
               aria-current={on ? 'page' : undefined}
               onClick={onNavigate}
+              onPointerEnter={() => onNavGlobeIndex(index)}
+              onFocus={() => onNavGlobeIndex(index)}
             >
-              <span className={`sidebar-nav__dot ${item.accentDecoration}`} aria-hidden />
-              {item.label}
+              <div className="sidebar-bar-nav__cube" aria-hidden>
+                <div className="sidebar-bar-nav__face sidebar-bar-nav__face--front">
+                  <b>{item.label}</b>
+                </div>
+                <div className="sidebar-bar-nav__face sidebar-bar-nav__face--under">
+                  <b>{item.label}</b>
+                </div>
+              </div>
+              <span className="sr-only">{item.label}</span>
             </Link>
           )
         })}
       </nav>
-
-      {site.sidebarMainStack.length > 0 && site.mainStackSidebarLabel ? (
-        <div className="sidebar-block">
-          <h2 className="sidebar-block__label">{site.mainStackSidebarLabel}</h2>
-          <div className="sidebar-stack-grid">
-            {site.sidebarMainStack.map((item) => (
-              <Link
-                key={item._key ?? item.name}
-                href="/stack"
-                className="sidebar-stack-grid__cell"
-                title={item.name}
-                onClick={onNavigate}
-              >
-                <StackIcon slug={item.iconSlug} name={item.name} size={20} />
-              </Link>
-            ))}
-          </div>
-        </div>
-      ) : null}
-
-      {site.availabilityLine ? (
-        <p className="sidebar-availability">
-          <span className="sidebar-availability__dot" aria-hidden />
-          {site.availabilityLine}
-        </p>
-      ) : null}
 
       {contactLinks.length > 0 ? (
         <div className="sidebar-block">
@@ -117,7 +119,7 @@ function SidebarPanel({
       </div>
 
       {footer}
-  </>
+    </>
   )
 }
 
@@ -131,7 +133,15 @@ export default function PortfolioSidebar({
   const pathname = usePathname()
   const active = activeSlug(pathname)
   const [open, setOpen] = useState(false)
+  const [hoverNavIndex, setHoverNavIndex] = useState<number | null>(null)
   const dialogId = useId()
+
+  const activeNavIndex = useMemo(
+    () => navItems.findIndex((item) => item.slug === active),
+    [navItems, active],
+  )
+  const navGlobeIndex =
+    hoverNavIndex ?? (activeNavIndex >= 0 ? activeNavIndex : 0)
 
   useEffect(() => {
     if (!open) return
@@ -147,7 +157,16 @@ export default function PortfolioSidebar({
   }, [open])
 
   const closeMenu = () => setOpen(false)
-  const panel = <SidebarPanel site={site} navItems={navItems} active={active} onNavigate={closeMenu} />
+  const panel = (
+    <SidebarPanel
+      site={site}
+      navItems={navItems}
+      active={active}
+      onNavigate={closeMenu}
+      navGlobeIndex={navGlobeIndex}
+      onNavGlobeIndex={setHoverNavIndex}
+    />
+  )
 
   return (
     <>

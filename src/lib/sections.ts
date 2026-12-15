@@ -49,6 +49,20 @@ export function sectionNavItems(chrome: SiteChrome, nav: NavLabels, photosMenuLa
   return items
 }
 
+/** Underside color for sidebar rotating nav bars (lab Work Menu pattern). */
+export function navBarAccentCssVar(accentDecoration: string): string {
+  switch (accentDecoration) {
+    case 'decoration-signal-yellow':
+      return 'var(--signal-yellow)'
+    case 'decoration-signal-red':
+      return 'var(--signal-red)'
+    case 'decoration-signal-green':
+      return 'var(--signal-green)'
+    default:
+      return 'var(--ink)'
+  }
+}
+
 /** Slightly smaller hero type for long one-line section titles on narrow screens. */
 export function introTitleCompact(title: string): boolean {
   const words = title.split(/\s+/).filter(Boolean)
