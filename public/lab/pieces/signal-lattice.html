@@ -4,15 +4,16 @@
 <canvas id=c aria-label="Warped grid with magnetic goo cell fills"></canvas>
 <script>
 const GAP=34,sig=['#f5c518','#0066ff','#e10600','#00a651'],ink='#0a0a0a',TAU=6.283;
-const c=document.getElementById('c'),x=c.getContext('2d'),rm=matchMedia('(prefers-reduced-motion:reduce)').matches,FADE=rm?120:230;
-let W,H,D,rip=[],LIFE=1400,RN=0,cols=0,rows=0,tiles=[],hoverId=-1,settledId=-1,trans=null;
+const c=document.getElementById('c'),x=c.getContext('2d'),rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const MIX_TAU=rm?70:140,HOP_TAU=rm?90:280;
+let W,H,D,rip=[],LIFE=1400,RN=0,cols=0,rows=0,tiles=[],hoverId=-1,fillSrc=-1,fillDst=-1,mix=0,lastTs=0;
 const BN=9,blobs=Array.from({length:BN},(_,i)=>({x:0,y:0,ph:Math.random()*TAU,sp:.0004+Math.random()*.0007,R:80+Math.random()*180}));
 const m={x:-999,y:-999,t:{x:-999,y:-999}};let off,ox;
 function syncOff(){if(!off){off=document.createElement('canvas');ox=off.getContext('2d',{alpha:true})}if(off.width!==c.width||off.height!==c.height){off.width=c.width;off.height=c.height}}
 function clipQuads(ctx,quads){ctx.beginPath();for(const corners of quads){corners.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath()}ctx.clip()}
 function layout(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;LIFE=Math.hypot(W,H)+160;
   cols=Math.ceil(W/GAP)+1;rows=Math.ceil(H/GAP)+1;tiles=[];for(let r=0;r<rows-1;r++)for(let col=0;col<cols-1;col++)tiles.push({col,r,id:tiles.length,op:0});
-  const cx=W/2,cy=H/2;m.x=m.t.x=cx;m.t.y=cy;hoverId=settledId=-1;trans=null;blobs.forEach(b=>{b.x=cx;b.y=cy})}
+  const cx=W/2,cy=H/2;m.x=m.t.x=cx;m.t.y=cy;hoverId=-1;fillSrc=fillDst=-1;mix=0;lastTs=0;blobs.forEach(b=>{b.x=cx;b.y=cy})}
 layout();addEventListener('resize',layout);
 addEventListener('pointerdown',e=>{if(e.target.closest('a'))return;rip.push({x:e.clientX,y:e.clientY,t:rm?LIFE*.5:0,n:RN++});c.setPointerCapture?.(e.pointerId)});
 addEventListener('pointermove',e=>{m.t.x=e.clientX;m.t.y=e.clientY;if(m.x<0){m.x=e.clientX;m.y=e.clientY}});
@@ -23,7 +24,12 @@ function warp(px,py,t){const dx=px-m.x,dy=py-m.y,d=Math.hypot(dx,dy)||1,f=Math.e
 function buildPts(ts){const pts=[];for(let j=0;j<rows;j++){pts[j]=[];for(let i=0;i<cols;i++){const p=warp(i*GAP,j*GAP,ts);pts[j][i]={x:p[0],y:p[1],f:p[2],bc:p[3],pulse:p[4],i,j}}}return pts}
 function tileCorners(pts,t){const{col,r}=t;return[pts[r][col],pts[r][col+1],pts[r+1][col+1],pts[r+1][col]]}
 function inQuad(mx,my,c){let in_=false;for(let a=0,b=3;a<4;b=a++){const p=c[a],n=c[b];if((p.y>my)!==(n.y>my)&&mx<(n.x-p.x)*(my-p.y)/(n.y-p.y)+p.x)in_=!in_}return in_}
+function cellCtr(mesh,id){return ctr(mesh[id].corners)}
+function adjId(a,b){const A=tiles[a],B=tiles[b];return Math.abs(A.col-B.col)+Math.abs(A.r-B.r)===1}
 function ease(p){return p*p*(3-2*p)}
+function projMix(mesh,a,b){const A=cellCtr(mesh,a),B=cellCtr(mesh,b),vx=B.x-A.x,vy=B.y-A.y,l=vx*vx+vy*vy||1;
+  return ease(Math.max(0,Math.min(1,((m.x-A.x)*vx+(m.y-A.y)*vy)/l)))}
+function expK(dt,tau){return 1-Math.exp(-dt/tau)}
 function blobLean(i,tid){return(i%4)===(tid%4)?1.5:i===0?1.15:.9}
 function stepBlobs(ts){blobs.forEach((b,i)=>{let tx,ty;if(i===0){tx=m.x;ty=m.y}else{const a=ts*b.sp+b.ph;tx=m.x+Math.cos(a)*b.R;ty=m.y+Math.sin(a*1.3)*b.R*.7}
   const k=rm?1:(i===0?.22:.05+i*.01);b.x+=(tx-b.x)*k;b.y+=(ty-b.y)*k})}
@@ -40,13 +46,18 @@ function strokeGrid(pts){x.strokeStyle=ink;x.lineWidth=1.2;const vr=pts.length,v
   for(let j=0;j<vr;j++){x.beginPath();for(let i=0;i<vc;i++){const p=pts[j][i];i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y)}x.stroke()}
   for(let i=0;i<vc;i++){x.beginPath();for(let j=0;j<vr;j++){const p=pts[j][i];j?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y)}x.stroke()}}
 function pickHover(mesh){hoverId=-1;for(const q of mesh)if(inQuad(m.x,m.y,q.corners))hoverId=q.tile.id}
-function stepFill(now,mesh){pickHover(mesh);const want=hoverId;
-  if(trans&&want!==trans.to){let from=-1,best=0;tiles.forEach(t=>{if(t.op>best){best=t.op;from=t.id}});trans={from,to:want,t0:now}}
-  if(trans){const p=Math.min(1,(now-trans.t0)/FADE),e=ease(p);tiles.forEach(t=>t.op=0);
-    if(trans.from>=0)tiles[trans.from].op=1-e;if(trans.to>=0)tiles[trans.to].op=e;
-    if(p>=1){settledId=trans.to;trans=null;tiles.forEach(t=>t.op=0);if(settledId>=0)tiles[settledId].op=1}return}
-  if(want!==settledId)trans={from:settledId,to:want,t0:now};
-  else{tiles.forEach(t=>t.op=0);if(settledId>=0)tiles[settledId].op=1}}
+function applyFillOps(){tiles.forEach(t=>t.op=0);if(fillSrc>=0)tiles[fillSrc].op=Math.max(0,1-mix);
+  if(fillDst>=0)tiles[fillDst].op=fillSrc<0?1:Math.max(0,mix)}
+function stepFill(ts,mesh){pickHover(mesh);const dt=Math.min(50,lastTs?ts-lastTs:16);lastTs=ts;const hover=hoverId;
+  const kSlide=expK(dt,MIX_TAU),kHop=expK(dt,HOP_TAU);
+  if(hover<0){mix+=(0-mix)*kHop;if(mix<.008){fillSrc=fillDst=-1;mix=0}applyFillOps();return}
+  if(fillDst<0){fillDst=hover;fillSrc=-1;mix=0}
+  else if(hover!==fillDst){const lead=mix>.42?fillDst:(fillSrc>=0?fillSrc:fillDst);
+    fillSrc=lead===hover?-1:lead;fillDst=hover;if(fillSrc<0)mix=Math.max(mix,0);else if(!adjId(fillSrc,fillDst))mix=Math.min(mix,.88)}
+  let target=1;if(fillSrc>=0&&adjId(fillSrc,fillDst))target=projMix(mesh,fillSrc,fillDst);
+  const k=fillSrc<0||adjId(fillSrc,fillDst)?kSlide:kHop;mix+=(target-mix)*k;
+  if(fillSrc>=0&&mix>.992){fillSrc=-1;mix=1}
+  applyFillOps()}
 (function f(ts){requestAnimationFrame(f);rip=rip.filter(r=>(r.t+=rm?LIFE:9)<LIFE);m.x+=(m.t.x-m.x)*.18;m.y+=(m.t.y-m.y)*.18;stepBlobs(ts);x.setTransform(D,0,0,D,0,0);
   x.clearRect(0,0,W,H);const pts=buildPts(ts);const mesh=tiles.map(t=>({corners:tileCorners(pts,t),tile:t}));stepFill(ts,mesh);
   mesh.forEach(paintFill);strokeGrid(pts);
