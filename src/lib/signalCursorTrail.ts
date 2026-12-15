@@ -29,6 +29,9 @@ export function startSignalCursorTrail(canvas: HTMLCanvasElement): () => void {
     h = window.innerHeight
     canvas.width = Math.round(w * dpr)
     canvas.height = Math.round(h * dpr)
+    // Bitmap dimensions otherwise become the canvas CSS size; client coords stay in CSS px.
+    canvas.style.width = `${w}px`
+    canvas.style.height = `${h}px`
   }
 
   function onPointerMove(e: PointerEvent) {
