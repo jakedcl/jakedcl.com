@@ -1548,6 +1548,8 @@ body::before {
 .sidebar-by {
   margin-top: auto;
   padding: 1.5rem 0.35rem 0;
+  display: flex;
+  justify-content: flex-end;
 }
 
 .sidebar-by__img {
