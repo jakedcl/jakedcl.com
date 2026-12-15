@@ -31,6 +31,26 @@ const nextConfig: NextConfig = {
         destination: '/studio',
         permanent: true,
       },
+      {
+        source: '/skills',
+        destination: '/stack',
+        permanent: true,
+      },
+      {
+        source: '/skills/:path*',
+        destination: '/stack',
+        permanent: true,
+      },
+      {
+        source: '/experience',
+        destination: '/about',
+        permanent: true,
+      },
+      {
+        source: '/experience/:path*',
+        destination: '/about',
+        permanent: true,
+      },
     ]
   },
   images: {

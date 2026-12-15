@@ -31,18 +31,26 @@ const photos = `"photos": photos[defined(asset)]${image}`
 
 const seo = `seo{ title, description, shareTitle, shareDescription }`
 
+const howItWorks = `howItWorks[]{ _key, title, body, iconSlug, accent }`
+
+const stackItems = `stackItems[]{ _key, name, iconSlug, roleLabel, section }`
+
+const sidebarStack = `"sidebarStack": *[_id == "skillsPage"][0].stackItems[section == "main"]{ _key, name, iconSlug }`
+
 /** Everything every page needs: site-wide text, menu, and search & sharing settings. */
 export const siteQuery = defineQuery(`{
   "globals": *[_id == "siteGlobals"][0]{
     bigTitle, name, tagline, footerLinks[]{ _key, label, href }, newTabNote, navAriaLabel,
+    overviewNavLabel, mainStackSidebarLabel, contactSidebarLabel, availabilityLine,
+    menuOpenLabel, menuCloseLabel,
     notFoundTitle, notFoundBody, notFoundLinkLabel, notFoundHint
   },
   "nav": {
     "projects": *[_id == "projectsPage"][0].pageName,
-    "experience": *[_id == "experiencePage"][0].pageName,
-    "skills": *[_id == "skillsPage"][0].pageName,
+    "stack": *[_id == "skillsPage"][0].pageName,
     "about": *[_id == "aboutPage"][0].pageName
   },
+  ${sidebarStack},
   "photosNav": *[_id == "photosPage"][0]{
     "label": select(showInMenu == true => pageName, null)
   },
@@ -56,15 +64,19 @@ export const siteQuery = defineQuery(`{
 }`)
 
 export const homeQuery = defineQuery(`*[_id == "homePage"][0]{
-  bio${richText},
-  featureLabel,
+  headline, intro, emailMeLabel, seeWorkLabel,
+  mainStackHeading, stackPageLinkLabel, workExplainedHeading, allProjectsLinkLabel,
+  "mainStack": *[_id == "skillsPage"][0].stackItems[section == "main"]{ _key, name, iconSlug },
   "featured": *[_type == "project" && featured == true && defined(slug.current)] | order(orderRank asc){
     _id,
     name,
     "slug": slug.current,
     description,
     featuredPitch,
-    ${photos}
+    link,
+    githubUrl,
+    ${photos},
+    ${howItWorks}
   }
 }`)
 
@@ -73,6 +85,10 @@ export const projectsPageQuery = defineQuery(`{
     pageName,
     visitSiteLabel,
     sourceLabel,
+    projectCountLabel,
+    builtWithHeading,
+    howItWorksHeading,
+    detailsLinkLabel,
     ${seo}
   },
   "projects": *[_type == "project"] | order(orderRank asc){
@@ -96,7 +112,11 @@ export const projectPageQuery = defineQuery(`{
     openPhotoLabel,
     previousPhotoLabel,
     nextPhotoLabel,
-    closePhotoLabel
+    closePhotoLabel,
+    projectCountLabel,
+    builtWithHeading,
+    howItWorksHeading,
+    detailsLinkLabel
   },
   "project": *[_type == "project" && slug.current == $slug][0]{
     _id,
@@ -105,6 +125,8 @@ export const projectPageQuery = defineQuery(`{
     description,
     link,
     githubUrl,
+    builtWith,
+    ${howItWorks},
     ${photos},
     details${richTextWithLists},
     ${seo}
@@ -128,14 +150,37 @@ export const experiencePageQuery = defineQuery(`*[_id == "experiencePage"][0]{
 
 export const skillsPageQuery = defineQuery(`*[_id == "skillsPage"][0]{
   pageName,
-  groups[]{ _key, label, items },
+  summary,
+  mainStackHeading,
+  aroundHeading,
+  aiToolsHeading,
+  ${stackItems},
+  workflowHeading,
+  workflowSteps[]{ _key, title, body, accent },
+  workflowSourceNote,
   ${seo}
 }`)
 
-export const aboutPageQuery = defineQuery(`*[_id == "aboutPage"][0]{
-  pageName,
-  body${richText},
-  ${seo}
+export const aboutPageQuery = defineQuery(`{
+  "about": *[_id == "aboutPage"][0]{
+    pageName,
+    body${richText},
+    experienceHeading,
+    educationHeading,
+    certificationsHeading,
+    stackStripHeading,
+    stackStripLinkLabel,
+    ${photos},
+    ${seo}
+  },
+  "experience": *[_id == "experiencePage"][0]{
+    roles[]{ _key, title, organization, organizationUrl, period },
+    educationHeading,
+    education[]{ _key, title, organization, organizationUrl, period },
+    certificationsHeading,
+    certifications[]{ _key, name, issuer, date, credentialLinkText, credentialUrl }
+  },
+  "mainStack": *[_id == "skillsPage"][0].stackItems[section == "main"]{ _key, name, iconSlug }
 }`)
 
 export const photosPageQuery = defineQuery(`*[_id == "photosPage"][0]{

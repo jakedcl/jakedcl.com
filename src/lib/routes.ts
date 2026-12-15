@@ -2,12 +2,14 @@
  * Route structure (code, not content). Paths that are real pages or files, so a
  * Studio redirect can never take them over.
  */
-export const SECTION_SLUGS = ['work', 'experience', 'skills', 'about'] as const
+export const SECTION_SLUGS = ['work', 'stack', 'about'] as const
 
 export type SectionSlug = (typeof SECTION_SLUGS)[number]
 
 export const RESERVED_FIRST_SEGMENTS: ReadonlySet<string> = new Set([
   ...SECTION_SLUGS,
+  'experience',
+  'skills',
   'photos',
   'studio',
   'lab',
