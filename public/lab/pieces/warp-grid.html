@@ -3,14 +3,14 @@
 <style>canvas{position:fixed;inset:0}</style>
 <canvas id=c></canvas>
 <script>
-const c=document.getElementById('c'),x=c.getContext('2d'),sig=['#f5c518','#0066ff','#e10600','#00a651'],rm=matchMedia('(prefers-reduced-motion:reduce)').matches;let W,H,D,GAP=34,rip=[],LIFE=1400,RN=0,m={x:-999,y:-999,t:{x:-999,y:-999}};
+const c=document.getElementById('c'),x=c.getContext('2d'),sig=['#f5c518','#0066ff','#e10600','#00a651'],rm=matchMedia('(prefers-reduced-motion:reduce)').matches;let W,H,D,GAP=34,rip=[],LIFE=1400,RN=0,m={x:-999,y:-999,t:{x:-999,y:-999}},lastMove={x:-999,y:-999};
 function size(){D=Math.min(devicePixelRatio,2);W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;LIFE=Math.hypot(W,H)+160}size();addEventListener('resize',size);
 addEventListener('pointerdown',e=>{rip.push({x:e.clientX,y:e.clientY,t:rm?LIFE*.5:0,n:RN++})});
-addEventListener('pointermove',e=>{m.t.x=e.clientX;m.t.y=e.clientY;if(m.x<0){m.x=e.clientX;m.y=e.clientY}});
+addEventListener('pointermove',e=>{m.t.x=e.clientX;m.t.y=e.clientY;if(m.x<0){m.x=e.clientX;m.y=e.clientY}if(rm)return;const dx=e.clientX-lastMove.x,dy=e.clientY-lastMove.y;if(lastMove.x<-900||Math.hypot(dx,dy)>56){rip.push({x:e.clientX,y:e.clientY,t:0,n:RN++,s:1});lastMove.x=e.clientX;lastMove.y=e.clientY}if(rip.length>10)rip.splice(0,rip.length-10)});
 function warp(px,py,t){const dx=px-m.x,dy=py-m.y,d=Math.hypot(dx,dy)||1,f=Math.exp(-d*d/(2*130*130))*70,w=rm?0:Math.sin(px*.012+t*.001)*Math.cos(py*.012-t*.0008)*5;let rx=0,ry=0,rf=0,best=0,bc=null;
-  for(const r of rip){const qx=px-r.x,qy=py-r.y,q=Math.hypot(qx,qy)||1,k=Math.abs(q-r.t),fade=1-r.t/LIFE;if(k<90&&fade>0){const e=(1-k/90)*fade,a=e*30;rx+=qx/q*a;ry+=qy/q*a;rf+=a*.9;if(e>best){best=e;const ang=Math.atan2(qy,qx)/(Math.PI*2)*8,band=(r.t-q)/22;bc=sig[(((Math.floor(ang+band)+r.n)%4)+4)%4]}}}
+  for(const r of rip){const qx=px-r.x,qy=py-r.y,q=Math.hypot(qx,qy)||1,k=Math.abs(q-r.t),fade=1-r.t/LIFE,rad=r.s?52:90,amp=r.s?8:30;if(k<rad&&fade>0){const e=(1-k/rad)*fade*(r.s?.35:1);const a=e*amp;rx+=qx/q*a;ry+=qy/q*a;rf+=a*(r.s?.35:.9);if(!r.s&&e>best){best=e;const ang=Math.atan2(qy,qx)/(Math.PI*2)*8,band=(r.t-q)/22;bc=sig[(((Math.floor(ang+band)+r.n)%4)+4)%4]}}}
   return[px+dx/d*f+w+rx,py+dy/d*f+w*.6+ry,f+rf,bc,best]}
-(function f(ts){requestAnimationFrame(f);rip=rip.filter(r=>(r.t+=rm?LIFE:9)<LIFE);m.x+=(m.t.x-m.x)*.18;m.y+=(m.t.y-m.y)*.18;x.setTransform(D,0,0,D,0,0);x.clearRect(0,0,W,H);x.strokeStyle='#0a0a0a';x.lineWidth=1.2;
+(function f(ts){requestAnimationFrame(f);rip=rip.filter(r=>(r.t+=rm?LIFE:r.s?15:9)<LIFE);m.x+=(m.t.x-m.x)*.18;m.y+=(m.t.y-m.y)*.18;x.setTransform(D,0,0,D,0,0);x.clearRect(0,0,W,H);x.strokeStyle='#0a0a0a';x.lineWidth=1.2;
 const cols=Math.ceil(W/GAP)+1,rows=Math.ceil(H/GAP)+1,pts=[];for(let j=0;j<rows;j++){pts[j]=[];for(let i=0;i<cols;i++)pts[j][i]=warp(i*GAP,j*GAP,ts)}
 for(let j=0;j<rows;j++){x.beginPath();pts[j].forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke()}
 for(let i=0;i<cols;i++){x.beginPath();for(let j=0;j<rows;j++){const p=pts[j][i];j?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])}x.stroke()}
