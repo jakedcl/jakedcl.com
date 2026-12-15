@@ -1,0 +1,42 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Signal Lattice</title>
+<meta name=robots content="noindex,nofollow"><link rel=stylesheet href=../lib/shared.css>
+<style>canvas{position:fixed;inset:0;touch-action:none}</style>
+<canvas id=c aria-label="Warped grid with goo blobs and magnetic tiles"></canvas>
+<script>
+const sig=['#f5c518','#0066ff','#e10600','#00a651'];
+const c=document.getElementById('c'),x=c.getContext('2d',{alpha:false}),rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let W,H,D,GAP=34,rip=[],LIFE=1400,RN=0,m={x:-999,y:-999,t:{x:-999,y:-999}},tileStep=5,tileCells=[];
+function size(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;c.style.width=W+'px';c.style.height=H+'px';LIFE=Math.hypot(W,H)+160;
+  GAP=Math.max(28,Math.min(38,Math.round(Math.min(W,H)/28)));tileStep=Math.max(4,Math.round(Math.min(W,H)/170));
+  tileCells=[];const cols=Math.ceil(W/GAP)+1,rows=Math.ceil(H/GAP)+1;for(let j=0;j<rows;j+=tileStep)for(let i=0;i<cols;i+=tileStep)tileCells.push({i,j,ci:(i/GAP|0)+(j/GAP|0)});
+  const cx=W/2,cy=H/2;bl.forEach((b,i)=>{if(i===0){b.x=cx;b.y=cy}else{b.x=cx+(Math.random()-.5)*80;b.y=cy+(Math.random()-.5)*80}});m.x=m.t.x=cx;m.t.y=cy}
+size();addEventListener('resize',size);
+addEventListener('pointerdown',e=>{rip.push({x:e.clientX,y:e.clientY,t:rm?LIFE*.5:0,n:RN++});c.setPointerCapture?.(e.pointerId)});
+addEventListener('pointermove',e=>{m.t.x=e.clientX;m.t.y=e.clientY;if(m.x<0){m.x=e.clientX;m.y=e.clientY}});
+addEventListener('pointerup',e=>c.releasePointerCapture?.(e.pointerId));
+const bl=[...Array(8)].map((_,i)=>{const s=i===0?95:44+Math.random()*36;return{i,color:sig[i%4],r:s/2,ph:Math.random()*6.28,sp:.00035+Math.random()*.00055,R:70+Math.random()*150,x:0,y:0}});
+function warp(px,py,t){const dx=px-m.x,dy=py-m.y,d=Math.hypot(dx,dy)||1,f=Math.exp(-d*d/(2*130*130))*70,w=rm?0:Math.sin(px*.012+t*.001)*Math.cos(py*.012-t*.0008)*5;let rx=0,ry=0,rf=0,best=0,bc=null;
+  for(const r of rip){const qx=px-r.x,qy=py-r.y,q=Math.hypot(qx,qy)||1,k=Math.abs(q-r.t),fade=1-r.t/LIFE;if(k<90&&fade>0){const e=(1-k/90)*fade,a=e*30;rx+=qx/q*a;ry+=qy/q*a;rf+=a*.9;if(e>best){best=e;const ang=Math.atan2(qy,qx)/(Math.PI*2)*8,band=(r.t-q)/22;bc=sig[(((Math.floor(ang+band)+r.n)%4)+4)%4]}}}
+  return[px+dx/d*f+w+rx,py+dy/d*f+w*.6+ry,f+rf,bc,best]}
+function drawBlob(b,ts){let tx,ty;if(b.i===0){tx=m.x;ty=m.y}else{const a=ts*b.sp+b.ph;tx=m.x+Math.cos(a)*b.R;ty=m.y+Math.sin(a*1.31)*b.R*.72}
+  const k=rm?1:(b.i===0?.22:.06+b.i*.008);b.x+=(tx-b.x)*k;b.y+=(ty-b.y)*k;const p=warp(b.x,b.y,ts);x.fillStyle=b.color;x.beginPath();x.arc(p[0],p[1],b.r,0,6.283);x.fill()}
+function drawTiles(ts){const tw=GAP*2.35,th=GAP*1.55;x.textAlign='left';x.textBaseline='top';x.font='11px ui-monospace,Menlo,monospace';
+  for(const tc of tileCells){const bx=tc.i*GAP,by=tc.j*GAP,p=warp(bx,by,ts),wx=p[0],wy=p[1];const dx=m.x-wx,dy=m.y-wy,lx=rm?0:dx*.08,ly=rm?0:dy*.08,cx=wx+lx,cy=wy+ly;
+    const col=sig[tc.ci%4],on=tc.ci%4===0?'#0a0a0a':'#fff',left=cx-tw/2,top=cy-th/2;
+    const pin=Math.max(0,1-Math.hypot(m.x-cx,m.y-cy)/(Math.hypot(tw,th)*.85));
+    if(pin>.02){x.save();x.beginPath();x.rect(left,top,tw,th);x.clip();const pr=pin*(rm?1:.92);x.fillStyle=col;x.beginPath();const fx=m.x-left,fy=m.y-top,fr=Math.hypot(tw,th)*2*pr;x.arc(fx,fy,fr,0,6.283);x.fill();x.restore()}
+    x.strokeStyle='#0a0a0a';x.lineWidth=2;x.fillStyle=on;x.strokeRect(left,top,tw,th);
+    x.fillStyle=pin>.35?on:'#0a0a0a';x.fillText(String((tc.ci%4)+1).padStart(2,'0'),left+10,top+10)}
+}
+(function f(ts){requestAnimationFrame(f);rip=rip.filter(r=>(r.t+=rm?LIFE:9)<LIFE);m.x+=(m.t.x-m.x)*.18;m.y+=(m.t.y-m.y)*.18;x.setTransform(D,0,0,D,0,0);
+  x.fillStyle='#f6f3ec';x.fillRect(0,0,W,H);x.globalCompositeOperation='multiply';x.globalAlpha=.82;for(const b of bl)drawBlob(b,ts);x.globalCompositeOperation='source-over';x.globalAlpha=1;
+  x.strokeStyle='#0a0a0a';x.lineWidth=1.2;const cols=Math.ceil(W/GAP)+1,rows=Math.ceil(H/GAP)+1,pts=[];for(let j=0;j<rows;j++){pts[j]=[];for(let i=0;i<cols;i++)pts[j][i]=warp(i*GAP,j*GAP,ts)}
+  for(let j=0;j<rows;j++){x.beginPath();pts[j].forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke()}
+  for(let i=0;i<cols;i++){x.beginPath();for(let j=0;j<rows;j++){const p=pts[j][i];j?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])}x.stroke()}
+  drawTiles(ts);
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const p=pts[j][i];
+    if(p[4]>.03){x.fillStyle=p[3];const s=3+p[4]*13;x.globalAlpha=Math.min(1,.45+p[4]);x.beginPath();x.arc(p[0],p[1],s/2,0,6.283);x.fill();x.globalAlpha=1}
+    else if(p[2]>8){x.fillStyle=sig[(i+j)%4];const s=2+p[2]/9;x.fillRect(p[0]-s/2,p[1]-s/2,s,s)}}})(0);
+</script>
+<a class=lab-back href=/lab>&larr; Lab</a>
+</html>
