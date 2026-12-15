@@ -2078,9 +2078,9 @@ body.sidebar-menu-open .mobile-topbar > .mobile-menu-btn {
 }
 
 .about-intro__photos {
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
 }
 
 .about-full-width {

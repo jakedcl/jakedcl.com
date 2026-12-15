@@ -43,7 +43,7 @@ export default async function AboutPage() {
                 alt={photo.alt}
                 width={photo.width ?? 900}
                 height={photo.height ?? 600}
-                sizes="(min-width: 900px) 340px, 100vw"
+                sizes="(min-width: 900px) 10.5rem, calc(50vw - 1.75rem)"
                 className="about-photo"
               />
             ))}
