@@ -40,6 +40,7 @@ export type NavLabels = Record<SectionSlug, string>
 
 export type SiteChrome = {
   overviewNavLabel: string
+  stackNavLabel: string
   mainStackSidebarLabel: string
   contactSidebarLabel: string
   availabilityLine: string
@@ -303,6 +304,7 @@ function howItWorksFrom(
 const EMPTY_SITE: Site = {
   loadError: false,
   overviewNavLabel: '',
+  stackNavLabel: '',
   mainStackSidebarLabel: '',
   contactSidebarLabel: '',
   availabilityLine: '',
@@ -370,11 +372,17 @@ export async function getSite(): Promise<Site> {
   const navRaw = raw?.nav
   for (const slug of SECTION_SLUGS) {
     const queryKey = slug === 'work' ? 'projects' : slug
-    nav[slug] = text(navRaw?.[queryKey as keyof typeof navRaw])
+    const pageLabel = text(navRaw?.[queryKey as keyof typeof navRaw])
+    if (slug === 'stack') {
+      nav.stack = text(g.stackNavLabel) || pageLabel
+    } else {
+      nav[slug] = pageLabel
+    }
   }
   return {
     loadError: false,
     overviewNavLabel: text(g.overviewNavLabel),
+    stackNavLabel: text(g.stackNavLabel),
     mainStackSidebarLabel: text(g.mainStackSidebarLabel),
     contactSidebarLabel: text(g.contactSidebarLabel),
     availabilityLine: text(g.availabilityLine),

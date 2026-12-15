@@ -1712,6 +1712,10 @@ body.sidebar-menu-open {
   }
 }
 
+.work-explained-card__body {
+  min-width: 0;
+}
+
 .work-explained-card__img {
   width: 100%;
   height: auto;
@@ -1762,6 +1766,22 @@ body.sidebar-menu-open {
   border-top: 0.35rem solid var(--flow-accent);
   padding: 0.85rem 0.9rem;
   min-width: min(10rem, 42vw);
+}
+
+@media (min-width: 700px) {
+  .flow-diagram {
+    flex-wrap: nowrap;
+  }
+
+  .flow-diagram__segment {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .flow-diagram__box {
+    min-width: 0;
+    width: 100%;
+  }
 }
 
 .flow-diagram__box--sm {
@@ -1976,14 +1996,14 @@ body.sidebar-menu-open {
   margin-top: 1rem;
 }
 
-.about-columns {
+.about-intro {
   display: grid;
   gap: 2rem;
   margin-top: 1rem;
 }
 
 @media (min-width: 900px) {
-  .about-columns:has(.about-columns__photos) {
+  .about-intro:has(.about-intro__photos) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 21rem);
     gap: 3.5rem;
     align-items: start;
@@ -1996,14 +2016,18 @@ body.sidebar-menu-open {
   max-width: 38rem;
 }
 
-.about-columns:not(:has(.about-columns__photos)) .about-prose {
+.about-intro:not(:has(.about-intro__photos)) .about-prose {
   max-width: none;
 }
 
-.about-columns__photos {
+.about-intro__photos {
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
+}
+
+.about-full-width {
+  min-width: 0;
 }
 
 .about-photo {
@@ -2034,7 +2058,7 @@ body.sidebar-menu-open {
 }
 
 @media (min-width: 900px) {
-  .about-columns:not(:has(.about-columns__photos)) .resume-rows__row {
+  .about-full-width .resume-rows__row {
     grid-template-columns: minmax(11rem, 1.35fr) minmax(10rem, 1.15fr) auto;
   }
 }

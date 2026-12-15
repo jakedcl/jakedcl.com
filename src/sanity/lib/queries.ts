@@ -41,7 +41,7 @@ const sidebarStack = `"sidebarStack": *[_id == "skillsPage"][0].stackItems[secti
 export const siteQuery = defineQuery(`{
   "globals": *[_id == "siteGlobals"][0]{
     bigTitle, name, tagline, footerLinks[]{ _key, label, href }, newTabNote, navAriaLabel,
-    overviewNavLabel, mainStackSidebarLabel, contactSidebarLabel, availabilityLine,
+    overviewNavLabel, stackNavLabel, mainStackSidebarLabel, contactSidebarLabel, availabilityLine,
     menuOpenLabel, menuCloseLabel,
     notFoundTitle, notFoundBody, notFoundLinkLabel, notFoundHint
   },

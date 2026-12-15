@@ -92,6 +92,13 @@ export const siteGlobalsType = defineType({
       description: 'Sidebar label for the homepage (/).',
     }),
     defineField({
+      name: 'stackNavLabel',
+      title: 'Stack menu label',
+      type: 'string',
+      description:
+        'Sidebar label and /stack page title when set. If empty, the Stack page’s Page name is used (so you can keep “Skills” on the live site until you switch).',
+    }),
+    defineField({
       name: 'mainStackSidebarLabel',
       title: 'Sidebar “Main stack” label',
       type: 'string',

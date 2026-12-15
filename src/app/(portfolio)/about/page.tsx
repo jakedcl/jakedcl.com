@@ -27,55 +27,15 @@ export default async function AboutPage() {
 
       {page.pageName ? <h1 className="opt1-page-title">{page.pageName}</h1> : null}
 
-      <div className="about-columns">
-        <div className="about-columns__main">
-          {page.body.length > 0 ? (
-            <div className="about-prose">
-              <BioCopy blocks={page.body} newTabNote={site.newTabNote} />
-            </div>
-          ) : null}
-
-          {page.experienceHeading || page.roles.length > 0 ? (
-            <section className="opt1-section">
-              {page.experienceHeading ? (
-                <h2 className="opt1-section__title">{page.experienceHeading}</h2>
-              ) : null}
-              <ExperienceRows roles={page.roles} />
-            </section>
-          ) : null}
-
-          {page.educationHeading || page.education.length > 0 || page.certifications.length > 0 ? (
-            <section className="opt1-section">
-              {page.educationHeading ? (
-                <h2 className="opt1-section__title">{page.educationHeading}</h2>
-              ) : null}
-              <EducationCertRows
-                education={page.education}
-                certifications={page.certifications}
-                newTabNote={site.newTabNote}
-              />
-            </section>
-          ) : null}
-
-          {page.stackStripHeading || page.mainStack.length > 0 ? (
-            <section className="opt1-section">
-              <div className="opt1-section__head">
-                {page.stackStripHeading ? (
-                  <h2 className="opt1-section__title">{page.stackStripHeading}</h2>
-                ) : null}
-                {page.stackStripLinkLabel ? (
-                  <Link href="/stack" className={contentLinkClass}>
-                    {page.stackStripLinkLabel}
-                  </Link>
-                ) : null}
-              </div>
-              <MainStackRow items={page.mainStack} />
-            </section>
-          ) : null}
-        </div>
+      <div className="about-intro">
+        {page.body.length > 0 ? (
+          <div className="about-prose">
+            <BioCopy blocks={page.body} newTabNote={site.newTabNote} />
+          </div>
+        ) : null}
 
         {page.photos.length > 0 ? (
-          <div className="about-columns__photos">
+          <div className="about-intro__photos">
             {page.photos.map((photo, index) => (
               <SanityImage
                 key={photo.url + String(index)}
@@ -88,6 +48,46 @@ export default async function AboutPage() {
               />
             ))}
           </div>
+        ) : null}
+      </div>
+
+      <div className="about-full-width">
+        {page.experienceHeading || page.roles.length > 0 ? (
+          <section className="opt1-section">
+            {page.experienceHeading ? (
+              <h2 className="opt1-section__title">{page.experienceHeading}</h2>
+            ) : null}
+            <ExperienceRows roles={page.roles} />
+          </section>
+        ) : null}
+
+        {page.educationHeading || page.education.length > 0 || page.certifications.length > 0 ? (
+          <section className="opt1-section">
+            {page.educationHeading ? (
+              <h2 className="opt1-section__title">{page.educationHeading}</h2>
+            ) : null}
+            <EducationCertRows
+              education={page.education}
+              certifications={page.certifications}
+              newTabNote={site.newTabNote}
+            />
+          </section>
+        ) : null}
+
+        {page.stackStripHeading || page.mainStack.length > 0 ? (
+          <section className="opt1-section">
+            <div className="opt1-section__head">
+              {page.stackStripHeading ? (
+                <h2 className="opt1-section__title">{page.stackStripHeading}</h2>
+              ) : null}
+              {page.stackStripLinkLabel ? (
+                <Link href="/stack" className={contentLinkClass}>
+                  {page.stackStripLinkLabel}
+                </Link>
+              ) : null}
+            </div>
+            <MainStackRow items={page.mainStack} />
+          </section>
         ) : null}
       </div>
     </main>

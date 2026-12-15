@@ -65,6 +65,8 @@ export default async function StackPage() {
   }
   if (!page.pageName) notFound()
 
+  const stackTitle = site.stackNavLabel || page.pageName
+
   const hasIconStack =
     page.mainStack.length > 0 || page.aroundStack.length > 0 || page.aiTools.length > 0
   const hasNewStackContent =
@@ -73,7 +75,7 @@ export default async function StackPage() {
   return (
     <main className="opt1-main">
       {site.loadError ? <LoadError>{PAGE_LOAD_ERROR}</LoadError> : null}
-      <h1 className="opt1-page-title">{page.pageName}</h1>
+      <h1 className="opt1-page-title">{stackTitle}</h1>
       {page.summary ? <p className="opt1-page-lede">{page.summary}</p> : null}
 
       {page.mainStackHeading || page.mainStack.length > 0 ? (
