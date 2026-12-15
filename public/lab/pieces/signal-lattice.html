@@ -24,6 +24,7 @@ function warp(px,py,t){const dx=px-m.x,dy=py-m.y,d=Math.hypot(dx,dy)||1,f=Math.e
 function buildPts(ts){const pts=[];for(let j=0;j<rows;j++){pts[j]=[];for(let i=0;i<cols;i++){const p=warp(i*GAP,j*GAP,ts);pts[j][i]={x:p[0],y:p[1],f:p[2],bc:p[3],pulse:p[4],i,j}}}return pts}
 function tileCorners(pts,t){const{col,r}=t;return[pts[r][col],pts[r][col+1],pts[r+1][col+1],pts[r+1][col]]}
 function inQuad(mx,my,c){let in_=false;for(let a=0,b=3;a<4;b=a++){const p=c[a],n=c[b];if((p.y>my)!==(n.y>my)&&mx<(n.x-p.x)*(my-p.y)/(n.y-p.y)+p.x)in_=!in_}return in_}
+function ctr(c){let x=0,y=0;c.forEach(p=>{x+=p.x;y+=p.y});return{x:x/4,y:y/4}}
 function cellCtr(mesh,id){return ctr(mesh[id].corners)}
 function adjId(a,b){const A=tiles[a],B=tiles[b];return Math.abs(A.col-B.col)+Math.abs(A.r-B.r)===1}
 function ease(p){return p*p*(3-2*p)}
