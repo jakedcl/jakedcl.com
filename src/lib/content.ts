@@ -870,6 +870,8 @@ export type AboutPage = {
   certificationsHeading: string
   stackStripHeading: string
   stackStripLinkLabel: string
+  photoColumnLinkLabel: string
+  photoColumnLinkHref: string
   photos: Image[]
   roles: AboutResumeRole[]
   education: AboutResumeRole[]
@@ -888,6 +890,8 @@ export async function getAboutPage(): Promise<AboutPage> {
     certificationsHeading: '',
     stackStripHeading: '',
     stackStripLinkLabel: '',
+    photoColumnLinkLabel: '',
+    photoColumnLinkHref: '',
     photos: [],
     roles: [],
     education: [],
@@ -905,6 +909,8 @@ export async function getAboutPage(): Promise<AboutPage> {
         certificationsHeading?: string | null
         stackStripHeading?: string | null
         stackStripLinkLabel?: string | null
+        photoColumnLinkLabel?: string | null
+        photoColumnLinkHref?: string | null
         photos?: RawImage[] | null
       } | null
       experience?: {
@@ -971,6 +977,16 @@ export async function getAboutPage(): Promise<AboutPage> {
         text(about.certificationsHeading) || text(experience.certificationsHeading),
       stackStripHeading: text(about.stackStripHeading),
       stackStripLinkLabel: text(about.stackStripLinkLabel),
+      photoColumnLinkLabel: (() => {
+        const label = text(about.photoColumnLinkLabel)
+        const href = sanitizeHref(about.photoColumnLinkHref)
+        return label && href ? label : ''
+      })(),
+      photoColumnLinkHref: (() => {
+        const label = text(about.photoColumnLinkLabel)
+        const href = sanitizeHref(about.photoColumnLinkHref)
+        return label && href ? href : ''
+      })(),
       photos: imagesFrom(about.photos),
       roles: resumeRoles,
       education,

@@ -504,6 +504,30 @@ export const aboutPageType = defineType({
         }),
       ],
     }),
+    defineField({
+      name: 'photoColumnLinkLabel',
+      title: 'Link below photos',
+      type: 'string',
+      fieldset: 'photos',
+      description: 'Small link under the photo grid. Shown only when the address below is also set.',
+    }),
+    defineField({
+      name: 'photoColumnLinkHref',
+      title: 'Link address',
+      type: 'string',
+      fieldset: 'photos',
+      description: 'Where the link goes, e.g. /photos or a full web address.',
+      validation: (rule) =>
+        rule.custom((value, context) => {
+          const parent = context.parent as {photoColumnLinkLabel?: string} | undefined
+          const href = (value as string | undefined)?.trim()
+          const label = parent?.photoColumnLinkLabel?.trim()
+          if (!label && !href) return true
+          if (!href) return 'Add the address, or clear the link text.'
+          if (href.startsWith('/') || /^https?:\/\//.test(href)) return true
+          return 'Start with / for a page on this site, or https:// for another site.'
+        }),
+    }),
     seo,
   ],
   preview: {prepare: () => ({title: 'About'})},

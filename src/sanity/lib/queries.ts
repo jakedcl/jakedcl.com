@@ -174,6 +174,8 @@ export const aboutPageQuery = defineQuery(`{
     stackStripHeading,
     stackStripLinkLabel,
     ${photos},
+    photoColumnLinkLabel,
+    photoColumnLinkHref,
     ${seo}
   },
   "experience": *[_id == "experiencePage"][0]{

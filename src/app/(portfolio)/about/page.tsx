@@ -35,18 +35,25 @@ export default async function AboutPage() {
         ) : null}
 
         {page.photos.length > 0 ? (
-          <div className="about-intro__photos">
-            {page.photos.map((photo, index) => (
-              <SanityImage
-                key={photo.url + String(index)}
-                src={photo.url}
-                alt={photo.alt}
-                width={photo.width ?? 900}
-                height={photo.height ?? 600}
-                sizes="(min-width: 900px) 10.5rem, calc(50vw - 1.75rem)"
-                className="about-photo"
-              />
-            ))}
+          <div className="about-intro__photo-column">
+            <div className="about-intro__photos">
+              {page.photos.map((photo, index) => (
+                <SanityImage
+                  key={photo.url + String(index)}
+                  src={photo.url}
+                  alt={photo.alt}
+                  width={photo.width ?? 900}
+                  height={photo.height ?? 600}
+                  sizes="(min-width: 900px) 10.5rem, calc(50vw - 1.75rem)"
+                  className="about-photo"
+                />
+              ))}
+            </div>
+            {page.photoColumnLinkLabel && page.photoColumnLinkHref ? (
+              <Link href={page.photoColumnLinkHref} className={contentLinkClass}>
+                {page.photoColumnLinkLabel}
+              </Link>
+            ) : null}
           </div>
         ) : null}
       </div>
