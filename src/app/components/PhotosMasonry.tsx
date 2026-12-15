@@ -53,13 +53,14 @@ export default function PhotosMasonry({ photos, labels }: { photos: Image[]; lab
 
   if (photos.length === 0) return null
 
-  const masonrySizes = '(min-width: 64rem) 10rem, (min-width: 42rem) 14rem, (min-width: 640px) 20rem, calc(100vw - 2.5rem)'
+  const masonrySizes =
+    '(min-width: 1024px) 7.5rem, (min-width: 768px) 9rem, (min-width: 640px) 11rem, calc(50vw - 2.5rem)'
 
   return (
     <section {...(labels.ariaLabel ? { 'aria-label': labels.ariaLabel } : {})}>
-      <ul className="columns-1 gap-3 sm:columns-2 lg:columns-3 min-[64rem]:columns-4 [&>li]:break-inside-avoid">
+      <ul className="columns-2 gap-2 sm:columns-3 md:columns-4 lg:columns-5 [&>li]:break-inside-avoid">
         {photos.map((photo, i) => (
-          <li key={`${photo.url}-${i}`} className="mb-3">
+          <li key={`${photo.url}-${i}`} className="mb-2">
             <OpenPhotoButton
               photo={photo}
               openLabel={labels.openPhotoLabel}
