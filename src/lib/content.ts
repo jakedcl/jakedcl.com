@@ -1,5 +1,6 @@
 import type {PortableTextBlock} from 'next-sanity'
 
+import {resolveProjectTech, stripTrailingBuiltWithDetails} from '@/lib/projectTech'
 import {
   safeAbsoluteHttpUrl,
   safeHttpUrl,
@@ -455,6 +456,7 @@ type RawProject = {
   featuredPitch?: string | null
   link?: string | null
   githubUrl?: string | null
+  techStack?: Array<string | null> | null
   builtWith?: Array<string | null> | null
   howItWorks?: Parameters<typeof howItWorksFrom>[0]
   photos?: RawImage[] | null
@@ -628,7 +630,7 @@ export type ProjectDetail = {
   description: string
   link: string
   githubUrl: string
-  builtWith: string[]
+  builtWith: StackIconRef[]
   howItWorks: HowItWorksStep[]
   photos: Image[]
   details: PortableTextBlock[]
@@ -656,6 +658,7 @@ export async function getProjectPage(slug: string): Promise<ProjectPage> {
   try {
     const raw = await sanityFetch<{
       page?: Raw<ProjectPageLabels> | null
+      stackCatalog?: Parameters<typeof stackItemsFrom>[0]
       project?: RawProject | null
     }>(projectPageQuery, {slug})
     const l = raw.page ?? {}
@@ -677,6 +680,8 @@ export async function getProjectPage(slug: string): Promise<ProjectPage> {
     const name = text(p?.name)
     const projectSlug = slugFrom(p?.slug)
     if (!p || !name || !projectSlug) return {loadError: false, labels, project: null}
+    const stackCatalog = stackItemsFrom(raw.stackCatalog)
+    const details = stripTrailingBuiltWithDetails(richTextFrom(p.details))
     return {
       loadError: false,
       labels,
@@ -686,10 +691,10 @@ export async function getProjectPage(slug: string): Promise<ProjectPage> {
         description: text(p.description),
         link: safeHttpUrlAsTyped(p.link),
         githubUrl: safeHttpUrlAsTyped(p.githubUrl),
-        builtWith: texts(p.builtWith),
+        builtWith: resolveProjectTech(texts(p.techStack), texts(p.builtWith), stackCatalog),
         howItWorks: howItWorksFrom(p.howItWorks),
         photos: imagesFrom(p.photos),
-        details: richTextFrom(p.details),
+        details,
         seo: seoFrom(p.seo),
       },
     }

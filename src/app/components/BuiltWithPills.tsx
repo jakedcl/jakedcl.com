@@ -2,26 +2,16 @@ import type {StackIconRef} from '@/lib/content'
 
 import StackIcon from './StackIcon'
 
-export default function BuiltWithPills({
-  names,
-  stackIndex,
-}: {
-  names: string[]
-  stackIndex: StackIconRef[]
-}) {
-  if (names.length === 0) return null
-  const byName = new Map(stackIndex.map((item) => [item.name.toLowerCase(), item]))
+export default function BuiltWithPills({items}: {items: StackIconRef[]}) {
+  if (items.length === 0) return null
   return (
     <ul className="built-with-pills">
-      {names.map((name) => {
-        const item = byName.get(name.toLowerCase())
-        return (
-          <li key={name}>
-            {item ? <StackIcon slug={item.iconSlug} name={name} size={16} /> : null}
-            <span>{name}</span>
-          </li>
-        )
-      })}
+      {items.map((item) => (
+        <li key={item._key ?? item.name}>
+          {item.iconSlug ? <StackIcon slug={item.iconSlug} name={item.name} size={16} /> : null}
+          <span>{item.name}</span>
+        </li>
+      ))}
     </ul>
   )
 }
