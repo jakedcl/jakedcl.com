@@ -8,7 +8,7 @@ import ProjectDetails from '@/app/components/ProjectDetails'
 import ProjectGallery from '@/app/components/ProjectGallery'
 import ProjectPageActions from '@/app/components/ProjectPageActions'
 import SanityImage from '@/app/components/SanityImage'
-import {getProjectPage, getProjectSlugs, getSite, getStackPage} from '@/lib/content'
+import {getProjectPage, getProjectSlugs, getSite} from '@/lib/content'
 import {projectExternalActions} from '@/lib/projectExternalActions'
 import {pageMetadata} from '@/lib/metadata'
 
@@ -30,11 +30,7 @@ export async function generateMetadata({params}: Params): Promise<Metadata> {
 
 export default async function ProjectPage({params}: Params) {
   const {slug} = await params
-  const [site, page, stackPage] = await Promise.all([
-    getSite(),
-    getProjectPage(slug),
-    getStackPage(),
-  ])
+  const [site, page] = await Promise.all([getSite(), getProjectPage(slug)])
   if (page.loadError) {
     return (
       <div className="work-detail-inner">
@@ -47,12 +43,7 @@ export default async function ProjectPage({params}: Params) {
 
   const {visit: visitLink, github: sourceLink} = projectExternalActions(project, labels)
   const hero = project.photos[0]
-  const stackIndex = [
-    ...stackPage.mainStack,
-    ...stackPage.aroundStack,
-    ...stackPage.aiTools,
-    ...site.sidebarMainStack,
-  ]
+  const galleryPhotos = hero ? project.photos.slice(1) : project.photos
 
   return (
     <article className="work-detail-inner work-project-page">
@@ -80,7 +71,7 @@ export default async function ProjectPage({params}: Params) {
           {labels.builtWithHeading ? (
             <h2 className="work-project-page__subhead">{labels.builtWithHeading}</h2>
           ) : null}
-          <BuiltWithPills names={project.builtWith} stackIndex={stackIndex} />
+          <BuiltWithPills items={project.builtWith} />
         </section>
       ) : null}
 
@@ -91,7 +82,7 @@ export default async function ProjectPage({params}: Params) {
         newTabNote={site.newTabNote}
       />
 
-      {labels.howItWorksHeading || project.howItWorks.length > 0 ? (
+      {project.howItWorks.length > 0 ? (
         <section className="work-project-page__block">
           {labels.howItWorksHeading ? (
             <h2 className="work-project-page__subhead">{labels.howItWorksHeading}</h2>
@@ -100,9 +91,9 @@ export default async function ProjectPage({params}: Params) {
         </section>
       ) : null}
 
-      {project.photos.length > 1 ? (
+      {galleryPhotos.length > 0 ? (
         <ProjectGallery
-          photos={project.photos}
+          photos={galleryPhotos}
           labels={{
             ariaLabel: labels.galleryAriaLabel,
             openPhotoLabel: labels.openPhotoLabel,

@@ -4,7 +4,6 @@ import type {FeaturedProject} from '@/lib/content'
 import {contentLinkClass} from '@/lib/contentLink'
 import {projectExternalActions} from '@/lib/projectExternalActions'
 
-import FlowDiagram from './FlowDiagram'
 import NewTabNote from './NewTabNote'
 import SanityImage from './SanityImage'
 
@@ -44,7 +43,6 @@ export default function WorkExplainedCard({
           </Link>
         </h3>
         {project.description ? <p className="work-explained-card__desc">{project.description}</p> : null}
-        <FlowDiagram steps={project.howItWorks} size="sm" />
         <ul className="work-explained-card__links">
           {labels.detailsLinkLabel ? (
             <li>

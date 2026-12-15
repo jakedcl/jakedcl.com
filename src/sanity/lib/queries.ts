@@ -118,6 +118,7 @@ export const projectPageQuery = defineQuery(`{
     howItWorksHeading,
     detailsLinkLabel
   },
+  "stackCatalog": *[_id == "skillsPage"][0].stackItems[]{ _key, name, iconSlug },
   "project": *[_type == "project" && slug.current == $slug][0]{
     _id,
     name,
@@ -125,6 +126,7 @@ export const projectPageQuery = defineQuery(`{
     description,
     link,
     githubUrl,
+    techStack,
     builtWith,
     ${howItWorks},
     ${photos},

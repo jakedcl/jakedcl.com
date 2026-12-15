@@ -1,6 +1,8 @@
 import {orderRankField, orderRankOrdering} from '@sanity/orderable-document-list'
 import {defineArrayMember, defineField, defineType} from 'sanity'
 
+import TechStackInput from '@/sanity/components/TechStackInput'
+
 import {detailedRichTextField} from './objects'
 
 export const projectType = defineType({
@@ -77,12 +79,25 @@ export const projectType = defineType({
       ],
     }),
     defineField({
-      name: 'builtWith',
+      name: 'techStack',
       title: 'Built with',
       type: 'array',
-      description: 'Stack names shown as pills on the work page. Match names from Stack items when possible.',
+      description: 'Technologies for this work item, chosen from the Stack list (names and icons stay aligned).',
+      of: [{type: 'string'}],
+      components: {input: TechStackInput},
+    }),
+    defineField({
+      name: 'builtWith',
+      title: 'Built with (legacy tags)',
+      type: 'array',
+      description:
+        'Older free-text tags. Still used when Built with above is empty. Prefer the Stack list picker.',
       of: [{type: 'string'}],
       options: {layout: 'tags'},
+      hidden: ({document}) => {
+        const keys = document?.techStack
+        return Array.isArray(keys) && keys.some((item) => typeof item === 'string' && item.trim())
+      },
     }),
     defineField({
       name: 'howItWorks',
