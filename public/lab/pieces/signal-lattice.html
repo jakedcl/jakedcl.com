@@ -6,15 +6,15 @@
 const sig=['#f5c518','#0066ff','#e10600','#00a651'];
 const c=document.getElementById('c'),x=c.getContext('2d',{alpha:false}),rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let W,H,D,GAP=34,rip=[],LIFE=1400,RN=0,m={x:-999,y:-999,t:{x:-999,y:-999}},tileStep=5,tileCells=[];
+const bl=[...Array(8)].map((_,i)=>{const s=i===0?95:44+Math.random()*36;return{i,color:sig[i%4],r:s/2,ph:Math.random()*6.28,sp:.00035+Math.random()*.00055,R:70+Math.random()*150,x:0,y:0}});
 function size(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;c.style.width=W+'px';c.style.height=H+'px';LIFE=Math.hypot(W,H)+160;
   GAP=Math.max(28,Math.min(38,Math.round(Math.min(W,H)/28)));tileStep=Math.max(4,Math.round(Math.min(W,H)/170));
   tileCells=[];const cols=Math.ceil(W/GAP)+1,rows=Math.ceil(H/GAP)+1;for(let j=0;j<rows;j+=tileStep)for(let i=0;i<cols;i+=tileStep)tileCells.push({i,j,ci:(i/GAP|0)+(j/GAP|0)});
   const cx=W/2,cy=H/2;bl.forEach((b,i)=>{if(i===0){b.x=cx;b.y=cy}else{b.x=cx+(Math.random()-.5)*80;b.y=cy+(Math.random()-.5)*80}});m.x=m.t.x=cx;m.t.y=cy}
 size();addEventListener('resize',size);
-addEventListener('pointerdown',e=>{rip.push({x:e.clientX,y:e.clientY,t:rm?LIFE*.5:0,n:RN++});c.setPointerCapture?.(e.pointerId)});
+addEventListener('pointerdown',e=>{if(e.target.closest('a'))return;rip.push({x:e.clientX,y:e.clientY,t:rm?LIFE*.5:0,n:RN++});c.setPointerCapture?.(e.pointerId)});
 addEventListener('pointermove',e=>{m.t.x=e.clientX;m.t.y=e.clientY;if(m.x<0){m.x=e.clientX;m.y=e.clientY}});
 addEventListener('pointerup',e=>c.releasePointerCapture?.(e.pointerId));
-const bl=[...Array(8)].map((_,i)=>{const s=i===0?95:44+Math.random()*36;return{i,color:sig[i%4],r:s/2,ph:Math.random()*6.28,sp:.00035+Math.random()*.00055,R:70+Math.random()*150,x:0,y:0}});
 function warp(px,py,t){const dx=px-m.x,dy=py-m.y,d=Math.hypot(dx,dy)||1,f=Math.exp(-d*d/(2*130*130))*70,w=rm?0:Math.sin(px*.012+t*.001)*Math.cos(py*.012-t*.0008)*5;let rx=0,ry=0,rf=0,best=0,bc=null;
   for(const r of rip){const qx=px-r.x,qy=py-r.y,q=Math.hypot(qx,qy)||1,k=Math.abs(q-r.t),fade=1-r.t/LIFE;if(k<90&&fade>0){const e=(1-k/90)*fade,a=e*30;rx+=qx/q*a;ry+=qy/q*a;rf+=a*.9;if(e>best){best=e;const ang=Math.atan2(qy,qx)/(Math.PI*2)*8,band=(r.t-q)/22;bc=sig[(((Math.floor(ang+band)+r.n)%4)+4)%4]}}}
   return[px+dx/d*f+w+rx,py+dy/d*f+w*.6+ry,f+rf,bc,best]}
