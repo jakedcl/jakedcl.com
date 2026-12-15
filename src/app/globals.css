@@ -1313,6 +1313,14 @@ body::before {
   text-transform: uppercase;
 }
 
+/* Signal Cursor lab trail (native cursor unchanged; canvas is pointer-events: none) */
+.signal-cursor-trail {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9;
+}
+
 /* --- Option 1 sidebar layout (opt1) --- */
 .portfolio-opt1 {
   display: flex;
