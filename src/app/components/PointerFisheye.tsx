@@ -32,15 +32,19 @@ export default function PointerFisheye() {
     if (!(feImage instanceof SVGFEImageElement)) return
     if (!(dispMap instanceof SVGFEDisplacementMapElement)) return
 
-    const surfaces = Array.from(
-      document.querySelectorAll<HTMLElement>('.portfolio-fisheye-surface'),
+    const gridMount = document.querySelector<HTMLElement>(
+      '.portfolio-fisheye-surface',
     )
-    if (!surfaces.length) return
+    const surfaces = Array.from(
+      document.querySelectorAll<HTMLElement>('.portfolio-fisheye-filter-target'),
+    )
+    if (!gridMount || !surfaces.length) return
 
     const fineMq = window.matchMedia('(hover: hover) and (pointer: fine)')
     const reduceMq = window.matchMedia('(prefers-reduced-motion: reduce)')
 
     return startPointerFisheye({
+      gridMount,
       surfaces,
       filterUrl: `url(#${filterId})`,
       filterEl,
