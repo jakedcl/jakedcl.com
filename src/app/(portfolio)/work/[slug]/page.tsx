@@ -7,7 +7,6 @@ import LoadError, {WORK_LOAD_ERROR} from '@/app/components/LoadError'
 import ProjectDetails from '@/app/components/ProjectDetails'
 import ProjectGallery from '@/app/components/ProjectGallery'
 import ProjectPageActions from '@/app/components/ProjectPageActions'
-import SanityImage from '@/app/components/SanityImage'
 import {getProjectPage, getProjectSlugs, getSite} from '@/lib/content'
 import {projectExternalActions} from '@/lib/projectExternalActions'
 import {pageMetadata} from '@/lib/metadata'
@@ -42,22 +41,22 @@ export default async function ProjectPage({params}: Params) {
   if (!project || !labels.pageName) notFound()
 
   const {visit: visitLink, github: sourceLink} = projectExternalActions(project, labels)
-  const hero = project.photos[0]
-  const galleryPhotos = hero ? project.photos.slice(1) : project.photos
 
   return (
     <article className="work-detail-inner work-project-page">
       {site.loadError ? <LoadError>{WORK_LOAD_ERROR}</LoadError> : null}
 
-      {hero ? (
+      {project.photos.length > 0 ? (
         <div className="work-project-page__hero">
-          <SanityImage
-            src={hero.url}
-            alt={hero.alt}
-            width={hero.width ?? 1400}
-            height={hero.height ?? 900}
-            sizes="(min-width: 900px) 900px, 100vw"
-            className="work-project-page__hero-img"
+          <ProjectGallery
+            photos={project.photos}
+            labels={{
+              ariaLabel: labels.galleryAriaLabel,
+              openPhotoLabel: labels.openPhotoLabel,
+              previousLabel: labels.previousPhotoLabel,
+              nextLabel: labels.nextPhotoLabel,
+              closeLabel: labels.closePhotoLabel,
+            }}
           />
         </div>
       ) : null}
@@ -89,19 +88,6 @@ export default async function ProjectPage({params}: Params) {
           ) : null}
           <FlowDiagram steps={project.howItWorks} size="md" />
         </section>
-      ) : null}
-
-      {galleryPhotos.length > 0 ? (
-        <ProjectGallery
-          photos={galleryPhotos}
-          labels={{
-            ariaLabel: labels.galleryAriaLabel,
-            openPhotoLabel: labels.openPhotoLabel,
-            previousLabel: labels.previousPhotoLabel,
-            nextLabel: labels.nextPhotoLabel,
-            closeLabel: labels.closePhotoLabel,
-          }}
-        />
       ) : null}
 
       {project.details.length > 0 ? (
