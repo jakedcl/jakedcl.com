@@ -198,7 +198,8 @@ export const homePageType = defineType({
       title: 'Link to Stack page',
       type: 'string',
       fieldset: 'sections',
-      description: 'Small link beside the Main stack heading.',
+      description: 'Deprecated — no longer shown on the homepage.',
+      hidden: true,
     }),
     defineField({
       name: 'workExplainedHeading',

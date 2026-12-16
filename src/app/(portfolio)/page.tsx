@@ -59,11 +59,6 @@ export default async function HomePage() {
                 {home.mainStackHeading}
               </h2>
             ) : null}
-            {home.stackPageLinkLabel ? (
-              <Link href="/stack" className={contentLinkClass}>
-                {home.stackPageLinkLabel}
-              </Link>
-            ) : null}
           </div>
           <MainStackRow items={home.mainStack} />
         </section>
