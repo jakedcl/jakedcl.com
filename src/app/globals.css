@@ -1331,6 +1331,19 @@ body::before {
   pointer-events: none;
 }
 
+.portfolio-fisheye-surface {
+  position: relative;
+}
+
+.pointer-fisheye-grid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
 /* --- Option 1 sidebar layout (opt1) --- */
 .portfolio-opt1 {
   display: flex;
