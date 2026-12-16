@@ -16,17 +16,15 @@ export type GalleryLabels = LightboxLabels & {
   openPhotoLabel: string
 }
 
-function OpenButton({
+function MainPhotoButton({
   photo,
   openLabel,
   onOpen,
-  className,
   children,
 }: {
   photo: Image
   openLabel: string
   onOpen: () => void
-  className: string
   children: React.ReactNode
 }) {
   const name = [openLabel, photo.alt].filter(Boolean).join(': ')
@@ -34,7 +32,7 @@ function OpenButton({
     <button
       type="button"
       onClick={onOpen}
-      className={`group block w-full cursor-zoom-in overflow-hidden border border-ink/12 bg-cream text-left ${className}`}
+      className="work-project-gallery__main-btn group block w-full cursor-zoom-in overflow-hidden border border-ink/12 bg-cream text-left"
       {...(name ? { 'aria-label': name } : {})}
     >
       {children}
@@ -43,60 +41,72 @@ function OpenButton({
 }
 
 /**
- * All of a project's screenshots: the first one large, the rest in a grid.
- * Clicking one opens the shared full-screen lightbox.
+ * Project hero gallery: one large photo with a thumbnail strip when there is more than one.
+ * Clicking the large photo opens the shared full-screen lightbox.
  */
 export default function ProjectGallery({ photos, labels }: { photos: Image[]; labels: GalleryLabels }) {
+  const [selectedIndex, setSelectedIndex] = useState(0)
   const [openIndex, setOpenIndex] = useState<number | null>(null)
 
   if (photos.length === 0) return null
 
-  const [lead, ...rest] = photos
+  const selected = photos[selectedIndex] ?? photos[0]
 
   return (
-    <section {...(labels.ariaLabel ? { 'aria-label': labels.ariaLabel } : {})}>
-      <figure>
-        <OpenButton photo={lead} openLabel={labels.openPhotoLabel} onOpen={() => setOpenIndex(0)} className="">
+    <section
+      className="work-project-gallery"
+      {...(labels.ariaLabel ? { 'aria-label': labels.ariaLabel } : {})}
+    >
+      <figure className="work-project-gallery__main">
+        <MainPhotoButton
+          photo={selected}
+          openLabel={labels.openPhotoLabel}
+          onOpen={() => setOpenIndex(selectedIndex)}
+        >
           <SanityImage
-            src={lead.url}
-            alt={labels.openPhotoLabel ? '' : lead.alt}
-            width={lead.width ?? 1600}
-            height={lead.height ?? 1200}
-            sizes="(min-width: 42rem) 40rem, 100vw"
+            key={selected.url}
+            src={selected.url}
+            alt={labels.openPhotoLabel ? '' : selected.alt}
+            width={selected.width ?? 1400}
+            height={selected.height ?? 900}
+            sizes="(min-width: 900px) 900px, 100vw"
             priority
-            className="aspect-[16/10] w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.015] motion-reduce:transition-none"
-            style={{ objectPosition: photoPosition(lead) }}
+            className="work-project-page__hero-img aspect-[16/10] w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.015] motion-reduce:transition-none"
+            style={{ objectPosition: photoPosition(selected) }}
           />
-        </OpenButton>
-        {lead.caption ? (
+        </MainPhotoButton>
+        {selected.caption ? (
           <figcaption className={`${portfolioMeta} ${portfolioSpaceNudge}`}>
-            {lead.caption}
+            {selected.caption}
           </figcaption>
         ) : null}
       </figure>
 
-      {rest.length > 0 ? (
-        <ul className={`${portfolioSpaceNudge} grid grid-cols-2 gap-3 sm:grid-cols-3`}>
-          {rest.map((photo, i) => (
-            <li key={`${photo.url}-${i}`}>
-              <OpenButton
-                photo={photo}
-                openLabel={labels.openPhotoLabel}
-                onOpen={() => setOpenIndex(i + 1)}
-                className=""
-              >
-                <SanityImage
-                  src={photo.url}
-                  alt={labels.openPhotoLabel ? '' : photo.alt}
-                  width={photo.width ?? 1200}
-                  height={photo.height ?? 900}
-                  sizes="(min-width: 42rem) 13rem, 50vw"
-                  className="aspect-[4/3] w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
-                  style={{ objectPosition: photoPosition(photo) }}
-                />
-              </OpenButton>
-            </li>
-          ))}
+      {photos.length > 1 ? (
+        <ul className="work-project-gallery__thumbs" role="list">
+          {photos.map((photo, i) => {
+            const isSelected = i === selectedIndex
+            return (
+              <li key={`${photo.url}-${i}`}>
+                <button
+                  type="button"
+                  onClick={() => setSelectedIndex(i)}
+                  className={`work-project-gallery__thumb${isSelected ? ' work-project-gallery__thumb--selected' : ''}`}
+                  aria-current={isSelected ? 'true' : undefined}
+                >
+                  <SanityImage
+                    src={photo.url}
+                    alt={photo.alt}
+                    width={photo.width ?? 400}
+                    height={photo.height ?? 300}
+                    sizes="4.5rem"
+                    className="work-project-gallery__thumb-img"
+                    style={{ objectPosition: photoPosition(photo) }}
+                  />
+                </button>
+              </li>
+            )
+          })}
         </ul>
       ) : null}
 
