@@ -11,10 +11,11 @@ import {
 
 export default function SignalClickBurst() {
   useEffect(() => {
-    const root = document.querySelector('.portfolio-shell')
+    const root = document.querySelector<HTMLElement>('.portfolio-shell')
     if (!root) return
 
-    const onPointerDown = (e: PointerEvent) => {
+    const onPointerDown: EventListener = (evt) => {
+      const e = evt as PointerEvent
       if (e.button !== 0) return
       const host = findSignalClickBurstHost(e.target)
       if (!host) return
@@ -22,7 +23,8 @@ export default function SignalClickBurst() {
       spawnSignalClickBurst(host, x, y)
     }
 
-    const onKeyDown = (e: KeyboardEvent) => {
+    const onKeyDown: EventListener = (evt) => {
+      const e = evt as KeyboardEvent
       if (e.key !== 'Enter' && e.key !== ' ') return
       if (e.repeat) return
       const host = findSignalClickBurstHost(e.target)

@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import {useCallback, type FocusEvent, type PointerEvent, type ReactNode} from 'react'
+import {useCallback, type FocusEvent, type MouseEvent, type PointerEvent, type ReactNode} from 'react'
 
 import {pickOpt1CtaHoverColors} from '@/lib/opt1CtaHoverColors'
 
@@ -28,7 +28,7 @@ export default function Opt1SignalCtaLink({href, variant, children}: Props) {
     applyHoverColors(el)
   }, [])
 
-  const onMouseEnter = (e: PointerEvent<HTMLElement>) => {
+  const onMouseEnter = (e: MouseEvent<HTMLElement>) => {
     roll(e.currentTarget)
   }
 
