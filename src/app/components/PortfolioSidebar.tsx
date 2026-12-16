@@ -11,6 +11,45 @@ import type {Link as ContentLink, Site} from '@/lib/content'
 import {contentLinkClass} from '@/lib/contentLink'
 import {type NavMenuSlug, navBarAccentCssVar, type SectionNavItem} from '@/lib/sections'
 
+function MobileMenuIcon({kind}: {kind: 'open' | 'close'}) {
+  if (kind === 'close') {
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        width={22}
+        height={22}
+        fill="none"
+        aria-hidden
+        className="mobile-menu-btn__icon"
+      >
+        <path
+          d="M6 6l12 12M18 6 6 18"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+        />
+      </svg>
+    )
+  }
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={22}
+      height={22}
+      fill="none"
+      aria-hidden
+      className="mobile-menu-btn__icon"
+    >
+      <path
+        d="M4 7h16M4 12h16M4 17h16"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}
+
 function activeSlug(pathname: string): NavMenuSlug | undefined {
   if (pathname === '/') return 'overview'
   const segment = pathname.split('/').filter(Boolean)[0]
@@ -179,11 +218,12 @@ export default function PortfolioSidebar({
           <button
             type="button"
             className="mobile-menu-btn"
+            aria-label={site.menuOpenLabel}
             aria-expanded={open}
             aria-controls={dialogId}
             onClick={() => setOpen(true)}
           >
-            {site.menuOpenLabel}
+            <MobileMenuIcon kind="open" />
           </button>
         ) : null}
       </header>
@@ -210,8 +250,13 @@ export default function PortfolioSidebar({
               <HeaderGlobe zap={false} zapDelaySeconds={0} />
               <span className="font-display">{site.bigTitle}</span>
             </Link>
-            <button type="button" className="mobile-menu-btn" onClick={() => setOpen(false)}>
-              {site.menuCloseLabel}
+            <button
+              type="button"
+              className="mobile-menu-btn"
+              aria-label={site.menuCloseLabel}
+              onClick={() => setOpen(false)}
+            >
+              <MobileMenuIcon kind="close" />
             </button>
           </div>
         ) : null}
