@@ -106,7 +106,7 @@ export function startPointerFisheye({
   fineMq,
   reduceMq,
 }: PointerFisheyeOptions): () => void {
-  const paintCtx = dispCanvas.getContext('2d', { willReadFrequently: true })
+  const paintCtx = dispCanvas.getContext('2d')
   if (!paintCtx) return () => {}
   const ctx: CanvasRenderingContext2D = paintCtx
 
@@ -122,7 +122,10 @@ export function startPointerFisheye({
   }
   surface.insertBefore(gridCanvas, surface.firstChild)
 
-  const gridPaintCtx = gridCanvas.getContext('2d')
+  const gridPaintCtx = gridCanvas.getContext('2d', {
+    alpha: true,
+    desynchronized: true,
+  })
   if (!gridPaintCtx) {
     gridCanvas.remove()
     return () => {}
@@ -159,18 +162,16 @@ export function startPointerFisheye({
   let mapRevision = 0
   let lastSyncedRevision = -1
   let mapHref = ''
+  let mapBlobSyncPending = false
   let lastPaintKey = ''
+  let mapImage: ImageData | null = null
+  const gridPtPool: WarpPoint[] = []
 
   function enabled(): boolean {
     return !reduceMq.matches
   }
 
-  function surfaceRect(): DOMRect {
-    return surface.getBoundingClientRect()
-  }
-
-  function localPointer(): Point {
-    const rect = surfaceRect()
+  function localPointerFromRect(rect: DOMRect): Point {
     return { x: pointer.x - rect.left, y: pointer.y - rect.top }
   }
 
@@ -318,7 +319,14 @@ export function startPointerFisheye({
     return { ox, oy }
   }
 
-  function warpPoint(px: number, py: number, mx: number, my: number, pullMul: number): WarpPoint {
+  function fillWarpPoint(
+    out: WarpPoint,
+    px: number,
+    py: number,
+    mx: number,
+    my: number,
+    pullMul: number,
+  ) {
     const dx = px - mx
     const dy = py - my
     const d = Math.hypot(dx, dy) || 1
@@ -350,21 +358,25 @@ export function startPointerFisheye({
         bc = SIG[idx]
       }
     }
-    return {
-      x: px + (dx / d) * f + rx,
-      y: py + (dy / d) * f * T.warpBulgeYMul + ry,
-      disp: f + rf,
-      ripple: best,
-      color: bc,
-    }
+    out.x = px + (dx / d) * f + rx
+    out.y = py + (dy / d) * f * T.warpBulgeYMul + ry
+    out.disp = f + rf
+    out.ripple = best
+    out.color = bc
   }
 
-  function paintDisplacement() {
-    const rect = filterTarget.getBoundingClientRect()
-    const w = Math.max(rect.width, 1)
-    const h = Math.max(rect.height, 1)
-    let focalX = pointer.x - rect.left
-    let focalY = pointer.y - rect.top
+  function ensureMapImage(): ImageData {
+    if (!mapImage || mapImage.width !== mapW || mapImage.height !== mapH) {
+      mapImage = ctx.createImageData(mapW, mapH)
+    }
+    return mapImage
+  }
+
+  function paintDisplacement(fRect: DOMRect) {
+    const w = Math.max(fRect.width, 1)
+    const h = Math.max(fRect.height, 1)
+    let focalX = pointer.x - fRect.left
+    let focalY = pointer.y - fRect.top
     if (pointer.x < -9000) {
       if (smooth.x > -1000) {
         focalX = smooth.x
@@ -378,7 +390,7 @@ export function startPointerFisheye({
     const { radius, magnify, gain, scale } = bulgeScalars()
     dispMap.setAttribute('scale', String(scale))
 
-    const img = ctx.createImageData(mapW, mapH)
+    const img = ensureMapImage()
     const data = img.data
 
     for (let j = 0; j < mapH; j++) {
@@ -416,11 +428,22 @@ export function startPointerFisheye({
 
   function syncFeImageIfNeeded() {
     if (mapRevision === lastSyncedRevision) return
-    lastSyncedRevision = mapRevision
-    const next = dispCanvas.toDataURL('image/png')
-    if (next === mapHref) return
-    mapHref = next
-    feImage.setAttribute('href', mapHref)
+    if (mapBlobSyncPending) return
+    const revision = mapRevision
+    mapBlobSyncPending = true
+    dispCanvas.toBlob((blob) => {
+      mapBlobSyncPending = false
+      if (!blob) return
+      if (revision !== mapRevision) {
+        syncFeImageIfNeeded()
+        return
+      }
+      lastSyncedRevision = revision
+      const next = URL.createObjectURL(blob)
+      feImage.setAttribute('href', next)
+      if (mapHref.startsWith('blob:')) URL.revokeObjectURL(mapHref)
+      mapHref = next
+    }, 'image/png')
   }
 
   function clearGrid() {
@@ -470,13 +493,24 @@ export function startPointerFisheye({
     const rows = j1 - j0 + 1
     if (cols <= 0 || rows <= 0) return
 
-    const pts: WarpPoint[][] = []
+    const need = cols * rows
+    while (gridPtPool.length < need) {
+      gridPtPool.push({ x: 0, y: 0, disp: 0, ripple: 0, color: null })
+    }
+    let pti = 0
     for (let j = 0; j < rows; j++) {
-      pts[j] = []
       for (let i = 0; i < cols; i++) {
-        pts[j][i] = warpPoint((i0 + i) * gap, (j0 + j) * gap, mx, my, pullMul)
+        fillWarpPoint(
+          gridPtPool[pti++]!,
+          (i0 + i) * gap,
+          (j0 + j) * gap,
+          mx,
+          my,
+          pullMul,
+        )
       }
     }
+    const ptAt = (row: number, col: number) => gridPtPool[row * cols + col]!
 
     gridCtx.lineWidth = T.gridLineWidth
 
@@ -488,7 +522,7 @@ export function startPointerFisheye({
       if (la < 0.02) continue
       gridCtx.beginPath()
       for (let i = 0; i < cols; i++) {
-        const p = pts[j][i]
+        const p = ptAt(j, i)
         const cx = p.x
         const cy = toCanvasY(p.y)
         if (i) gridCtx.lineTo(cx, cy)
@@ -503,7 +537,7 @@ export function startPointerFisheye({
       if (la < 0.02) continue
       gridCtx.beginPath()
       for (let j = 0; j < rows; j++) {
-        const p = pts[j][i]
+        const p = ptAt(j, i)
         const cx = p.x
         const cy = toCanvasY(p.y)
         if (j) gridCtx.lineTo(cx, cy)
@@ -515,7 +549,7 @@ export function startPointerFisheye({
 
     for (let j = 0; j < rows; j++) {
       for (let i = 0; i < cols; i++) {
-        const p = pts[j][i]
+        const p = ptAt(j, i)
         const gi = i0 + i
         const gj = j0 + j
         const lx = gi * gap
@@ -548,9 +582,12 @@ export function startPointerFisheye({
   function updateWaves(dt: number) {
     if (!waves.length) return
     const step = T.waveExpandPxPerS * dt
-    waves = waves
-      .map((r) => ({ ...r, t: r.t + step }))
-      .filter((r) => r.t < r.life)
+    for (const r of waves) r.t += step
+    let w = 0
+    for (const r of waves) {
+      if (r.t < r.life) waves[w++] = r
+    }
+    waves.length = w
   }
 
   function updateSmallRipples(dt: number) {
@@ -653,14 +690,23 @@ export function startPointerFisheye({
     presenceTarget = 0
     applyPresence()
     clearGrid()
+    if (mapHref.startsWith('blob:')) {
+      URL.revokeObjectURL(mapHref)
+      mapHref = ''
+    }
+    feImage.removeAttribute('href')
     if (raf) {
       cancelAnimationFrame(raf)
       raf = 0
     }
   }
 
+  function scheduleNextFrame() {
+    if (!raf) raf = requestAnimationFrame(frame)
+  }
+
   function frame(now: number) {
-    raf = requestAnimationFrame(frame)
+    raf = 0
     const dt = Math.min(0.05, lastFrame ? (now - lastFrame) / 1000 : 0.016)
     lastFrame = now
     updatePress(dt)
@@ -694,14 +740,12 @@ export function startPointerFisheye({
       if (presence <= 0.02) {
         clearGrid()
         smooth = { x: -9999, y: -9999 }
-        cancelAnimationFrame(raf)
-        raf = 0
       }
       return
     }
 
-    const rect = surfaceRect()
-    const local = localPointer()
+    const rect = surface.getBoundingClientRect()
+    const local = localPointerFromRect(rect)
     const trackingPointer =
       touchActive ||
       pressTarget > 0 ||
@@ -725,12 +769,14 @@ export function startPointerFisheye({
     if (animating || paintKey !== lastPaintKey) {
       lastPaintKey = paintKey
       sizeMapFor()
-      paintDisplacement()
+      const fRect = filterTarget.getBoundingClientRect()
+      paintDisplacement(fRect)
       syncFeImageIfNeeded()
       paintGrid(rect, mx, my, pullMul)
     }
     applyPresence()
     exposeFisheyeDebug()
+    scheduleNextFrame()
   }
 
   function exposeFisheyeDebug() {
@@ -746,8 +792,8 @@ export function startPointerFisheye({
 
   function kickLoop() {
     if (!raf) {
-      lastFrame = performance.now()
-      raf = requestAnimationFrame(frame)
+      lastFrame = 0
+      scheduleNextFrame()
     }
   }
 
@@ -772,7 +818,7 @@ export function startPointerFisheye({
     distSinceRipple = 0
     lastRipplePoint = { x: -9999, y: -9999 }
     lastSpawnTime = 0
-    spawnWave(localPointer(), true)
+    spawnWave(localPointerFromRect(surface.getBoundingClientRect()), true)
     kickLoop()
   }
 
@@ -796,7 +842,8 @@ export function startPointerFisheye({
     if (!t) return
     setPointerClient(t.clientX, t.clientY)
     lastMoveTime = performance.now()
-    trySpawnFromMotion(surfaceRect(), localPointer())
+    const rect = surface.getBoundingClientRect()
+    trySpawnFromMotion(rect, localPointerFromRect(rect))
     kickLoop()
   }
 
@@ -837,9 +884,10 @@ export function startPointerFisheye({
       kickLoop()
       return
     }
-    const local = localPointer()
+    const rect = surface.getBoundingClientRect()
+    const local = localPointerFromRect(rect)
     if (pressTarget > 0 || e.buttons > 0) {
-      trySpawnFromMotion(surfaceRect(), local)
+      trySpawnFromMotion(rect, local)
     }
     kickLoop()
   }
@@ -881,6 +929,10 @@ export function startPointerFisheye({
     kickLoop()
   }
 
+  function onScroll() {
+    kickLoop()
+  }
+
   reduceMq.addEventListener('change', onReduceChange)
   fineMq.addEventListener('change', () => {
     finishTouchGesture()
@@ -893,7 +945,8 @@ export function startPointerFisheye({
   const touchOpts = { passive: true } as const
   document.documentElement.addEventListener('mouseleave', onDocumentMouseLeave)
   document.documentElement.addEventListener('mouseenter', onDocumentMouseEnter)
-  window.addEventListener('resize', onResize)
+  window.addEventListener('resize', onResize, touchOpts)
+  window.addEventListener('scroll', onScroll, touchOpts)
   window.addEventListener('pointermove', onPointerMove, touchOpts)
   window.addEventListener('pointerdown', onPointerDown, touchOpts)
   window.addEventListener('pointerup', onPointerUp, touchOpts)
@@ -911,6 +964,7 @@ export function startPointerFisheye({
     document.documentElement.removeEventListener('mouseleave', onDocumentMouseLeave)
     document.documentElement.removeEventListener('mouseenter', onDocumentMouseEnter)
     window.removeEventListener('resize', onResize)
+    window.removeEventListener('scroll', onScroll)
     window.removeEventListener('pointermove', onPointerMove)
     window.removeEventListener('pointerdown', onPointerDown)
     window.removeEventListener('pointerup', onPointerUp)

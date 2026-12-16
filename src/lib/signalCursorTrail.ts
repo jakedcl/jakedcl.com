@@ -11,12 +11,13 @@ type Point = { x: number; y: number }
 type Burst = { x: number; y: number; vx: number; vy: number; l: number; c: string }
 
 export function startSignalCursorTrail(canvas: HTMLCanvasElement): () => void {
-  const paintCtx = canvas.getContext('2d')
+  const paintCtx = canvas.getContext('2d', { alpha: true, desynchronized: true })
   if (!paintCtx) return () => {}
   const paint: CanvasRenderingContext2D = paintCtx
 
   const fineMq = window.matchMedia('(hover: hover) and (pointer: fine)')
   const reduceMq = window.matchMedia('(prefers-reduced-motion: reduce)')
+  const touchOpts = { passive: true } as const
 
   let w = 0
   let h = 0
@@ -52,6 +53,7 @@ export function startSignalCursorTrail(canvas: HTMLCanvasElement): () => void {
       })
     }
     burstSpawnTotal += 1
+    kickLoop()
   }
 
   function onPointerMove(e: PointerEvent) {
@@ -61,8 +63,10 @@ export function startSignalCursorTrail(canvas: HTMLCanvasElement): () => void {
     if (inZone) {
       trailZone = true
       trailFade = 1
+      kickLoop()
     } else if (trailZone) {
       trailZone = false
+      kickLoop()
     }
   }
 
@@ -72,6 +76,11 @@ export function startSignalCursorTrail(canvas: HTMLCanvasElement): () => void {
     if (inZone) {
       spawnBurst(e.clientX, e.clientY)
     }
+  }
+
+  function onPointerLeave() {
+    trailZone = false
+    kickLoop()
   }
 
   function drawTrail(alpha: number) {
@@ -110,8 +119,24 @@ export function startSignalCursorTrail(canvas: HTMLCanvasElement): () => void {
     bursts = bursts.filter((b) => b.l > 0)
   }
 
+  function needsAnimation(): boolean {
+    if (!fineMq.matches) return false
+    if (pointer.x < 0) return false
+    if (bursts.length > 0) return true
+    if (trailZone) return true
+    if (trailFade > 0.02 || hist.length > 0) return true
+    if (reduceMq.matches && trailFade > 0.02) return true
+    return false
+  }
+
+  function kickLoop() {
+    if (!raf && needsAnimation()) {
+      raf = requestAnimationFrame(frame)
+    }
+  }
+
   function frame() {
-    raf = requestAnimationFrame(frame)
+    raf = 0
     if (!fineMq.matches) {
       paint.setTransform(dpr, 0, 0, dpr, 0, 0)
       paint.clearRect(0, 0, w, h)
@@ -131,6 +156,7 @@ export function startSignalCursorTrail(canvas: HTMLCanvasElement): () => void {
 
     if (reduceMq.matches) {
       drawStaticMark()
+      if (needsAnimation()) raf = requestAnimationFrame(frame)
       return
     }
 
@@ -142,6 +168,8 @@ export function startSignalCursorTrail(canvas: HTMLCanvasElement): () => void {
     drawBursts()
     drawTrail(trailFade)
     exposeDebug()
+
+    if (needsAnimation()) raf = requestAnimationFrame(frame)
   }
 
   function exposeDebug() {
@@ -157,17 +185,33 @@ export function startSignalCursorTrail(canvas: HTMLCanvasElement): () => void {
     })
   }
 
+  function onFineMqChange() {
+    if (!fineMq.matches) {
+      cancelAnimationFrame(raf)
+      raf = 0
+      hist.length = 0
+      bursts = []
+      trailZone = false
+      trailFade = 0
+      paint.setTransform(dpr, 0, 0, dpr, 0, 0)
+      paint.clearRect(0, 0, w, h)
+    }
+  }
+
   exposeDebug()
   size()
-  window.addEventListener('resize', size)
-  window.addEventListener('pointermove', onPointerMove)
-  window.addEventListener('pointerdown', onPointerDown)
-  raf = requestAnimationFrame(frame)
+  window.addEventListener('resize', size, touchOpts)
+  window.addEventListener('pointermove', onPointerMove, touchOpts)
+  window.addEventListener('pointerdown', onPointerDown, touchOpts)
+  document.documentElement.addEventListener('pointerleave', onPointerLeave, touchOpts)
+  fineMq.addEventListener('change', onFineMqChange)
 
   return () => {
     cancelAnimationFrame(raf)
     window.removeEventListener('resize', size)
     window.removeEventListener('pointermove', onPointerMove)
     window.removeEventListener('pointerdown', onPointerDown)
+    document.documentElement.removeEventListener('pointerleave', onPointerLeave)
+    fineMq.removeEventListener('change', onFineMqChange)
   }
 }
