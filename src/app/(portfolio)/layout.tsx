@@ -19,7 +19,9 @@ export default async function PortfolioLayout({
       <SignalCursorTrail />
       <PointerFisheye />
       <PortfolioSidebar site={site} navItems={navItems} />
-      <div className="portfolio-fisheye-surface portfolio-page-body">{children}</div>
+      <div className="portfolio-fisheye-surface portfolio-page-body">
+        <div className="portfolio-fisheye-filter-target">{children}</div>
+      </div>
     </div>
   )
 }

@@ -1,4 +1,6 @@
-/** Pointer fisheye + warp grid + movement ripples (experimental). */
+/** Pointer fisheye + lab warp grid + colored ripple waves. */
+
+const SIG = ['#f5c518', '#0066ff', '#e10600', '#00a651'] as const
 
 export const POINTER_FISHEYE_TUNING = {
   mapDownscale: 0.14,
@@ -11,50 +13,58 @@ export const POINTER_FISHEYE_TUNING = {
   pressMagnifyMul: 1.38,
   pressEaseInMs: 260,
   pressEaseOutMs: 280,
-  gridSpacing: 26,
-  gridOpacity: 0.11,
+  gridSpacing: 34,
+  gridOpacity: 0.14,
+  gridLineWidth: 1.1,
   gridFadeRadiusMul: 1.08,
-  rippleMax: 6,
+  warpBulgeSigma: 130,
+  warpBulgePull: 70,
+  warpBulgeYMul: 0.6,
+  pointerSmooth: 0.18,
+  waveLifePadding: 160,
+  waveBandWidth: 90,
+  waveExpandPxPerFrame: 9,
+  wavePushStrength: 30,
+  waveRippleBandDiv: 22,
+  waveMax: 5,
+  motionWaveLifeMul: 0.45,
   rippleSpawnDistPx: 40,
-  rippleExpandPxPerS: 260,
-  rippleStrength: 12,
-  rippleDecayPerS: 2.4,
-  rippleRingWidthPx: 14,
   rippleSpawnMinIntervalMs: 70,
+  dotSquareThreshold: 8,
+  dotRippleThreshold: 0.03,
+  dotSquareSizeDiv: 9,
+  dotSquareBase: 2,
+  dotRippleSizeMul: 13,
+  dotRippleRadiusBase: 3,
+  dotRippleAlphaBase: 0.45,
+  dotRippleAlphaMul: 1,
+  smallRippleStrength: 12,
+  smallRippleRingWidthPx: 14,
+  smallRippleDecayPerS: 2.4,
+  smallRippleExpandPxPerS: 260,
   idleMs: 100,
 } as const
 
 const T = POINTER_FISHEYE_TUNING
 
-const MAP_DOWNSCALE = T.mapDownscale
-const MIN_MAP = T.minMap
-const RADIUS_PX = T.bulgeRadiusPx
-const MAGNIFY = T.magnify
-const OFFSET_GAIN = T.offsetGain
-const DISP_SCALE = T.dispScale
-const PRESS_RADIUS_MUL = T.pressRadiusMul
-const PRESS_MAGNIFY_MUL = T.pressMagnifyMul
-const PRESS_EASE_IN_MS = T.pressEaseInMs
-const PRESS_EASE_OUT_MS = T.pressEaseOutMs
-const GRID_SPACING = T.gridSpacing
-const GRID_OPACITY = T.gridOpacity
-const GRID_FADE_RADIUS_MUL = T.gridFadeRadiusMul
-const RIPPLE_MAX = T.rippleMax
-const RIPPLE_SPAWN_DIST = T.rippleSpawnDistPx
-const RIPPLE_EXPAND = T.rippleExpandPxPerS
-const RIPPLE_STRENGTH = T.rippleStrength
-const RIPPLE_DECAY = T.rippleDecayPerS
-const RIPPLE_RING_WIDTH = T.rippleRingWidthPx
-const RIPPLE_MIN_MS = T.rippleSpawnMinIntervalMs
-const IDLE_MS = T.idleMs
-
-export const POINTER_FISHEYE_DISP_SCALE = DISP_SCALE
+export const POINTER_FISHEYE_DISP_SCALE = T.dispScale
 
 type Point = { x: number; y: number }
 
-type Ripple = { x: number; y: number; r: number; amp: number }
+type WarpPoint = {
+  x: number
+  y: number
+  disp: number
+  ripple: number
+  color: string | null
+}
+
+type WaveRipple = { x: number; y: number; t: number; n: number; life: number }
+
+type SmallRipple = { x: number; y: number; r: number; amp: number }
 
 export type PointerFisheyeOptions = {
+  gridMount: HTMLElement
   surfaces: HTMLElement[]
   filterUrl: string
   filterEl: SVGFilterElement
@@ -75,7 +85,12 @@ function easeToward(current: number, target: number, dt: number, easeMs: number)
   return current + (target - current) * k
 }
 
+function waveLife(): number {
+  return Math.hypot(window.innerWidth, window.innerHeight) + T.waveLifePadding
+}
+
 export function startPointerFisheye({
+  gridMount,
   surfaces,
   filterUrl,
   filterEl,
@@ -89,8 +104,9 @@ export function startPointerFisheye({
   if (!paintCtx) return () => {}
   const ctx: CanvasRenderingContext2D = paintCtx
 
-  const surface = surfaces[0]
-  if (!surface) return () => {}
+  const surface = gridMount
+  const filterTarget = surfaces[0]
+  if (!filterTarget) return () => {}
 
   const gridCanvas = document.createElement('canvas')
   gridCanvas.className = 'pointer-fisheye-grid'
@@ -111,11 +127,14 @@ export function startPointerFisheye({
   let pressTarget = 0
   let pressT = 0
   let pointer: Point = { x: -9999, y: -9999 }
+  let smooth: Point = { x: -9999, y: -9999 }
+  let waveSerial = 0
+  let waves: WaveRipple[] = []
+  let smallRipples: SmallRipple[] = []
   let lastMoveTime = 0
   let lastSpawnTime = 0
   let distSinceRipple = 0
   let lastRipplePoint: Point = { x: -9999, y: -9999 }
-  let ripples: Ripple[] = []
   let mapW = 0
   let mapH = 0
   let surfW = 0
@@ -133,7 +152,12 @@ export function startPointerFisheye({
     return !reduceMq.matches
   }
 
-  function localPointer(rect: DOMRect): Point {
+  function surfaceRect(): DOMRect {
+    return surface.getBoundingClientRect()
+  }
+
+  function localPointer(): Point {
+    const rect = surfaceRect()
     return { x: pointer.x - rect.left, y: pointer.y - rect.top }
   }
 
@@ -142,27 +166,29 @@ export function startPointerFisheye({
     magnify: number
     gain: number
     scale: number
+    pullMul: number
   } {
     const coarse = !fineMq.matches
-    const baseR = RADIUS_PX * (coarse ? 0.85 : 1)
-    const baseM = MAGNIFY * (coarse ? 0.62 : 1)
+    const baseR = T.bulgeRadiusPx * (coarse ? 0.85 : 1)
+    const baseM = T.magnify * (coarse ? 0.62 : 1)
     const press = pressT
     return {
-      radius: baseR * lerp(1, PRESS_RADIUS_MUL, press),
-      magnify: baseM * lerp(1, PRESS_MAGNIFY_MUL, press),
-      gain: OFFSET_GAIN * (coarse ? 0.55 : 1),
-      scale: DISP_SCALE * (coarse ? 0.72 : 1),
+      radius: baseR * lerp(1, T.pressRadiusMul, press),
+      magnify: baseM * lerp(1, T.pressMagnifyMul, press),
+      gain: T.offsetGain * (coarse ? 0.55 : 1),
+      scale: T.dispScale * (coarse ? 0.72 : 1),
+      pullMul: lerp(1, T.pressMagnifyMul, press),
     }
   }
 
   function sizeMapFor() {
-    const nextW = Math.max(surface.clientWidth, 1)
-    const nextH = Math.max(surface.clientHeight, 1)
+    const nextW = Math.max(filterTarget.clientWidth, 1)
+    const nextH = Math.max(filterTarget.clientHeight, 1)
     const sizeChanged = nextW !== surfW || nextH !== surfH
     surfW = nextW
     surfH = nextH
-    const nextMapW = Math.max(MIN_MAP, Math.round(surfW * MAP_DOWNSCALE))
-    const nextMapH = Math.max(MIN_MAP, Math.round(surfH * MAP_DOWNSCALE))
+    const nextMapW = Math.max(T.minMap, Math.round(surfW * T.mapDownscale))
+    const nextMapH = Math.max(T.minMap, Math.round(surfH * T.mapDownscale))
     if (sizeChanged || nextMapW !== mapW || nextMapH !== mapH) {
       mapW = nextMapW
       mapH = nextMapH
@@ -170,7 +196,7 @@ export function startPointerFisheye({
       dispCanvas.height = mapH
     }
 
-    const pad = RADIUS_PX * PRESS_RADIUS_MUL * 1.1
+    const pad = T.bulgeRadiusPx * T.pressRadiusMul * 1.1
     filterEl.setAttribute('x', String(-pad))
     filterEl.setAttribute('y', String(-pad))
     filterEl.setAttribute('width', String(surfW + pad * 2))
@@ -199,16 +225,38 @@ export function startPointerFisheye({
     }
   }
 
-  function rippleOffsets(sx: number, sy: number): { ox: number; oy: number } {
+  function wavePushAt(
+    sx: number,
+    sy: number,
+    list: WaveRipple[],
+  ): { ox: number; oy: number } {
     let ox = 0
     let oy = 0
-    for (const rip of ripples) {
+    for (const r of list) {
+      const qx = sx - r.x
+      const qy = sy - r.y
+      const q = Math.hypot(qx, qy) || 1
+      const k = Math.abs(q - r.t)
+      const fade = 1 - r.t / r.life
+      if (k >= T.waveBandWidth || fade <= 0) continue
+      const e = (1 - k / T.waveBandWidth) * fade
+      const a = e * T.wavePushStrength
+      ox += (qx / q) * a
+      oy += (qy / q) * a
+    }
+    return { ox, oy }
+  }
+
+  function smallRippleOffsets(sx: number, sy: number): { ox: number; oy: number } {
+    let ox = 0
+    let oy = 0
+    for (const rip of smallRipples) {
       const dx = sx - rip.x
       const dy = sy - rip.y
       const dist = Math.hypot(dx, dy)
       const dr = dist - rip.r
-      if (Math.abs(dr) > RIPPLE_RING_WIDTH || rip.amp < 0.02) continue
-      const ring = (1 - Math.abs(dr) / RIPPLE_RING_WIDTH) * rip.amp
+      if (Math.abs(dr) > T.smallRippleRingWidthPx || rip.amp < 0.02) continue
+      const ring = (1 - Math.abs(dr) / T.smallRippleRingWidthPx) * rip.amp
       if (dist > 0.5) {
         ox += (dx / dist) * ring
         oy += (dy / dist) * ring
@@ -217,10 +265,55 @@ export function startPointerFisheye({
     return { ox, oy }
   }
 
-  function paintDisplacement(rect: DOMRect) {
+  function warpPoint(px: number, py: number, mx: number, my: number, pullMul: number): WarpPoint {
+    const dx = px - mx
+    const dy = py - my
+    const d = Math.hypot(dx, dy) || 1
+    const sigma = T.warpBulgeSigma
+    const f =
+      Math.exp((-d * d) / (2 * sigma * sigma)) * T.warpBulgePull * pullMul
+    let rx = 0
+    let ry = 0
+    let rf = 0
+    let best = 0
+    let bc: string | null = null
+    for (const r of waves) {
+      const qx = px - r.x
+      const qy = py - r.y
+      const q = Math.hypot(qx, qy) || 1
+      const k = Math.abs(q - r.t)
+      const fade = 1 - r.t / r.life
+      if (k >= T.waveBandWidth || fade <= 0) continue
+      const e = (1 - k / T.waveBandWidth) * fade
+      const a = e * T.wavePushStrength
+      rx += (qx / q) * a
+      ry += (qy / q) * a
+      rf += a * 0.9
+      if (e > best) {
+        best = e
+        const ang = (Math.atan2(qy, qx) / (Math.PI * 2)) * 8
+        const band = (r.t - q) / T.waveRippleBandDiv
+        const idx = (((Math.floor(ang + band) + r.n) % 4) + 4) % 4
+        bc = SIG[idx]
+      }
+    }
+    return {
+      x: px + (dx / d) * f + rx,
+      y: py + (dy / d) * f * T.warpBulgeYMul + ry,
+      disp: f + rf,
+      ripple: best,
+      color: bc,
+    }
+  }
+
+  function paintDisplacement() {
+    const rect = filterTarget.getBoundingClientRect()
     const w = Math.max(rect.width, 1)
     const h = Math.max(rect.height, 1)
-    const local = localPointer(rect)
+    const fl = {
+      x: pointer.x - rect.left,
+      y: pointer.y - rect.top,
+    }
     const { radius, magnify, gain, scale } = bulgeScalars()
     dispMap.setAttribute('scale', String(scale))
 
@@ -231,8 +324,8 @@ export function startPointerFisheye({
       const sy = ((j + 0.5) / mapH) * h
       for (let i = 0; i < mapW; i++) {
         const sx = ((i + 0.5) / mapW) * w
-        const dx = sx - local.x
-        const dy = sy - local.y
+        const dx = sx - fl.x
+        const dy = sy - fl.y
         const dist = Math.hypot(dx, dy)
         let offsetX = 0
         let offsetY = 0
@@ -240,14 +333,15 @@ export function startPointerFisheye({
           const t = 1 - dist / radius
           const ease = t * t * (3 - 2 * t)
           const pull = 1 - ease * magnify
-          const srcX = local.x + dx * pull
-          const srcY = local.y + dy * pull
+          const srcX = fl.x + dx * pull
+          const srcY = fl.y + dy * pull
           offsetX = (srcX - sx) * gain
           offsetY = (srcY - sy) * gain
         }
-        const rip = rippleOffsets(sx, sy)
-        offsetX += rip.ox
-        offsetY += rip.oy
+        const wave = wavePushAt(sx, sy, waves)
+        const small = smallRippleOffsets(sx, sy)
+        offsetX += wave.ox + small.ox
+        offsetY += wave.oy + small.oy
         const idx = (j * mapW + i) * 4
         data[idx] = Math.round(Math.max(0, Math.min(255, 128 + offsetX)))
         data[idx + 1] = Math.round(Math.max(0, Math.min(255, 128 + offsetY)))
@@ -273,79 +367,124 @@ export function startPointerFisheye({
     gridCtx.clearRect(0, 0, gridCanvas.width, gridCanvas.height)
   }
 
-  function paintGrid(rect: DOMRect) {
-    const local = localPointer(rect)
-    const { radius } = bulgeScalars()
-    const fadeR = radius * GRID_FADE_RADIUS_MUL
+  function viewportDrawBounds(rect: DOMRect, w: number, h: number) {
+    const pad = T.waveBandWidth + T.gridSpacing * 3
+    const top = Math.max(0, -rect.top - pad)
+    const bottom = Math.min(h, window.innerHeight - rect.top + pad)
+    const left = Math.max(0, -rect.left - pad)
+    const right = Math.min(w, window.innerWidth - rect.left + pad)
+    return { top, bottom, left, right }
+  }
+
+  function paintGrid(rect: DOMRect, mx: number, my: number, pullMul: number) {
     const w = Math.max(rect.width, 1)
     const h = Math.max(rect.height, 1)
+    const vis = viewportDrawBounds(rect, w, h)
+    const gap = T.gridSpacing
 
     sizeGrid()
     gridCtx.setTransform(gridDpr, 0, 0, gridDpr, 0, 0)
     gridCtx.clearRect(0, 0, w, h)
 
-    gridCtx.save()
-    gridCtx.beginPath()
-    gridCtx.arc(local.x, local.y, fadeR, 0, Math.PI * 2)
-    gridCtx.clip()
-    gridCtx.strokeStyle = `rgba(10, 10, 10, ${GRID_OPACITY})`
-    gridCtx.lineWidth = 1
+    const i0 = Math.floor(vis.left / gap)
+    const i1 = Math.ceil(vis.right / gap)
+    const j0 = Math.floor(vis.top / gap)
+    const j1 = Math.ceil(vis.bottom / gap)
+    const cols = i1 - i0 + 1
+    const rows = j1 - j0 + 1
+    if (cols <= 0 || rows <= 0) return
 
-    const x0 = Math.floor((local.x - fadeR) / GRID_SPACING) * GRID_SPACING
-    const y0 = Math.floor((local.y - fadeR) / GRID_SPACING) * GRID_SPACING
-    const x1 = local.x + fadeR
-    const y1 = local.y + fadeR
+    const pts: WarpPoint[][] = []
+    for (let j = 0; j < rows; j++) {
+      pts[j] = []
+      for (let i = 0; i < cols; i++) {
+        pts[j][i] = warpPoint((i0 + i) * gap, (j0 + j) * gap, mx, my, pullMul)
+      }
+    }
 
-    for (let x = x0; x <= x1; x += GRID_SPACING) {
+    gridCtx.strokeStyle = `rgba(10, 10, 10, ${T.gridOpacity})`
+    gridCtx.lineWidth = T.gridLineWidth
+
+    for (let j = 0; j < rows; j++) {
       gridCtx.beginPath()
-      gridCtx.moveTo(x, Math.max(0, local.y - fadeR))
-      gridCtx.lineTo(x, Math.min(h, local.y + fadeR))
+      pts[j].forEach((p, i) => {
+        if (i) gridCtx.lineTo(p.x, p.y)
+        else gridCtx.moveTo(p.x, p.y)
+      })
       gridCtx.stroke()
     }
-    for (let y = y0; y <= y1; y += GRID_SPACING) {
+    for (let i = 0; i < cols; i++) {
       gridCtx.beginPath()
-      gridCtx.moveTo(Math.max(0, local.x - fadeR), y)
-      gridCtx.lineTo(Math.min(w, local.x + fadeR), y)
+      for (let j = 0; j < rows; j++) {
+        const p = pts[j][i]
+        if (j) gridCtx.lineTo(p.x, p.y)
+        else gridCtx.moveTo(p.x, p.y)
+      }
       gridCtx.stroke()
     }
-    gridCtx.restore()
 
-    const edge = fadeR * 0.82
-    const grd = gridCtx.createRadialGradient(
-      local.x,
-      local.y,
-      edge * 0.35,
-      local.x,
-      local.y,
-      fadeR,
-    )
-    grd.addColorStop(0, 'rgba(0,0,0,0)')
-    grd.addColorStop(1, 'rgba(246,243,236,0.55)')
-    gridCtx.save()
-    gridCtx.globalCompositeOperation = 'destination-out'
-    gridCtx.fillStyle = grd
-    gridCtx.fillRect(local.x - fadeR, local.y - fadeR, fadeR * 2, fadeR * 2)
-    gridCtx.restore()
-  }
-
-  function updateRipples(dt: number) {
-    if (!ripples.length) return
-    for (const rip of ripples) {
-      rip.r += RIPPLE_EXPAND * dt
-      rip.amp *= Math.exp(-RIPPLE_DECAY * dt)
+    for (let j = 0; j < rows; j++) {
+      for (let i = 0; i < cols; i++) {
+        const p = pts[j][i]
+        const gi = i0 + i
+        const gj = j0 + j
+        if (p.ripple > T.dotRippleThreshold && p.color) {
+          gridCtx.fillStyle = p.color
+          const s = T.dotRippleRadiusBase + p.ripple * T.dotRippleSizeMul
+          gridCtx.globalAlpha = Math.min(
+            1,
+            T.dotRippleAlphaBase + p.ripple * T.dotRippleAlphaMul,
+          )
+          gridCtx.beginPath()
+          gridCtx.arc(p.x, p.y, s / 2, 0, Math.PI * 2)
+          gridCtx.fill()
+          gridCtx.globalAlpha = 1
+        } else if (p.disp > T.dotSquareThreshold) {
+          gridCtx.fillStyle = SIG[((gi + gj) % 4 + 4) % 4]
+          const s = T.dotSquareBase + p.disp / T.dotSquareSizeDiv
+          gridCtx.globalAlpha = Math.min(0.55, 0.25 + p.disp / 180)
+          gridCtx.fillRect(p.x - s / 2, p.y - s / 2, s, s)
+          gridCtx.globalAlpha = 1
+        }
+      }
     }
-    ripples = ripples.filter((r) => r.amp > 0.04)
   }
 
-  function spawnRipple(local: Point) {
+  function updateWaves(frameDt: number) {
+    if (!waves.length) return
+    const step = T.waveExpandPxPerFrame * frameDt * 60
+    waves = waves
+      .map((r) => ({ ...r, t: r.t + step }))
+      .filter((r) => r.t < r.life)
+  }
+
+  function updateSmallRipples(dt: number) {
+    if (!smallRipples.length) return
+    for (const rip of smallRipples) {
+      rip.r += T.smallRippleExpandPxPerS * dt
+      rip.amp *= Math.exp(-T.smallRippleDecayPerS * dt)
+    }
+    smallRipples = smallRipples.filter((r) => r.amp > 0.04)
+  }
+
+  function spawnWave(local: Point, full: boolean) {
     const now = performance.now()
-    if (now - lastSpawnTime < RIPPLE_MIN_MS) return
+    if (now - lastSpawnTime < T.rippleSpawnMinIntervalMs) return
     lastSpawnTime = now
-    if (ripples.length >= RIPPLE_MAX) ripples.shift()
-    ripples.push({ x: local.x, y: local.y, r: 10, amp: RIPPLE_STRENGTH })
+    if (waves.length >= T.waveMax) waves.shift()
+    const life = full ? waveLife() : waveLife() * T.motionWaveLifeMul
+    waves.push({
+      x: local.x,
+      y: local.y,
+      t: 0,
+      n: waveSerial++,
+      life,
+    })
+    if (smallRipples.length >= T.waveMax) smallRipples.shift()
+    smallRipples.push({ x: local.x, y: local.y, r: 10, amp: T.smallRippleStrength })
   }
 
-  function trySpawnFromMotion(rect: DOMRect, local: Point) {
+  function trySpawnFromMotion(_rect: DOMRect, local: Point) {
     if (lastRipplePoint.x < -1000) {
       lastRipplePoint = local
       return
@@ -353,10 +492,14 @@ export function startPointerFisheye({
     const step = Math.hypot(local.x - lastRipplePoint.x, local.y - lastRipplePoint.y)
     distSinceRipple += step
     lastRipplePoint = local
-    if (distSinceRipple >= RIPPLE_SPAWN_DIST) {
-      spawnRipple(local)
+    if (distSinceRipple >= T.rippleSpawnDistPx) {
+      spawnWave(local, false)
       distSinceRipple = 0
     }
+  }
+
+  function wavesActive(): boolean {
+    return waves.length > 0 || smallRipples.length > 0
   }
 
   function pressEasing(): boolean {
@@ -366,18 +509,28 @@ export function startPointerFisheye({
   function isActive(now: number): boolean {
     if (!enabled()) return false
     if (pressTarget > 0 || pressEasing()) return true
-    if (ripples.length > 0) return true
+    if (wavesActive()) return true
     if (touchActive) return true
     if (fineMq.matches) {
-      return pointer.x > -9000 && now - lastMoveTime <= IDLE_MS
+      return pointer.x > -9000 && now - lastMoveTime <= T.idleMs
     }
     return false
   }
 
   function updatePress(dt: number) {
-    const easeMs = pressTarget > pressT ? PRESS_EASE_IN_MS : PRESS_EASE_OUT_MS
+    const easeMs = pressTarget > pressT ? T.pressEaseInMs : T.pressEaseOutMs
     const next = easeToward(pressT, pressTarget, dt, easeMs)
     if (Math.abs(next - pressT) > 1e-5) pressT = next
+  }
+
+  function updateSmooth(local: Point, active: boolean) {
+    if (!active || local.x < -1000) return
+    if (smooth.x < -1000) {
+      smooth = { ...local }
+      return
+    }
+    smooth.x += (local.x - smooth.x) * T.pointerSmooth
+    smooth.y += (local.y - smooth.y) * T.pointerSmooth
   }
 
   function shutdown() {
@@ -392,11 +545,11 @@ export function startPointerFisheye({
   function frame(now: number) {
     raf = requestAnimationFrame(frame)
     const dt = Math.min(0.05, lastFrame ? (now - lastFrame) / 1000 : 0.016)
+    const frameDt = lastFrame ? (now - lastFrame) / (1000 / 60) : 1
     lastFrame = now
     updatePress(dt)
-    const hadRipples = ripples.length > 0
-    updateRipples(dt)
-    const ripplesAnimating = hadRipples || ripples.length > 0
+    updateWaves(frameDt)
+    updateSmallRipples(dt)
 
     if (!enabled()) {
       shutdown()
@@ -406,26 +559,33 @@ export function startPointerFisheye({
     if (!isActive(now)) {
       applyFilter(false)
       clearGrid()
+      smooth = { x: -9999, y: -9999 }
       cancelAnimationFrame(raf)
       raf = 0
       return
     }
 
-    const rect = surface.getBoundingClientRect()
-    const movedRecently = now - lastMoveTime <= IDLE_MS
+    const rect = surfaceRect()
+    const local = localPointer()
+    const trackingPointer = touchActive || pressTarget > 0 || now - lastMoveTime <= T.idleMs
+    updateSmooth(local, trackingPointer && pointer.x > -9000)
+
+    const mx = smooth.x > -1000 ? smooth.x : local.x
+    const my = smooth.y > -1000 ? smooth.y : local.y
+    const { pullMul } = bulgeScalars()
+
+    const movedRecently = now - lastMoveTime <= T.idleMs
     const animating =
-      movedRecently || pressEasing() || ripplesAnimating || touchActive
-    const rippleKey = ripples
-      .map((r) => `${r.x | 0},${r.y | 0},${r.r | 0},${(r.amp * 10) | 0}`)
-      .join(';')
-    const paintKey = `${pointer.x | 0},${pointer.y | 0},${pressT.toFixed(4)},${rippleKey}`
+      movedRecently || pressEasing() || wavesActive() || touchActive || pressTarget > 0
+    const waveKey = waves.map((r) => `${r.t | 0}`).join(';')
+    const paintKey = `${pointer.x | 0},${pointer.y | 0},${mx | 0},${my | 0},${pressT.toFixed(4)},${waveKey}`
 
     if (animating || paintKey !== lastPaintKey) {
       lastPaintKey = paintKey
       sizeMapFor()
-      paintDisplacement(rect)
+      paintDisplacement()
       syncFeImageIfNeeded()
-      paintGrid(rect)
+      paintGrid(rect, mx, my, pullMul)
     }
     applyFilter(true)
   }
@@ -446,10 +606,10 @@ export function startPointerFisheye({
     if (reduceMq.matches) return
     setPointerClient(clientX, clientY)
     pressTarget = 1
-    const rect = surface.getBoundingClientRect()
     distSinceRipple = 0
     lastRipplePoint = { x: -9999, y: -9999 }
-    spawnRipple(localPointer(rect))
+    lastSpawnTime = 0
+    spawnWave(localPointer(), true)
     kickLoop()
   }
 
@@ -471,8 +631,7 @@ export function startPointerFisheye({
     const t = e.touches[0]
     if (!t) return
     setPointerClient(t.clientX, t.clientY)
-    const rect = surface.getBoundingClientRect()
-    trySpawnFromMotion(rect, localPointer(rect))
+    trySpawnFromMotion(surfaceRect(), localPointer())
     kickLoop()
   }
 
@@ -509,10 +668,9 @@ export function startPointerFisheye({
   function onPointerMove(e: PointerEvent) {
     if (reduceMq.matches || !fineMq.matches) return
     setPointerClient(e.clientX, e.clientY)
-    const rect = surface.getBoundingClientRect()
-    const local = localPointer(rect)
+    const local = localPointer()
     if (pressTarget > 0 || e.buttons > 0) {
-      trySpawnFromMotion(rect, local)
+      trySpawnFromMotion(surfaceRect(), local)
     }
     kickLoop()
   }
@@ -543,7 +701,8 @@ export function startPointerFisheye({
       finishTouchGesture()
       pressTarget = 0
       pressT = 0
-      ripples = []
+      waves = []
+      smallRipples = []
       shutdown()
     }
   }
@@ -555,7 +714,8 @@ export function startPointerFisheye({
   reduceMq.addEventListener('change', onReduceChange)
   fineMq.addEventListener('change', () => {
     finishTouchGesture()
-    ripples = []
+    waves = []
+    smallRipples = []
     pressTarget = 0
     pressT = 0
     shutdown()
