@@ -1346,6 +1346,49 @@ body::before {
   min-width: 0;
   min-height: 100%;
   background: transparent;
+  --warp-text-halo:
+    0 0 0.12em var(--background),
+    0 0 0.32em color-mix(in srgb, var(--background) 94%, transparent),
+    0 0 0.62em color-mix(in srgb, var(--background) 82%, transparent),
+    0 0 1em color-mix(in srgb, var(--background) 55%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portfolio-fisheye-filter-target
+    :where(
+      h1,
+      h2,
+      h3,
+      h4,
+      h5,
+      h6,
+      p,
+      li,
+      dt,
+      dd,
+      blockquote,
+      figcaption,
+      label,
+      .section-nav-link,
+      .portfolio-type-body,
+      .portfolio-type-meta,
+      .portfolio-type-meta-caps,
+      .portfolio-type-ui,
+      .portfolio-type-display-sm,
+      .portfolio-type-display-lg,
+      .portfolio-type-nav,
+      .portfolio-text-primary,
+      .portfolio-text-body,
+      .portfolio-text-secondary,
+      .portfolio-text-meta
+    ):not(.opt1-btn):not(.built-with-pills):not(.built-with-pills *),
+  .portfolio-fisheye-filter-target :where(a:not(.opt1-btn)) {
+    text-shadow: var(--warp-text-halo);
+  }
+
+  .portfolio-fisheye-filter-target :is(.opt1-btn, .built-with-pills, .built-with-pills *) {
+    text-shadow: none;
+  }
 }
 
 .pointer-fisheye-grid {

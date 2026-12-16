@@ -162,7 +162,6 @@ export function startPointerFisheye({
   let mapRevision = 0
   let lastSyncedRevision = -1
   let mapHref = ''
-  let mapBlobSyncPending = false
   let lastPaintKey = ''
   let mapImage: ImageData | null = null
   const gridPtPool: WarpPoint[] = []
@@ -428,22 +427,12 @@ export function startPointerFisheye({
 
   function syncFeImageIfNeeded() {
     if (mapRevision === lastSyncedRevision) return
-    if (mapBlobSyncPending) return
-    const revision = mapRevision
-    mapBlobSyncPending = true
-    dispCanvas.toBlob((blob) => {
-      mapBlobSyncPending = false
-      if (!blob) return
-      if (revision !== mapRevision) {
-        syncFeImageIfNeeded()
-        return
-      }
-      lastSyncedRevision = revision
-      const next = URL.createObjectURL(blob)
-      feImage.setAttribute('href', next)
-      if (mapHref.startsWith('blob:')) URL.revokeObjectURL(mapHref)
-      mapHref = next
-    }, 'image/png')
+    lastSyncedRevision = mapRevision
+    // feImage must use a data: PNG URI — blob: hrefs are rejected in filter chains.
+    const next = dispCanvas.toDataURL('image/png')
+    if (next === mapHref) return
+    mapHref = next
+    feImage.setAttribute('href', mapHref)
   }
 
   function clearGrid() {
@@ -690,10 +679,7 @@ export function startPointerFisheye({
     presenceTarget = 0
     applyPresence()
     clearGrid()
-    if (mapHref.startsWith('blob:')) {
-      URL.revokeObjectURL(mapHref)
-      mapHref = ''
-    }
+    mapHref = ''
     feImage.removeAttribute('href')
     if (raf) {
       cancelAnimationFrame(raf)
@@ -787,6 +773,14 @@ export function startPointerFisheye({
       waves: waves.map((w) => ({ t: w.t, life: w.life })),
       gridResizeCount,
       presence,
+      mapHrefKind: mapHref.startsWith('data:')
+        ? 'data'
+        : mapHref.startsWith('blob:')
+          ? 'blob'
+          : mapHref
+            ? 'other'
+            : 'none',
+      filterOn,
     })
   }
 
