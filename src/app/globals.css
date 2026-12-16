@@ -1400,12 +1400,20 @@ body::before {
   z-index: 0;
 }
 
-.whole-page-pixel-step-defs {
-  position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
+.portfolio-film-grain {
+  position: fixed;
+  inset: 0;
   pointer-events: none;
+  z-index: 8;
+  opacity: 0.052;
+  mix-blend-mode: multiply;
+  background-repeat: repeat;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-film-grain {
+    opacity: 0;
+  }
 }
 
 /* --- Option 1 sidebar layout (opt1) --- */
@@ -1766,8 +1774,8 @@ body.sidebar-menu-open .mobile-topbar > .mobile-menu-btn {
   font-weight: 700;
   font-size: 0.95rem;
   text-decoration: none;
-  /* No color/box-shadow transitions: inside stacked SVG filters (pixel-step +
-     fisheye), each transition frame re-rasters the whole filtered subtree. */
+  /* No color/box-shadow transitions: inside the fisheye SVG filter, each
+     transition frame re-rasters the filtered subtree. */
 }
 
 .opt1-btn--solid {
