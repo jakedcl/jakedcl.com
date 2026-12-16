@@ -1323,7 +1323,8 @@ body::before {
 
 /* Pointer fisheye experiment (SVG filter; map canvas not shown) */
 .pointer-fisheye-map,
-.pointer-fisheye-defs {
+.pointer-fisheye-defs,
+.whole-page-pixel-step-defs {
   position: absolute;
   width: 0;
   height: 0;
