@@ -1,9 +1,6 @@
 /** Signal Cursor lab Trail (mode 2); drawn behind the native system cursor. */
 
-import {
-  isPointInSidebarRail,
-  isSignalButtonBurstTarget,
-} from '@/lib/portfolioPointerZones'
+import { isPointInSidebarRail } from '@/lib/portfolioPointerZones'
 
 const SIG = ['#f5c518', '#0066ff', '#e10600', '#00a651'] as const
 const HIST_MAX = 24
@@ -72,7 +69,7 @@ export function startSignalCursorTrail(canvas: HTMLCanvasElement): () => void {
   function onPointerDown(e: PointerEvent) {
     if (!fineMq.matches || reduceMq.matches) return
     const inZone = isPointInSidebarRail(e.clientX, e.clientY)
-    if (inZone || isSignalButtonBurstTarget(e.target)) {
+    if (inZone) {
       spawnBurst(e.clientX, e.clientY)
     }
   }

@@ -44,11 +44,3 @@ export function isPointInFisheyeMain(
     clientY <= r.bottom
   )
 }
-
-/** Four-color canvas burst on real buttons (main column + sidebar). */
-export function isSignalButtonBurstTarget(target: EventTarget | null): boolean {
-  if (!(target instanceof Element)) return false
-  return !!target.closest(
-    'button, [role="button"], .opt1-btn, .portfolio-action-btn, input[type="button"], input[type="submit"]',
-  )
-}

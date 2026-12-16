@@ -1357,6 +1357,14 @@ body::before {
   z-index: 0;
 }
 
+.whole-page-pixel-step-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
 /* --- Option 1 sidebar layout (opt1) --- */
 .portfolio-opt1 {
   display: flex;
@@ -1715,6 +1723,16 @@ body.sidebar-menu-open .mobile-topbar > .mobile-menu-btn {
   font-weight: 700;
   font-size: 0.95rem;
   text-decoration: none;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .opt1-btn {
+    transition: none;
+  }
 }
 
 .opt1-btn--solid {
@@ -1725,6 +1743,34 @@ body.sidebar-menu-open .mobile-topbar > .mobile-menu-btn {
 .opt1-btn--outline {
   color: var(--ink);
   box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+@media (hover: hover) {
+  .opt1-btn--solid:hover,
+  .opt1-btn--solid:focus-visible {
+    background-color: var(--opt1-cta-fill, var(--ink));
+    color: var(--opt1-cta-text, var(--background));
+  }
+
+  .opt1-btn--outline:hover,
+  .opt1-btn--outline:focus-visible {
+    background-color: var(--opt1-cta-fill, transparent);
+    color: var(--opt1-cta-text, var(--ink));
+    box-shadow: inset 0 0 0 2px var(--opt1-cta-fill, var(--ink));
+  }
+}
+
+@media (hover: none) {
+  .opt1-btn--solid:active {
+    background-color: var(--opt1-cta-fill, var(--ink));
+    color: var(--opt1-cta-text, var(--background));
+  }
+
+  .opt1-btn--outline:active {
+    background-color: var(--opt1-cta-fill, transparent);
+    color: var(--opt1-cta-text, var(--ink));
+    box-shadow: inset 0 0 0 2px var(--opt1-cta-fill, var(--ink));
+  }
 }
 
 .opt1-section {
