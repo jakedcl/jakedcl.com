@@ -7,6 +7,10 @@ export const POINTER_FISHEYE_TUNING = {
   magnify: 0.4,
   offsetGain: 2,
   dispScale: 32,
+  pressRadiusMul: 1.24,
+  pressMagnifyMul: 1.38,
+  pressEaseInMs: 260,
+  pressEaseOutMs: 280,
   gridSpacing: 26,
   gridOpacity: 0.11,
   gridFadeRadiusMul: 1.08,
@@ -20,25 +24,29 @@ export const POINTER_FISHEYE_TUNING = {
   idleMs: 100,
 } as const
 
-const {
-  mapDownscale: MAP_DOWNSCALE,
-  minMap: MIN_MAP,
-  bulgeRadiusPx: RADIUS_PX,
-  magnify: MAGNIFY,
-  offsetGain: OFFSET_GAIN,
-  dispScale: DISP_SCALE,
-  gridSpacing: GRID_SPACING,
-  gridOpacity: GRID_OPACITY,
-  gridFadeRadiusMul: GRID_FADE_RADIUS_MUL,
-  rippleMax: RIPPLE_MAX,
-  rippleSpawnDistPx: RIPPLE_SPAWN_DIST,
-  rippleExpandPxPerS: RIPPLE_EXPAND,
-  rippleStrength: RIPPLE_STRENGTH,
-  rippleDecayPerS: RIPPLE_DECAY,
-  rippleRingWidthPx: RIPPLE_RING_WIDTH,
-  rippleSpawnMinIntervalMs: RIPPLE_MIN_MS,
-  idleMs: IDLE_MS,
-} = POINTER_FISHEYE_TUNING
+const T = POINTER_FISHEYE_TUNING
+
+const MAP_DOWNSCALE = T.mapDownscale
+const MIN_MAP = T.minMap
+const RADIUS_PX = T.bulgeRadiusPx
+const MAGNIFY = T.magnify
+const OFFSET_GAIN = T.offsetGain
+const DISP_SCALE = T.dispScale
+const PRESS_RADIUS_MUL = T.pressRadiusMul
+const PRESS_MAGNIFY_MUL = T.pressMagnifyMul
+const PRESS_EASE_IN_MS = T.pressEaseInMs
+const PRESS_EASE_OUT_MS = T.pressEaseOutMs
+const GRID_SPACING = T.gridSpacing
+const GRID_OPACITY = T.gridOpacity
+const GRID_FADE_RADIUS_MUL = T.gridFadeRadiusMul
+const RIPPLE_MAX = T.rippleMax
+const RIPPLE_SPAWN_DIST = T.rippleSpawnDistPx
+const RIPPLE_EXPAND = T.rippleExpandPxPerS
+const RIPPLE_STRENGTH = T.rippleStrength
+const RIPPLE_DECAY = T.rippleDecayPerS
+const RIPPLE_RING_WIDTH = T.rippleRingWidthPx
+const RIPPLE_MIN_MS = T.rippleSpawnMinIntervalMs
+const IDLE_MS = T.idleMs
 
 export const POINTER_FISHEYE_DISP_SCALE = DISP_SCALE
 
@@ -55,6 +63,16 @@ export type PointerFisheyeOptions = {
   dispCanvas: HTMLCanvasElement
   fineMq: MediaQueryList
   reduceMq: MediaQueryList
+}
+
+function lerp(a: number, b: number, t: number): number {
+  return a + (b - a) * t
+}
+
+function easeToward(current: number, target: number, dt: number, easeMs: number): number {
+  if (easeMs <= 0) return target
+  const k = 1 - Math.exp((-dt * 1000) / easeMs)
+  return current + (target - current) * k
 }
 
 export function startPointerFisheye({
@@ -90,6 +108,8 @@ export function startPointerFisheye({
   const gridCtx: CanvasRenderingContext2D = gridPaintCtx
 
   let touchActive = false
+  let pressTarget = 0
+  let pressT = 0
   let pointer: Point = { x: -9999, y: -9999 }
   let lastMoveTime = 0
   let lastSpawnTime = 0
@@ -104,7 +124,10 @@ export function startPointerFisheye({
   let filterOn = false
   let raf = 0
   let lastFrame = 0
-  let dataUrl = ''
+  let mapRevision = 0
+  let lastSyncedRevision = -1
+  let mapHref = ''
+  let lastPaintKey = ''
 
   function enabled(): boolean {
     return !reduceMq.matches
@@ -114,15 +137,40 @@ export function startPointerFisheye({
     return { x: pointer.x - rect.left, y: pointer.y - rect.top }
   }
 
-  function sizeMapFor() {
-    surfW = Math.max(surface.clientWidth, 1)
-    surfH = Math.max(surface.clientHeight, 1)
-    mapW = Math.max(MIN_MAP, Math.round(surfW * MAP_DOWNSCALE))
-    mapH = Math.max(MIN_MAP, Math.round(surfH * MAP_DOWNSCALE))
-    dispCanvas.width = mapW
-    dispCanvas.height = mapH
+  function bulgeScalars(): {
+    radius: number
+    magnify: number
+    gain: number
+    scale: number
+  } {
+    const coarse = !fineMq.matches
+    const baseR = RADIUS_PX * (coarse ? 0.85 : 1)
+    const baseM = MAGNIFY * (coarse ? 0.62 : 1)
+    const press = pressT
+    return {
+      radius: baseR * lerp(1, PRESS_RADIUS_MUL, press),
+      magnify: baseM * lerp(1, PRESS_MAGNIFY_MUL, press),
+      gain: OFFSET_GAIN * (coarse ? 0.55 : 1),
+      scale: DISP_SCALE * (coarse ? 0.72 : 1),
+    }
+  }
 
-    const pad = RADIUS_PX
+  function sizeMapFor() {
+    const nextW = Math.max(surface.clientWidth, 1)
+    const nextH = Math.max(surface.clientHeight, 1)
+    const sizeChanged = nextW !== surfW || nextH !== surfH
+    surfW = nextW
+    surfH = nextH
+    const nextMapW = Math.max(MIN_MAP, Math.round(surfW * MAP_DOWNSCALE))
+    const nextMapH = Math.max(MIN_MAP, Math.round(surfH * MAP_DOWNSCALE))
+    if (sizeChanged || nextMapW !== mapW || nextMapH !== mapH) {
+      mapW = nextMapW
+      mapH = nextMapH
+      dispCanvas.width = mapW
+      dispCanvas.height = mapH
+    }
+
+    const pad = RADIUS_PX * PRESS_RADIUS_MUL * 1.1
     filterEl.setAttribute('x', String(-pad))
     filterEl.setAttribute('y', String(-pad))
     filterEl.setAttribute('width', String(surfW + pad * 2))
@@ -173,14 +221,11 @@ export function startPointerFisheye({
     const w = Math.max(rect.width, 1)
     const h = Math.max(rect.height, 1)
     const local = localPointer(rect)
+    const { radius, magnify, gain, scale } = bulgeScalars()
+    dispMap.setAttribute('scale', String(scale))
 
     const img = ctx.createImageData(mapW, mapH)
     const data = img.data
-    const radius = fineMq.matches ? RADIUS_PX : RADIUS_PX * 0.85
-    const magnify = fineMq.matches ? MAGNIFY : MAGNIFY * 0.62
-    const gain = fineMq.matches ? OFFSET_GAIN : OFFSET_GAIN * 0.55
-    const scale = fineMq.matches ? DISP_SCALE : DISP_SCALE * 0.72
-    dispMap.setAttribute('scale', String(scale))
 
     for (let j = 0; j < mapH; j++) {
       const sy = ((j + 0.5) / mapH) * h
@@ -211,13 +256,16 @@ export function startPointerFisheye({
       }
     }
     ctx.putImageData(img, 0, 0)
+    mapRevision += 1
   }
 
-  function syncFeImage() {
-    const next = dispCanvas.toDataURL('image/png')
-    if (next === dataUrl) return
-    dataUrl = next
-    feImage.setAttribute('href', dataUrl)
+  function syncFeImageIfNeeded() {
+    if (mapRevision === lastSyncedRevision) return
+    lastSyncedRevision = mapRevision
+    const next = dispCanvas.toDataURL('image/jpeg', 0.92)
+    if (next === mapHref) return
+    mapHref = next
+    feImage.setAttribute('href', mapHref)
   }
 
   function clearGrid() {
@@ -227,7 +275,8 @@ export function startPointerFisheye({
 
   function paintGrid(rect: DOMRect) {
     const local = localPointer(rect)
-    const fadeR = RADIUS_PX * GRID_FADE_RADIUS_MUL
+    const { radius } = bulgeScalars()
+    const fadeR = radius * GRID_FADE_RADIUS_MUL
     const w = Math.max(rect.width, 1)
     const h = Math.max(rect.height, 1)
 
@@ -310,14 +359,25 @@ export function startPointerFisheye({
     }
   }
 
+  function pressEasing(): boolean {
+    return Math.abs(pressT - pressTarget) > 0.006
+  }
+
   function isActive(now: number): boolean {
     if (!enabled()) return false
+    if (pressTarget > 0 || pressEasing()) return true
     if (ripples.length > 0) return true
     if (touchActive) return true
     if (fineMq.matches) {
       return pointer.x > -9000 && now - lastMoveTime <= IDLE_MS
     }
     return false
+  }
+
+  function updatePress(dt: number) {
+    const easeMs = pressTarget > pressT ? PRESS_EASE_IN_MS : PRESS_EASE_OUT_MS
+    const next = easeToward(pressT, pressTarget, dt, easeMs)
+    if (Math.abs(next - pressT) > 1e-5) pressT = next
   }
 
   function shutdown() {
@@ -333,7 +393,10 @@ export function startPointerFisheye({
     raf = requestAnimationFrame(frame)
     const dt = Math.min(0.05, lastFrame ? (now - lastFrame) / 1000 : 0.016)
     lastFrame = now
+    updatePress(dt)
+    const hadRipples = ripples.length > 0
     updateRipples(dt)
+    const ripplesAnimating = hadRipples || ripples.length > 0
 
     if (!enabled()) {
       shutdown()
@@ -349,11 +412,22 @@ export function startPointerFisheye({
     }
 
     const rect = surface.getBoundingClientRect()
-    sizeMapFor()
-    paintDisplacement(rect)
-    syncFeImage()
+    const movedRecently = now - lastMoveTime <= IDLE_MS
+    const animating =
+      movedRecently || pressEasing() || ripplesAnimating || touchActive
+    const rippleKey = ripples
+      .map((r) => `${r.x | 0},${r.y | 0},${r.r | 0},${(r.amp * 10) | 0}`)
+      .join(';')
+    const paintKey = `${pointer.x | 0},${pointer.y | 0},${pressT.toFixed(4)},${rippleKey}`
+
+    if (animating || paintKey !== lastPaintKey) {
+      lastPaintKey = paintKey
+      sizeMapFor()
+      paintDisplacement(rect)
+      syncFeImageIfNeeded()
+      paintGrid(rect)
+    }
     applyFilter(true)
-    paintGrid(rect)
   }
 
   function kickLoop() {
@@ -363,77 +437,139 @@ export function startPointerFisheye({
     }
   }
 
-  function onPointerMove(e: PointerEvent) {
-    if (reduceMq.matches) return
-    pointer = { x: e.clientX, y: e.clientY }
+  function setPointerClient(clientX: number, clientY: number) {
+    pointer = { x: clientX, y: clientY }
     lastMoveTime = performance.now()
-
-    const rect = surface.getBoundingClientRect()
-    const local = localPointer(rect)
-
-    if (fineMq.matches) {
-      trySpawnFromMotion(rect, local)
-      kickLoop()
-      return
-    }
-    if (e.pointerType === 'touch' && touchActive) {
-      trySpawnFromMotion(rect, local)
-      kickLoop()
-    }
   }
 
-  function onPointerDown(e: PointerEvent) {
+  function beginPressAt(clientX: number, clientY: number) {
     if (reduceMq.matches) return
-    if (!fineMq.matches && e.pointerType === 'touch') {
-      touchActive = true
-      pointer = { x: e.clientX, y: e.clientY }
-      lastMoveTime = performance.now()
-      distSinceRipple = 0
-      lastRipplePoint = { x: -9999, y: -9999 }
-      const rect = surface.getBoundingClientRect()
-      spawnRipple(localPointer(rect))
-      kickLoop()
-    }
+    setPointerClient(clientX, clientY)
+    pressTarget = 1
+    const rect = surface.getBoundingClientRect()
+    distSinceRipple = 0
+    lastRipplePoint = { x: -9999, y: -9999 }
+    spawnRipple(localPointer(rect))
+    kickLoop()
   }
 
-  function endTouch(e?: PointerEvent) {
-    if (e && e.pointerType !== 'touch') return
+  function releasePress() {
+    pressTarget = 0
+    kickLoop()
+  }
+
+  function finishTouchGesture() {
     if (!touchActive) return
     touchActive = false
     pointer = { x: -9999, y: -9999 }
     distSinceRipple = 0
     lastRipplePoint = { x: -9999, y: -9999 }
+    releasePress()
+  }
+
+  function touchFollow(e: TouchEvent) {
+    const t = e.touches[0]
+    if (!t) return
+    setPointerClient(t.clientX, t.clientY)
+    const rect = surface.getBoundingClientRect()
+    trySpawnFromMotion(rect, localPointer(rect))
     kickLoop()
   }
 
-  function onPointerUp(e: PointerEvent) {
+  function onTouchStart(e: TouchEvent) {
+    if (reduceMq.matches || fineMq.matches) return
+    if (!e.touches[0]) return
+    touchActive = true
+    beginPressAt(e.touches[0].clientX, e.touches[0].clientY)
+  }
+
+  function onTouchMove(e: TouchEvent) {
+    if (reduceMq.matches || fineMq.matches || !touchActive) return
+    touchFollow(e)
+  }
+
+  function onTouchEnd(e: TouchEvent) {
     if (fineMq.matches) return
-    endTouch(e)
+    if (e.touches.length > 0) {
+      touchFollow(e)
+      return
+    }
+    finishTouchGesture()
+  }
+
+  function onTouchCancel(e: TouchEvent) {
+    if (fineMq.matches) return
+    if (e.touches.length > 0) {
+      touchFollow(e)
+      return
+    }
+    finishTouchGesture()
+  }
+
+  function onPointerMove(e: PointerEvent) {
+    if (reduceMq.matches || !fineMq.matches) return
+    setPointerClient(e.clientX, e.clientY)
+    const rect = surface.getBoundingClientRect()
+    const local = localPointer(rect)
+    if (pressTarget > 0 || e.buttons > 0) {
+      trySpawnFromMotion(rect, local)
+    }
+    kickLoop()
+  }
+
+  function onPointerDown(e: PointerEvent) {
+    if (reduceMq.matches || !fineMq.matches) return
+    if (e.button !== 0) return
+    beginPressAt(e.clientX, e.clientY)
+  }
+
+  function onPointerUp(e: PointerEvent) {
+    if (reduceMq.matches || !fineMq.matches) return
+    if (e.button !== 0) return
+    releasePress()
+    kickLoop()
+  }
+
+  function onPointerCancel(e: PointerEvent) {
+    if (touchActive && e.pointerType === 'touch') return
+    if (fineMq.matches && e.pointerType !== 'touch' && e.buttons === 0) {
+      releasePress()
+      kickLoop()
+    }
   }
 
   function onReduceChange() {
     if (reduceMq.matches) {
-      touchActive = false
-      pointer = { x: -9999, y: -9999 }
+      finishTouchGesture()
+      pressTarget = 0
+      pressT = 0
       ripples = []
       shutdown()
     }
   }
 
   function onResize() {
-    if (raf) kickLoop()
+    kickLoop()
   }
 
   reduceMq.addEventListener('change', onReduceChange)
   fineMq.addEventListener('change', () => {
-    endTouch()
+    finishTouchGesture()
     ripples = []
+    pressTarget = 0
+    pressT = 0
     shutdown()
   })
+  const touchOpts = { passive: true } as const
   window.addEventListener('resize', onResize)
-  window.addEventListener('pointermove', onPointerMove, { passive: true })
-  window.addEventListener('pointerdown', onPointerDown, { passive: true })
-  window.addEventListener('pointerup', onPointerUp, { passive: true })
+  window.addEventListener('pointermove', onPointerMove, touchOpts)
+  window.addEventListener('pointerdown', onPointerDown, touchOpts)
+  window.addEventListener('pointerup', onPointerUp, touchOpts)
+  window.addEventListener('pointercancel', onPointerCancel, touchOpts)
+  surface.addEventListener('touchstart', onTouchStart, touchOpts)
+  surface.addEventListener('touchmove', onTouchMove, touchOpts)
+  surface.addEventListener('touchend', onTouchEnd, touchOpts)
+  surface.addEventListener('touchcancel', onTouchCancel, touchOpts)
 
   return () => {
     shutdown()
@@ -442,6 +578,11 @@ export function startPointerFisheye({
     window.removeEventListener('pointermove', onPointerMove)
     window.removeEventListener('pointerdown', onPointerDown)
     window.removeEventListener('pointerup', onPointerUp)
+    window.removeEventListener('pointercancel', onPointerCancel)
+    surface.removeEventListener('touchstart', onTouchStart)
+    surface.removeEventListener('touchmove', onTouchMove)
+    surface.removeEventListener('touchend', onTouchEnd)
+    surface.removeEventListener('touchcancel', onTouchCancel)
     gridCanvas.remove()
     applyFilter(false)
   }
