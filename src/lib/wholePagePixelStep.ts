@@ -16,10 +16,10 @@ export const WHOLE_PAGE_PIXEL_STEP = {
   alphaSnap: true,
   /**
    * Blend quantized output over SourceGraphic (arithmetic composite).
-   * ~0.45 / 0.55 ≈ 45% effect — dial back from full-strength while keeping the same chain.
+   * ~0.20 / 0.80 — grain-light; body/nav stay crisp, subtle texture on curves.
    */
-  quantizeMix: 0.45,
-  sourceMix: 0.55,
+  quantizeMix: 0.2,
+  sourceMix: 0.8,
 } as const
 
 export function alphaStepsTable(steps: readonly number[]): string {
