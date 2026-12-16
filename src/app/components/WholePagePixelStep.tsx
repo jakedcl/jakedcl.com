@@ -100,8 +100,15 @@ export default function WholePagePixelStep() {
 
   if (isExcludedPath(pathname)) return null
 
-  const { dilateRadius, alphaSnap, alphaSteps } = WHOLE_PAGE_PIXEL_STEP
+  const {
+    dilateRadius,
+    alphaSnap,
+    alphaSteps,
+    quantizeMix,
+    sourceMix,
+  } = WHOLE_PAGE_PIXEL_STEP
   const alphaTable = alphaStepsTable(alphaSteps)
+  const quantizedIn = alphaSnap ? 'quantized' : 'blocks'
 
   return (
     <svg
@@ -147,13 +154,23 @@ export default function WholePagePixelStep() {
             result="blocks"
           />
           {alphaSnap ? (
-            <feComponentTransfer in="blocks" result="pixelOut">
+            <feComponentTransfer in="blocks" result="quantized">
               <feFuncR type="identity" />
               <feFuncG type="identity" />
               <feFuncB type="identity" />
               <feFuncA type="discrete" tableValues={alphaTable} />
             </feComponentTransfer>
           ) : null}
+          <feComposite
+            in={quantizedIn}
+            in2="SourceGraphic"
+            operator="arithmetic"
+            k1={0}
+            k2={quantizeMix}
+            k3={sourceMix}
+            k4={0}
+            result="pixelOut"
+          />
         </filter>
       </defs>
     </svg>

@@ -11,9 +11,15 @@ export const WHOLE_PAGE_PIXEL_STEP = {
   /** feMorphology dilate radius; dotSize + 2×radius should equal cellSize. */
   dilateRadius: 0.5,
   /** Hard-edge alpha quantization after grid hold (keeps borders, crisp letter steps). */
-  alphaSteps: [0, 0.16, 0.34, 0.52, 0.7, 0.86, 1] as const,
+  alphaSteps: [0, 0.14, 0.3, 0.46, 0.62, 0.78, 0.92, 1] as const,
   /** Whether to run the alpha snap pass after grid quantization. */
   alphaSnap: true,
+  /**
+   * Blend quantized output over SourceGraphic (arithmetic composite).
+   * ~0.45 / 0.55 ≈ 45% effect — dial back from full-strength while keeping the same chain.
+   */
+  quantizeMix: 0.45,
+  sourceMix: 0.55,
 } as const
 
 export function alphaStepsTable(steps: readonly number[]): string {
