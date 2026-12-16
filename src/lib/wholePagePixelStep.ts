@@ -1,23 +1,28 @@
 /**
- * Static whole-page fine 8-bit pixel stair-stepping (experimental).
- * Grid sampling + hold — no feDisplacementMap (avoids wavy border warping).
+ * Lightweight whole-page grain (replaces the old SVG grid-quantize filter).
+ * Tuned to approximate ~20% subtle 8-bit texture without filtering live content.
  */
 
+/** 8×8 sample-and-hold style noise tile (2×2 cells), PNG. */
+export const PORTFOLIO_GRAIN_TILE =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAS0lEQVR42oXKMQoAIQwAQf//vSBBxMI6hYWIpDq5hdQpBrbYYmbf75yDtRbcHSUdIvbeqLXi3ot8iGitQUQwxkA+RKgq5pzovSMdHjFM7QHx/a/GAAAAAElFTkSuQmCC'
+
+export const PORTFOLIO_GRAIN_OVERLAY = {
+  /** Fixed overlay strength (similar to old quantizeMix 0.2). */
+  opacity: 0.2,
+  /** Coarse cell layer size in CSS pixels. */
+  tileSizePx: 8,
+  /** Secondary fine paper noise pass (multiply). */
+  fineNoiseOpacity: 0.07,
+} as const
+
+/** @deprecated Presets were for SVG filter experiments; kept for local comparisons only. */
 export const WHOLE_PAGE_PIXEL_STEP = {
-  /** Sample-and-hold cell size in device pixels (2 = fine 8-bit). */
   cellSize: 2,
-  /** Center sample: 1×1 flood dot per cell, then dilate to fill the cell. */
   dotSize: 1,
-  /** feMorphology dilate radius; dotSize + 2×radius should equal cellSize. */
   dilateRadius: 0.5,
-  /** Hard-edge alpha quantization after grid hold (keeps borders, crisp letter steps). */
   alphaSteps: [0, 0.14, 0.3, 0.46, 0.62, 0.78, 0.92, 1] as const,
-  /** Whether to run the alpha snap pass after grid quantization. */
   alphaSnap: true,
-  /**
-   * Blend quantized output over SourceGraphic (arithmetic composite).
-   * ~0.20 / 0.80 — grain-light; body/nav stay crisp, subtle texture on curves.
-   */
   quantizeMix: 0.2,
   sourceMix: 0.8,
 } as const
@@ -25,48 +30,3 @@ export const WHOLE_PAGE_PIXEL_STEP = {
 export function alphaStepsTable(steps: readonly number[]): string {
   return steps.join(' ')
 }
-
-/** Align tile phase so cells snap to viewport/device pixels (helps 1px borders). */
-export function gridPhaseForSurface(surface: HTMLElement, cellSize: number): {
-  phaseX: number
-  phaseY: number
-} {
-  const rect = surface.getBoundingClientRect()
-  const mod = (n: number) => {
-    const m = n % cellSize
-    return m < 0 ? m + cellSize : m
-  }
-  return {
-    phaseX: mod(-rect.left),
-    phaseY: mod(-rect.top),
-  }
-}
-
-export type GridQuantizeVariant = {
-  cellSize: number
-  dotSize: number
-  dilateRadius: number
-  alphaSnap: boolean
-}
-
-/** Named presets for local Playwright comparison (default export uses WHOLE_PAGE_PIXEL_STEP). */
-export const GRID_QUANTIZE_VARIANTS = {
-  fine2_alpha: {
-    cellSize: 2,
-    dotSize: 1,
-    dilateRadius: 0.5,
-    alphaSnap: true,
-  },
-  fine2_dot2: {
-    cellSize: 2,
-    dotSize: 2,
-    dilateRadius: 0,
-    alphaSnap: true,
-  },
-  alphaOnly: {
-    cellSize: 1,
-    dotSize: 1,
-    dilateRadius: 0,
-    alphaSnap: true,
-  },
-} as const satisfies Record<string, GridQuantizeVariant>

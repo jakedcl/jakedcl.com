@@ -106,7 +106,7 @@ export function startPointerFisheye({
   fineMq,
   reduceMq,
 }: PointerFisheyeOptions): () => void {
-  const paintCtx = dispCanvas.getContext('2d', { willReadFrequently: true })
+  const paintCtx = dispCanvas.getContext('2d', { alpha: false })
   if (!paintCtx) return () => {}
   const ctx: CanvasRenderingContext2D = paintCtx
 
@@ -158,7 +158,9 @@ export function startPointerFisheye({
   let lastFrame = 0
   let mapRevision = 0
   let lastSyncedRevision = -1
-  let mapHref = ''
+  let mapBlobUrl: string | null = null
+  let blobSyncPending = false
+  let dispImageData: ImageData | null = null
   let lastPaintKey = ''
 
   function enabled(): boolean {
@@ -378,8 +380,10 @@ export function startPointerFisheye({
     const { radius, magnify, gain, scale } = bulgeScalars()
     dispMap.setAttribute('scale', String(scale))
 
-    const img = ctx.createImageData(mapW, mapH)
-    const data = img.data
+    if (!dispImageData || dispImageData.width !== mapW || dispImageData.height !== mapH) {
+      dispImageData = ctx.createImageData(mapW, mapH)
+    }
+    const data = dispImageData.data
 
     for (let j = 0; j < mapH; j++) {
       const sy = ((j + 0.5) / mapH) * h
@@ -410,17 +414,32 @@ export function startPointerFisheye({
         data[idx + 3] = 255
       }
     }
-    ctx.putImageData(img, 0, 0)
+    ctx.putImageData(dispImageData, 0, 0)
     mapRevision += 1
   }
 
   function syncFeImageIfNeeded() {
     if (mapRevision === lastSyncedRevision) return
-    lastSyncedRevision = mapRevision
-    const next = dispCanvas.toDataURL('image/png')
-    if (next === mapHref) return
-    mapHref = next
-    feImage.setAttribute('href', mapHref)
+    if (blobSyncPending) return
+    const revision = mapRevision
+    blobSyncPending = true
+    dispCanvas.toBlob(
+      (blob) => {
+        blobSyncPending = false
+        if (!blob) return
+        if (revision !== mapRevision) {
+          syncFeImageIfNeeded()
+          return
+        }
+        lastSyncedRevision = revision
+        const next = URL.createObjectURL(blob)
+        if (mapBlobUrl) URL.revokeObjectURL(mapBlobUrl)
+        mapBlobUrl = next
+        feImage.setAttribute('href', next)
+      },
+      'image/jpeg',
+      0.88,
+    )
   }
 
   function clearGrid() {
@@ -660,7 +679,6 @@ export function startPointerFisheye({
   }
 
   function frame(now: number) {
-    raf = requestAnimationFrame(frame)
     const dt = Math.min(0.05, lastFrame ? (now - lastFrame) / 1000 : 0.016)
     lastFrame = now
     updatePress(dt)
@@ -686,6 +704,7 @@ export function startPointerFisheye({
 
     if (!enabled()) {
       shutdown()
+      raf = 0
       return
     }
 
@@ -694,9 +713,8 @@ export function startPointerFisheye({
       if (presence <= 0.02) {
         clearGrid()
         smooth = { x: -9999, y: -9999 }
-        cancelAnimationFrame(raf)
-        raf = 0
       }
+      raf = 0
       return
     }
 
@@ -712,25 +730,51 @@ export function startPointerFisheye({
     const my = smooth.y > -1000 ? smooth.y : local.y
     const { pullMul } = bulgeScalars()
 
-    const animating =
-      presence > 0.02 ||
+    const presenceEasing = Math.abs(presence - presenceTarget) > 0.008
+    const waveKey = waves
+      .map((r) => `${r.t | 0},${r.x | 0},${r.y | 0}`)
+      .join(';')
+    const smallKey = smallRipples
+      .map((r) => `${r.r | 0},${r.amp.toFixed(2)}`)
+      .join(';')
+    const paintKey = `${pointer.x | 0},${pointer.y | 0},${mx | 0},${my | 0},${pressT.toFixed(4)},${presence.toFixed(3)},${waveKey}|${smallKey}`
+
+    const needsPaint =
+      paintKey !== lastPaintKey ||
       pressEasing() ||
       wavesActive() ||
-      touchActive ||
-      pressTarget > 0 ||
-      Math.abs(presence - presenceTarget) > 0.008
-    const waveKey = waves.map((r) => `${r.t | 0}`).join(';')
-    const paintKey = `${pointer.x | 0},${pointer.y | 0},${mx | 0},${my | 0},${pressT.toFixed(4)},${presence.toFixed(3)},${waveKey}`
+      presenceEasing ||
+      touchActive
 
-    if (animating || paintKey !== lastPaintKey) {
+    if (needsPaint) {
       lastPaintKey = paintKey
       sizeMapFor()
-      paintDisplacement()
-      syncFeImageIfNeeded()
+      const needsDisplacement =
+        presence > 0.02 ||
+        pressEasing() ||
+        pressTarget > 0 ||
+        wavesActive() ||
+        smallRipples.length > 0
+      if (needsDisplacement) {
+        paintDisplacement()
+        syncFeImageIfNeeded()
+      }
       paintGrid(rect, mx, my, pullMul)
     }
     applyPresence()
     exposeFisheyeDebug()
+
+    const continueRaf =
+      pressEasing() ||
+      wavesActive() ||
+      presenceEasing ||
+      touchActive ||
+      pressTarget > 0
+    if (continueRaf) {
+      raf = requestAnimationFrame(frame)
+    } else {
+      raf = 0
+    }
   }
 
   function exposeFisheyeDebug() {
@@ -920,6 +964,10 @@ export function startPointerFisheye({
     surface.removeEventListener('touchend', onTouchEnd)
     surface.removeEventListener('touchcancel', onTouchCancel)
     gridCanvas.remove()
+    if (mapBlobUrl) {
+      URL.revokeObjectURL(mapBlobUrl)
+      mapBlobUrl = null
+    }
     applyPresence()
   }
 }

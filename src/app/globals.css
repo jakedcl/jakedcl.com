@@ -13,6 +13,10 @@
   --signal-green: #00a651;
   --paper-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --paper-noise-fine: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.45' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* Static 8×8 sample-hold tile — see wholePagePixelStep.ts (no live SVG filter). */
+  --portfolio-grain-tile: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAS0lEQVR42oXKMQoAIQwAQf//vSBBxMI6hYWIpDq5hdQpBrbYYmbf75yDtRbcHSUdIvbeqLXi3ot8iGitQUQwxkA+RKgq5pzovSMdHjFM7QHx/a/GAAAAAElFTkSuQmCC");
+  --portfolio-grain-opacity: 0.2;
+  --portfolio-grain-fine-opacity: 0.07;
   /* Space below ui headings (SectionHeading + dropped section nav title). */
   --portfolio-heading-gap: 0.625rem;
 }
@@ -1346,6 +1350,7 @@ body::before {
   min-width: 0;
   min-height: 100%;
   background: transparent;
+  contain: layout style;
 }
 
 .pointer-fisheye-grid {
@@ -1357,12 +1362,44 @@ body::before {
   z-index: 0;
 }
 
-.whole-page-pixel-step-defs {
-  position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
+/* Static grain overlay (GPU-friendly; replaces whole-page SVG quantize filter). */
+.portfolio-grain-surface {
+  position: relative;
+  isolation: isolate;
+}
+
+.portfolio-grain-surface::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 8;
   pointer-events: none;
+  opacity: var(--portfolio-grain-opacity);
+  mix-blend-mode: multiply;
+  background-image: var(--portfolio-grain-tile), var(--paper-noise-fine);
+  background-repeat: repeat, repeat;
+  background-size: 8px 8px, 80px 80px;
+  image-rendering: pixelated, auto;
+}
+
+.portfolio-grain-surface::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  opacity: var(--portfolio-grain-fine-opacity);
+  mix-blend-mode: multiply;
+  background-image: var(--paper-noise);
+  background-repeat: repeat;
+  background-size: 160px 160px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-grain-surface::before,
+  .portfolio-grain-surface::after {
+    display: none;
+  }
 }
 
 /* --- Option 1 sidebar layout (opt1) --- */
