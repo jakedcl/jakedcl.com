@@ -1321,6 +1321,16 @@ body::before {
   z-index: 9;
 }
 
+/* Pointer fisheye experiment (SVG filter; map canvas not shown) */
+.pointer-fisheye-map,
+.pointer-fisheye-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
 /* --- Option 1 sidebar layout (opt1) --- */
 .portfolio-opt1 {
   display: flex;
