@@ -23,7 +23,7 @@ export const POINTER_FISHEYE_TUNING = {
   pointerSmooth: 0.18,
   waveLifePadding: 160,
   waveBandWidth: 90,
-  waveExpandPxPerFrame: 9,
+  waveExpandPxPerS: 540,
   wavePushStrength: 30,
   waveRippleBandDiv: 22,
   waveMax: 5,
@@ -42,7 +42,9 @@ export const POINTER_FISHEYE_TUNING = {
   smallRippleRingWidthPx: 14,
   smallRippleDecayPerS: 2.4,
   smallRippleExpandPxPerS: 260,
-  idleMs: 100,
+  idleFadeMs: 1200,
+  presenceFadeMs: 400,
+  lensFadeRadiusPx: 200,
 } as const
 
 const T = POINTER_FISHEYE_TUNING
@@ -114,7 +116,7 @@ export function startPointerFisheye({
   if (getComputedStyle(surface).position === 'static') {
     surface.style.position = 'relative'
   }
-  surface.prepend(gridCanvas)
+  document.body.appendChild(gridCanvas)
 
   const gridPaintCtx = gridCanvas.getContext('2d')
   if (!gridPaintCtx) {
@@ -140,6 +142,12 @@ export function startPointerFisheye({
   let surfW = 0
   let surfH = 0
   let gridDpr = 1
+  let gridViewW = 0
+  let gridViewH = 0
+  let gridResizeCount = 0
+  let presence = 0
+  let presenceTarget = 0
+  let pointerInWindow = false
   let filterOn = false
   let raf = 0
   let lastFrame = 0
@@ -207,21 +215,49 @@ export function startPointerFisheye({
     feImage.setAttribute('height', String(surfH))
   }
 
-  function sizeGrid() {
-    gridDpr = Math.min(window.devicePixelRatio || 1, 2)
-    const w = Math.max(surface.clientWidth, 1)
-    const h = Math.max(surface.clientHeight, 1)
-    gridCanvas.width = Math.round(w * gridDpr)
-    gridCanvas.height = Math.round(h * gridDpr)
-    gridCanvas.style.width = `${w}px`
-    gridCanvas.style.height = `${h}px`
+  function layoutGridViewport(rect: DOMRect) {
+    gridCanvas.style.left = `${rect.left}px`
+    gridCanvas.style.width = `${Math.max(rect.width, 1)}px`
+    gridCanvas.style.height = `${window.innerHeight}px`
   }
 
-  function applyFilter(on: boolean) {
-    if (filterOn === on) return
-    filterOn = on
-    for (const el of surfaces) {
-      el.style.filter = on ? filterUrl : ''
+  function sizeGridViewport(rect: DOMRect) {
+    const nextDpr = Math.min(window.devicePixelRatio || 1, 2)
+    const w = Math.max(Math.round(rect.width), 1)
+    const h = Math.max(window.innerHeight, 1)
+    layoutGridViewport(rect)
+  if (
+      w !== gridViewW ||
+      h !== gridViewH ||
+      nextDpr !== gridDpr
+    ) {
+      gridViewW = w
+      gridViewH = h
+      gridDpr = nextDpr
+      gridCanvas.width = Math.round(w * gridDpr)
+      gridCanvas.height = Math.round(h * gridDpr)
+      gridResizeCount += 1
+    }
+  }
+
+  let lastPresenceApplied = -1
+
+  function applyPresence() {
+    const on = presence > 0.02
+    const opacity = Math.max(0, Math.min(1, presence))
+    if (filterOn !== on) {
+      filterOn = on
+      for (const el of surfaces) {
+        el.style.filter = on ? filterUrl : ''
+      }
+    }
+    if (Math.abs(lastPresenceApplied - opacity) > 0.008 || filterOn !== on) {
+      lastPresenceApplied = opacity
+      const o = on ? String(opacity) : ''
+      for (const el of surfaces) {
+        el.style.opacity = o
+      }
+      gridCanvas.style.opacity = o || '0'
     }
   }
 
@@ -356,7 +392,7 @@ export function startPointerFisheye({
   function syncFeImageIfNeeded() {
     if (mapRevision === lastSyncedRevision) return
     lastSyncedRevision = mapRevision
-    const next = dispCanvas.toDataURL('image/jpeg', 0.92)
+    const next = dispCanvas.toDataURL('image/png')
     if (next === mapHref) return
     mapHref = next
     feImage.setAttribute('href', mapHref)
@@ -367,24 +403,39 @@ export function startPointerFisheye({
     gridCtx.clearRect(0, 0, gridCanvas.width, gridCanvas.height)
   }
 
-  function viewportDrawBounds(rect: DOMRect, w: number, h: number) {
+  function viewportDrawBounds(rect: DOMRect, h: number) {
     const pad = T.waveBandWidth + T.gridSpacing * 3
     const top = Math.max(0, -rect.top - pad)
     const bottom = Math.min(h, window.innerHeight - rect.top + pad)
-    const left = Math.max(0, -rect.left - pad)
-    const right = Math.min(w, window.innerWidth - rect.left + pad)
+    const left = 0
+    const right = Math.max(rect.width, 1)
     return { top, bottom, left, right }
   }
 
-  function paintGrid(rect: DOMRect, mx: number, my: number, pullMul: number) {
-    const w = Math.max(rect.width, 1)
-    const h = Math.max(rect.height, 1)
-    const vis = viewportDrawBounds(rect, w, h)
-    const gap = T.gridSpacing
+  function lensAlphaAt(px: number, py: number, mx: number, my: number): number {
+    const d = Math.hypot(px - mx, py - my)
+    const sigma = T.lensFadeRadiusPx
+    let a = Math.exp((-d * d) / (2 * sigma * sigma))
+    for (const r of waves) {
+      const q = Math.hypot(px - r.x, py - r.y) || 1
+      const k = Math.abs(q - r.t)
+      const fade = 1 - r.t / r.life
+      if (k < T.waveBandWidth && fade > 0) {
+        a = Math.max(a, (1 - k / T.waveBandWidth) * fade * 0.85)
+      }
+    }
+    return Math.min(1, a)
+  }
 
-    sizeGrid()
+  function paintGrid(rect: DOMRect, mx: number, my: number, pullMul: number) {
+    const h = Math.max(surface.clientHeight, 1)
+    const vis = viewportDrawBounds(rect, h)
+    const gap = T.gridSpacing
+    const yOff = rect.top
+
+    sizeGridViewport(rect)
     gridCtx.setTransform(gridDpr, 0, 0, gridDpr, 0, 0)
-    gridCtx.clearRect(0, 0, w, h)
+    gridCtx.clearRect(0, 0, gridViewW, gridViewH)
 
     const i0 = Math.floor(vis.left / gap)
     const i1 = Math.ceil(vis.right / gap)
@@ -402,24 +453,38 @@ export function startPointerFisheye({
       }
     }
 
-    gridCtx.strokeStyle = `rgba(10, 10, 10, ${T.gridOpacity})`
     gridCtx.lineWidth = T.gridLineWidth
 
+    const toCanvasY = (surfaceY: number) => surfaceY + yOff
+
     for (let j = 0; j < rows; j++) {
+      const midY = (j0 + j) * gap
+      const la = lensAlphaAt(mx, midY, mx, my) * T.gridOpacity
+      if (la < 0.02) continue
       gridCtx.beginPath()
-      pts[j].forEach((p, i) => {
-        if (i) gridCtx.lineTo(p.x, p.y)
-        else gridCtx.moveTo(p.x, p.y)
-      })
+      for (let i = 0; i < cols; i++) {
+        const p = pts[j][i]
+        const cx = p.x
+        const cy = toCanvasY(p.y)
+        if (i) gridCtx.lineTo(cx, cy)
+        else gridCtx.moveTo(cx, cy)
+      }
+      gridCtx.strokeStyle = `rgba(10, 10, 10, ${la})`
       gridCtx.stroke()
     }
     for (let i = 0; i < cols; i++) {
+      const midX = (i0 + i) * gap
+      const la = lensAlphaAt(midX, my, mx, my) * T.gridOpacity
+      if (la < 0.02) continue
       gridCtx.beginPath()
       for (let j = 0; j < rows; j++) {
         const p = pts[j][i]
-        if (j) gridCtx.lineTo(p.x, p.y)
-        else gridCtx.moveTo(p.x, p.y)
+        const cx = p.x
+        const cy = toCanvasY(p.y)
+        if (j) gridCtx.lineTo(cx, cy)
+        else gridCtx.moveTo(cx, cy)
       }
+      gridCtx.strokeStyle = `rgba(10, 10, 10, ${la})`
       gridCtx.stroke()
     }
 
@@ -428,31 +493,36 @@ export function startPointerFisheye({
         const p = pts[j][i]
         const gi = i0 + i
         const gj = j0 + j
+        const lx = gi * gap
+        const ly = gj * gap
+        const la = lensAlphaAt(lx, ly, mx, my)
+        const cx = p.x
+        const cy = toCanvasY(p.y)
         if (p.ripple > T.dotRippleThreshold && p.color) {
           gridCtx.fillStyle = p.color
           const s = T.dotRippleRadiusBase + p.ripple * T.dotRippleSizeMul
           gridCtx.globalAlpha = Math.min(
             1,
-            T.dotRippleAlphaBase + p.ripple * T.dotRippleAlphaMul,
+            (T.dotRippleAlphaBase + p.ripple * T.dotRippleAlphaMul) * la * presence,
           )
           gridCtx.beginPath()
-          gridCtx.arc(p.x, p.y, s / 2, 0, Math.PI * 2)
+          gridCtx.arc(cx, cy, s / 2, 0, Math.PI * 2)
           gridCtx.fill()
           gridCtx.globalAlpha = 1
         } else if (p.disp > T.dotSquareThreshold) {
           gridCtx.fillStyle = SIG[((gi + gj) % 4 + 4) % 4]
           const s = T.dotSquareBase + p.disp / T.dotSquareSizeDiv
-          gridCtx.globalAlpha = Math.min(0.55, 0.25 + p.disp / 180)
-          gridCtx.fillRect(p.x - s / 2, p.y - s / 2, s, s)
+          gridCtx.globalAlpha = Math.min(0.55, 0.25 + p.disp / 180) * la * presence
+          gridCtx.fillRect(cx - s / 2, cy - s / 2, s, s)
           gridCtx.globalAlpha = 1
         }
       }
     }
   }
 
-  function updateWaves(frameDt: number) {
+  function updateWaves(dt: number) {
     if (!waves.length) return
-    const step = T.waveExpandPxPerFrame * frameDt * 60
+    const step = T.waveExpandPxPerS * dt
     waves = waves
       .map((r) => ({ ...r, t: r.t + step }))
       .filter((r) => r.t < r.life)
@@ -481,7 +551,7 @@ export function startPointerFisheye({
       life,
     })
     if (smallRipples.length >= T.waveMax) smallRipples.shift()
-    smallRipples.push({ x: local.x, y: local.y, r: 10, amp: T.smallRippleStrength })
+    smallRipples.push({ x: local.x, y: local.y, r: 0, amp: T.smallRippleStrength * 0.65 })
   }
 
   function trySpawnFromMotion(_rect: DOMRect, local: Point) {
@@ -506,14 +576,28 @@ export function startPointerFisheye({
     return Math.abs(pressT - pressTarget) > 0.006
   }
 
-  function isActive(now: number): boolean {
+  function updatePresenceTarget(now: number) {
+    const inWin =
+      pointerInWindow ||
+      touchActive ||
+      (fineMq.matches && pointer.x > -9000 && pointer.y > -9000)
+    const longIdle = now - lastMoveTime > T.idleFadeMs
+    const lensOn =
+      touchActive ||
+      pressTarget > 0 ||
+      wavesActive() ||
+      pressEasing() ||
+      (fineMq.matches && inWin && !longIdle)
+    presenceTarget = lensOn ? 1 : 0
+  }
+
+  function isActive(): boolean {
     if (!enabled()) return false
-    if (pressTarget > 0 || pressEasing()) return true
+    if (presence > 0.02 || presenceTarget > 0) return true
+    if (pressEasing()) return true
     if (wavesActive()) return true
     if (touchActive) return true
-    if (fineMq.matches) {
-      return pointer.x > -9000 && now - lastMoveTime <= T.idleMs
-    }
+    if (pressTarget > 0) return true
     return false
   }
 
@@ -534,7 +618,9 @@ export function startPointerFisheye({
   }
 
   function shutdown() {
-    applyFilter(false)
+    presence = 0
+    presenceTarget = 0
+    applyPresence()
     clearGrid()
     if (raf) {
       cancelAnimationFrame(raf)
@@ -545,10 +631,13 @@ export function startPointerFisheye({
   function frame(now: number) {
     raf = requestAnimationFrame(frame)
     const dt = Math.min(0.05, lastFrame ? (now - lastFrame) / 1000 : 0.016)
-    const frameDt = lastFrame ? (now - lastFrame) / (1000 / 60) : 1
     lastFrame = now
     updatePress(dt)
-    updateWaves(frameDt)
+    updatePresenceTarget(now)
+    const fadeMs =
+      presenceTarget > presence ? T.pressEaseInMs : T.presenceFadeMs
+    presence = easeToward(presence, presenceTarget, dt, fadeMs)
+    updateWaves(dt)
     updateSmallRipples(dt)
 
     if (!enabled()) {
@@ -556,29 +645,39 @@ export function startPointerFisheye({
       return
     }
 
-    if (!isActive(now)) {
-      applyFilter(false)
-      clearGrid()
-      smooth = { x: -9999, y: -9999 }
-      cancelAnimationFrame(raf)
-      raf = 0
+    if (!isActive()) {
+      applyPresence()
+      if (presence <= 0.02) {
+        clearGrid()
+        smooth = { x: -9999, y: -9999 }
+        cancelAnimationFrame(raf)
+        raf = 0
+      }
       return
     }
 
     const rect = surfaceRect()
     const local = localPointer()
-    const trackingPointer = touchActive || pressTarget > 0 || now - lastMoveTime <= T.idleMs
-    updateSmooth(local, trackingPointer && pointer.x > -9000)
+    const trackingPointer =
+      touchActive ||
+      pressTarget > 0 ||
+      pointerInWindow ||
+      (fineMq.matches && pointer.x > -9000)
+    updateSmooth(local, trackingPointer)
 
     const mx = smooth.x > -1000 ? smooth.x : local.x
     const my = smooth.y > -1000 ? smooth.y : local.y
     const { pullMul } = bulgeScalars()
 
-    const movedRecently = now - lastMoveTime <= T.idleMs
     const animating =
-      movedRecently || pressEasing() || wavesActive() || touchActive || pressTarget > 0
+      presence > 0.02 ||
+      pressEasing() ||
+      wavesActive() ||
+      touchActive ||
+      pressTarget > 0 ||
+      Math.abs(presence - presenceTarget) > 0.008
     const waveKey = waves.map((r) => `${r.t | 0}`).join(';')
-    const paintKey = `${pointer.x | 0},${pointer.y | 0},${mx | 0},${my | 0},${pressT.toFixed(4)},${waveKey}`
+    const paintKey = `${pointer.x | 0},${pointer.y | 0},${mx | 0},${my | 0},${pressT.toFixed(4)},${presence.toFixed(3)},${waveKey}`
 
     if (animating || paintKey !== lastPaintKey) {
       lastPaintKey = paintKey
@@ -587,7 +686,19 @@ export function startPointerFisheye({
       syncFeImageIfNeeded()
       paintGrid(rect, mx, my, pullMul)
     }
-    applyFilter(true)
+    applyPresence()
+
+    if (typeof window !== 'undefined') {
+      ;(
+        window as Window & {
+          __pointerFisheyeDebug?: () => unknown
+        }
+      ).__pointerFisheyeDebug = () => ({
+        waves: waves.map((w) => ({ t: w.t, life: w.life })),
+        gridResizeCount,
+        presence,
+      })
+    }
   }
 
   function kickLoop() {
@@ -599,7 +710,16 @@ export function startPointerFisheye({
 
   function setPointerClient(clientX: number, clientY: number) {
     pointer = { x: clientX, y: clientY }
+    pointerInWindow = true
     lastMoveTime = performance.now()
+  }
+
+  function onDocumentMouseLeave() {
+    pointerInWindow = false
+  }
+
+  function onDocumentMouseEnter() {
+    pointerInWindow = true
   }
 
   function beginPressAt(clientX: number, clientY: number) {
@@ -721,6 +841,8 @@ export function startPointerFisheye({
     shutdown()
   })
   const touchOpts = { passive: true } as const
+  document.documentElement.addEventListener('mouseleave', onDocumentMouseLeave)
+  document.documentElement.addEventListener('mouseenter', onDocumentMouseEnter)
   window.addEventListener('resize', onResize)
   window.addEventListener('pointermove', onPointerMove, touchOpts)
   window.addEventListener('pointerdown', onPointerDown, touchOpts)
@@ -734,6 +856,8 @@ export function startPointerFisheye({
   return () => {
     shutdown()
     reduceMq.removeEventListener('change', onReduceChange)
+    document.documentElement.removeEventListener('mouseleave', onDocumentMouseLeave)
+    document.documentElement.removeEventListener('mouseenter', onDocumentMouseEnter)
     window.removeEventListener('resize', onResize)
     window.removeEventListener('pointermove', onPointerMove)
     window.removeEventListener('pointerdown', onPointerDown)
@@ -744,6 +868,6 @@ export function startPointerFisheye({
     surface.removeEventListener('touchend', onTouchEnd)
     surface.removeEventListener('touchcancel', onTouchCancel)
     gridCanvas.remove()
-    applyFilter(false)
+    applyPresence()
   }
 }
