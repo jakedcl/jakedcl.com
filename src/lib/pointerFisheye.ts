@@ -1,5 +1,7 @@
 /** Pointer fisheye + lab warp grid + colored ripple waves. */
 
+import { isPointInFisheyeMain } from '@/lib/portfolioPointerZones'
+
 const SIG = ['#f5c518', '#0066ff', '#e10600', '#00a651'] as const
 
 export const POINTER_FISHEYE_TUNING = {
@@ -167,6 +169,15 @@ export function startPointerFisheye({
   function localPointer(): Point {
     const rect = surfaceRect()
     return { x: pointer.x - rect.left, y: pointer.y - rect.top }
+  }
+
+  function pointerInMain(): boolean {
+    if (pointer.x < -9000) return false
+    return isPointInFisheyeMain(pointer.x, pointer.y, surface)
+  }
+
+  function clientInMain(clientX: number, clientY: number): boolean {
+    return isPointInFisheyeMain(clientX, clientY, surface)
   }
 
   function bulgeScalars(): {
@@ -581,13 +592,14 @@ export function startPointerFisheye({
       pointerInWindow ||
       touchActive ||
       (fineMq.matches && pointer.x > -9000 && pointer.y > -9000)
+    const inMain = touchActive || pointerInMain()
     const longIdle = now - lastMoveTime > T.idleFadeMs
     const lensOn =
       touchActive ||
       pressTarget > 0 ||
       wavesActive() ||
       pressEasing() ||
-      (fineMq.matches && inWin && !longIdle)
+      (fineMq.matches && inWin && inMain && !longIdle)
     presenceTarget = lensOn ? 1 : 0
   }
 
@@ -661,9 +673,8 @@ export function startPointerFisheye({
     const trackingPointer =
       touchActive ||
       pressTarget > 0 ||
-      pointerInWindow ||
-      (fineMq.matches && pointer.x > -9000)
-    updateSmooth(local, trackingPointer)
+      (fineMq.matches && pointerInMain())
+    updateSmooth(local, trackingPointer && pointerInMain())
 
     const mx = smooth.x > -1000 ? smooth.x : local.x
     const my = smooth.y > -1000 ? smooth.y : local.y
@@ -687,18 +698,18 @@ export function startPointerFisheye({
       paintGrid(rect, mx, my, pullMul)
     }
     applyPresence()
+    exposeFisheyeDebug()
+  }
 
-    if (typeof window !== 'undefined') {
-      ;(
-        window as Window & {
-          __pointerFisheyeDebug?: () => unknown
-        }
-      ).__pointerFisheyeDebug = () => ({
-        waves: waves.map((w) => ({ t: w.t, life: w.life })),
-        gridResizeCount,
-        presence,
-      })
-    }
+  function exposeFisheyeDebug() {
+    if (typeof window === 'undefined') return
+    ;(
+      window as Window & { __pointerFisheyeDebug?: () => unknown }
+    ).__pointerFisheyeDebug = () => ({
+      waves: waves.map((w) => ({ t: w.t, life: w.life })),
+      gridResizeCount,
+      presence,
+    })
   }
 
   function kickLoop() {
@@ -788,6 +799,10 @@ export function startPointerFisheye({
   function onPointerMove(e: PointerEvent) {
     if (reduceMq.matches || !fineMq.matches) return
     setPointerClient(e.clientX, e.clientY)
+    if (!pointerInMain()) {
+      kickLoop()
+      return
+    }
     const local = localPointer()
     if (pressTarget > 0 || e.buttons > 0) {
       trySpawnFromMotion(surfaceRect(), local)
@@ -798,6 +813,7 @@ export function startPointerFisheye({
   function onPointerDown(e: PointerEvent) {
     if (reduceMq.matches || !fineMq.matches) return
     if (e.button !== 0) return
+    if (!clientInMain(e.clientX, e.clientY)) return
     beginPressAt(e.clientX, e.clientY)
   }
 
@@ -852,6 +868,8 @@ export function startPointerFisheye({
   surface.addEventListener('touchmove', onTouchMove, touchOpts)
   surface.addEventListener('touchend', onTouchEnd, touchOpts)
   surface.addEventListener('touchcancel', onTouchCancel, touchOpts)
+
+  exposeFisheyeDebug()
 
   return () => {
     shutdown()

@@ -1,8 +1,14 @@
 /** Signal Cursor lab Trail (mode 2); drawn behind the native system cursor. */
 
+import {
+  isPointInSidebarRail,
+  isSignalButtonBurstTarget,
+} from '@/lib/portfolioPointerZones'
+
 const SIG = ['#f5c518', '#0066ff', '#e10600', '#00a651'] as const
 const HIST_MAX = 24
 const BURST_COUNT = 8
+const TRAIL_FADE_OUT_PER_FRAME = 0.08
 
 type Point = { x: number; y: number }
 type Burst = { x: number; y: number; vx: number; vy: number; l: number; c: string }
@@ -22,6 +28,9 @@ export function startSignalCursorTrail(canvas: HTMLCanvasElement): () => void {
   let pointer: Point = { x: -99, y: -99 }
   const hist: Point[] = []
   let bursts: Burst[] = []
+  let trailZone = false
+  let trailFade = 0
+  let burstSpawnTotal = 0
 
   function size() {
     dpr = Math.min(window.devicePixelRatio || 1, 2)
@@ -29,41 +38,59 @@ export function startSignalCursorTrail(canvas: HTMLCanvasElement): () => void {
     h = window.innerHeight
     canvas.width = Math.round(w * dpr)
     canvas.height = Math.round(h * dpr)
-    // Bitmap dimensions otherwise become the canvas CSS size; client coords stay in CSS px.
     canvas.style.width = `${w}px`
     canvas.style.height = `${h}px`
   }
 
-  function onPointerMove(e: PointerEvent) {
-    if (!fineMq.matches) return
-    pointer = { x: e.clientX, y: e.clientY }
-  }
-
-  function onPointerDown(e: PointerEvent) {
-    if (!fineMq.matches || reduceMq.matches) return
+  function spawnBurst(clientX: number, clientY: number) {
     for (let i = 0; i < BURST_COUNT; i++) {
       const a = (i * Math.PI) / 4
       bursts.push({
-        x: e.clientX,
-        y: e.clientY,
+        x: clientX,
+        y: clientY,
         vx: Math.cos(a) * 4,
         vy: Math.sin(a) * 4,
         l: 1,
         c: SIG[i % 4],
       })
     }
+    burstSpawnTotal += 1
   }
 
-  function drawTrail() {
+  function onPointerMove(e: PointerEvent) {
+    if (!fineMq.matches) return
+    pointer = { x: e.clientX, y: e.clientY }
+    const inZone = isPointInSidebarRail(e.clientX, e.clientY)
+    if (inZone) {
+      trailZone = true
+      trailFade = 1
+    } else if (trailZone) {
+      trailZone = false
+    }
+  }
+
+  function onPointerDown(e: PointerEvent) {
+    if (!fineMq.matches || reduceMq.matches) return
+    const inZone = isPointInSidebarRail(e.clientX, e.clientY)
+    if (inZone || isSignalButtonBurstTarget(e.target)) {
+      spawnBurst(e.clientX, e.clientY)
+    }
+  }
+
+  function drawTrail(alpha: number) {
+    if (alpha <= 0 || !hist.length) return
+    paint.globalAlpha = alpha
     hist.forEach((pt, i) => {
       const band = Math.floor((i + HIST_MAX - hist.length) / 6)
       const s = 3 + i * 0.45
       paint.fillStyle = SIG[band % 4]
       paint.fillRect(pt.x - s / 2, pt.y - s / 2, s, s)
     })
+    paint.globalAlpha = 1
   }
 
   function drawStaticMark() {
+    if (!trailZone && trailFade <= 0.02) return
     paint.fillStyle = SIG[0]
     paint.fillRect(pointer.x - 7, pointer.y - 7, 14, 14)
     paint.strokeStyle = '#0a0a0a'
@@ -94,6 +121,13 @@ export function startSignalCursorTrail(canvas: HTMLCanvasElement): () => void {
       return
     }
 
+    if (trailZone) {
+      trailFade = Math.min(1, trailFade + 0.2)
+    } else if (trailFade > 0) {
+      trailFade = Math.max(0, trailFade - TRAIL_FADE_OUT_PER_FRAME)
+      if (hist.length > 0) hist.shift()
+    }
+
     paint.setTransform(dpr, 0, 0, dpr, 0, 0)
     paint.clearRect(0, 0, w, h)
     if (pointer.x < 0) return
@@ -103,13 +137,30 @@ export function startSignalCursorTrail(canvas: HTMLCanvasElement): () => void {
       return
     }
 
-    hist.push({ x: pointer.x, y: pointer.y })
-    if (hist.length > HIST_MAX) hist.shift()
+    if (trailZone) {
+      hist.push({ x: pointer.x, y: pointer.y })
+      if (hist.length > HIST_MAX) hist.shift()
+    }
 
     drawBursts()
-    drawTrail()
+    drawTrail(trailFade)
+    exposeDebug()
   }
 
+  function exposeDebug() {
+    if (typeof window === 'undefined') return
+    ;(
+      window as Window & { __signalCursorTrailDebug?: () => unknown }
+    ).__signalCursorTrailDebug = () => ({
+      trailZone,
+      trailFade,
+      histLen: hist.length,
+      burstSpawnTotal,
+      activeBursts: bursts.length,
+    })
+  }
+
+  exposeDebug()
   size()
   window.addEventListener('resize', size)
   window.addEventListener('pointermove', onPointerMove)
