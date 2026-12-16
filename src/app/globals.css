@@ -1766,16 +1766,8 @@ body.sidebar-menu-open .mobile-topbar > .mobile-menu-btn {
   font-weight: 700;
   font-size: 0.95rem;
   text-decoration: none;
-  transition:
-    background-color 140ms ease,
-    color 140ms ease,
-    box-shadow 140ms ease;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .opt1-btn {
-    transition: none;
-  }
+  /* No color/box-shadow transitions: inside stacked SVG filters (pixel-step +
+     fisheye), each transition frame re-rasters the whole filtered subtree. */
 }
 
 .opt1-btn--solid {
