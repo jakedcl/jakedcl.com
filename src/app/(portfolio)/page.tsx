@@ -1,6 +1,7 @@
 import Link from 'next/link'
 
 import LoadError, {PAGE_LOAD_ERROR} from '@/app/components/LoadError'
+import Opt1SignalCtaLink from '@/app/components/Opt1SignalCtaLink'
 import MainStackRow from '@/app/components/MainStackRow'
 import WorkExplainedCard from '@/app/components/WorkExplainedCard'
 import {getHome, getProjectsPage, getSite, homeContactLinks, type Site} from '@/lib/content'
@@ -37,14 +38,14 @@ export default async function HomePage() {
           {(email && home.emailMeLabel) || home.seeWorkLabel ? (
             <div className="opt1-hero__actions">
               {email && home.emailMeLabel ? (
-                <a href={email.href} className="opt1-btn opt1-btn--solid">
+                <Opt1SignalCtaLink href={email.href} variant="solid">
                   {home.emailMeLabel}
-                </a>
+                </Opt1SignalCtaLink>
               ) : null}
               {home.seeWorkLabel ? (
-                <Link href="/work" className="opt1-btn opt1-btn--outline">
+                <Opt1SignalCtaLink href="/work" variant="outline">
                   {home.seeWorkLabel}
-                </Link>
+                </Opt1SignalCtaLink>
               ) : null}
             </div>
           ) : null}
