@@ -1363,11 +1363,14 @@ body::before {
   font: inherit;
   font-weight: 600;
   font-size: 0.9rem;
-  padding: 0.45rem 0.75rem;
-  border: 2px solid var(--ink);
-  background: var(--background);
+  min-height: 2.75rem;
+  padding: 0.65rem 0.35rem;
+  margin: -0.65rem -0.35rem;
+  border: none;
+  background: transparent;
   color: var(--ink);
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .portfolio-sidebar {
