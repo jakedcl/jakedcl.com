@@ -10,6 +10,14 @@ const TRAIL_FADE_OUT_PER_FRAME = 0.08
 type Point = { x: number; y: number }
 type Burst = { x: number; y: number; vx: number; vy: number; l: number; c: string }
 
+/** Re-entering the rail after leaving elsewhere — drop stale hist to avoid a streak from the old Y. */
+export function shouldClearTrailOnZoneEnter(
+  wasInZone: boolean,
+  inZone: boolean,
+): boolean {
+  return inZone && !wasInZone
+}
+
 export function startSignalCursorTrail(canvas: HTMLCanvasElement): () => void {
   const paintCtx = canvas.getContext('2d', { alpha: true, desynchronized: true })
   if (!paintCtx) return () => {}
@@ -61,6 +69,9 @@ export function startSignalCursorTrail(canvas: HTMLCanvasElement): () => void {
     pointer = { x: e.clientX, y: e.clientY }
     const inZone = isPointInSidebarRail(e.clientX, e.clientY)
     if (inZone) {
+      if (shouldClearTrailOnZoneEnter(trailZone, true)) {
+        hist.length = 0
+      }
       trailZone = true
       trailFade = 1
       kickLoop()
