@@ -85,15 +85,26 @@ export default function WholePagePixelStep() {
       apply(on)
     }
 
+    const syncOpts = { passive: true } as const
+    let syncRaf = 0
+    function scheduleSync() {
+      if (syncRaf) return
+      syncRaf = requestAnimationFrame(() => {
+        syncRaf = 0
+        sync()
+      })
+    }
+
     sync()
     reduceMq.addEventListener('change', sync)
-    window.addEventListener('resize', sync)
-    window.addEventListener('scroll', sync, { passive: true })
+    window.addEventListener('resize', scheduleSync, syncOpts)
+    window.addEventListener('scroll', scheduleSync, syncOpts)
 
     return () => {
       reduceMq.removeEventListener('change', sync)
-      window.removeEventListener('resize', sync)
-      window.removeEventListener('scroll', sync)
+      window.removeEventListener('resize', scheduleSync)
+      window.removeEventListener('scroll', scheduleSync)
+      if (syncRaf) cancelAnimationFrame(syncRaf)
       apply(false)
     }
   }, [pathname, filterId])
