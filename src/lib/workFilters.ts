@@ -44,10 +44,26 @@ export function filterWorkProjects(projects: ProjectRow[], state: WorkFilterStat
   return projects.filter((p) => projectMatchesWorkFilters(p, state))
 }
 
-/** Replaces the first run of digits in the Studio count line when present (e.g. `14 projects` → `3 projects`). */
+function countWordForQuantity(word: string, count: number): string {
+  const lower = word.toLowerCase()
+  if (lower === 'projects' && count === 1) {
+    if (word === 'PROJECTS') return 'PROJECT'
+    if (word === 'Projects') return 'Project'
+    return 'project'
+  }
+  if (lower === 'project' && count !== 1) {
+    if (word === 'PROJECT') return 'PROJECTS'
+    if (word === 'Project') return 'Projects'
+    return 'projects'
+  }
+  return word
+}
+
+/** Replaces the first run of digits in the Studio count line when filtered (e.g. `14 projects` → `1 project`). */
 export function projectCountLine(baseLabel: string, visibleCount: number, totalCount: number): string {
   const label = baseLabel.trim()
   if (!label) return ''
   if (visibleCount === totalCount || !/\d+/.test(label)) return label
-  return label.replace(/\d+/, String(visibleCount))
+  const withCount = label.replace(/\d+/, String(visibleCount))
+  return withCount.replace(/\b(projects?)\b/gi, (word) => countWordForQuantity(word, visibleCount))
 }

@@ -89,6 +89,11 @@ describe('projectCountLine', () => {
     expect(projectCountLine('14 projects', 2, 14)).toBe('2 projects')
   })
 
+  it('singularizes project when one match', () => {
+    expect(projectCountLine('14 projects', 1, 14)).toBe('1 project')
+    expect(projectCountLine('14 Projects', 1, 14)).toBe('1 Project')
+  })
+
   it('leaves label unchanged when counts match', () => {
     expect(projectCountLine('14 projects', 14, 14)).toBe('14 projects')
   })
