@@ -175,10 +175,17 @@ export const homePageType = defineType({
     }),
     defineField({
       name: 'emailMeLabel',
-      title: 'Email button',
+      title: 'Contact button',
       type: 'string',
       fieldset: 'hero',
-      description: 'Uses the email address from Site-wide footer links.',
+      description: 'Opens the contact form on the homepage.',
+    }),
+    defineField({
+      name: 'contactForm',
+      title: 'Contact form',
+      type: 'contactForm',
+      fieldset: 'hero',
+      description: 'Labels and messages for the homepage contact modal.',
     }),
     defineField({
       name: 'seeWorkLabel',

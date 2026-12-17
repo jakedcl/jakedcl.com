@@ -4,7 +4,8 @@ import LoadError, {PAGE_LOAD_ERROR} from '@/app/components/LoadError'
 import Opt1SignalCtaLink from '@/app/components/Opt1SignalCtaLink'
 import MainStackRow from '@/app/components/MainStackRow'
 import WorkExplainedCard from '@/app/components/WorkExplainedCard'
-import {getHome, getProjectsPage, getSite, homeContactLinks, type Site} from '@/lib/content'
+import HomeContactCta from '@/app/components/HomeContactCta'
+import {getHome, getProjectsPage, getSite, type Site} from '@/lib/content'
 import {contentLinkClass} from '@/lib/contentLink'
 import {serializeJsonLd} from '@/lib/safeWeb'
 
@@ -12,9 +13,6 @@ export const revalidate = 60
 
 export default async function HomePage() {
   const [site, home, workPage] = await Promise.all([getSite(), getHome(), getProjectsPage()])
-
-  const contacts = homeContactLinks(site.footerLinks)
-  const email = contacts.find((l) => l.href.startsWith('mailto:'))
 
   const workLabels = {
     detailsLinkLabel: workPage.detailsLinkLabel,
@@ -35,12 +33,14 @@ export default async function HomePage() {
         <header className="opt1-hero">
           {home.headline ? <h1 className="opt1-hero__title">{home.headline}</h1> : null}
           {home.intro ? <p className="opt1-hero__lede">{home.intro}</p> : null}
-          {(email && home.emailMeLabel) || home.seeWorkLabel ? (
+          {home.emailMeLabel || home.seeWorkLabel ? (
             <div className="opt1-hero__actions">
-              {email && home.emailMeLabel ? (
-                <Opt1SignalCtaLink href={email.href} variant="solid">
-                  {home.emailMeLabel}
-                </Opt1SignalCtaLink>
+              {home.emailMeLabel ? (
+                <HomeContactCta
+                  buttonLabel={home.emailMeLabel}
+                  modalTitle={home.contactForm.modalTitle}
+                  formLabels={home.contactForm}
+                />
               ) : null}
               {home.seeWorkLabel ? (
                 <Opt1SignalCtaLink href="/work" variant="outline">
