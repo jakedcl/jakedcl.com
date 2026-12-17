@@ -1,7 +1,7 @@
 'use client'
 
 import {usePathname, useRouter, useSearchParams} from 'next/navigation'
-import {useCallback, useMemo} from 'react'
+import {useCallback, useId, useMemo} from 'react'
 
 import type {ProjectTrait, WorkFilterLabels} from '@/lib/content'
 import {PROJECT_TRAITS, parseWorkFilterState, traitLabelFor, workFilterSearch, type WorkFilterState} from '@/lib/workFilters'
@@ -10,6 +10,7 @@ export default function WorkTraitFilters({labels}: {labels: WorkFilterLabels}) {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
+  const clientId = useId()
 
   const state = useMemo(() => parseWorkFilterState(searchParams), [searchParams])
 
@@ -42,7 +43,6 @@ export default function WorkTraitFilters({labels}: {labels: WorkFilterLabels}) {
   if (traitChoices.length === 0 && !labels.traitFilterClientWorkLabel) return null
 
   const activeTrait = state.trait
-  const clientId = 'work-filter-client'
 
   return (
     <section className="work-trait-filters" aria-label={labels.traitFilterAriaLabel || undefined}>

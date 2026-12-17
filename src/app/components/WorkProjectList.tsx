@@ -7,7 +7,6 @@ import {useMemo} from 'react'
 import type {ProjectRow, WorkFilterLabels} from '@/lib/content'
 import {filterWorkProjects, parseWorkFilterState, projectCountLine, workFilterSearch} from '@/lib/workFilters'
 
-import ProjectTraitPills from './ProjectTraitPills'
 import SanityImage from './SanityImage'
 import WorkTraitFilters from './WorkTraitFilters'
 
@@ -66,16 +65,7 @@ export default function WorkProjectList({
                 ) : (
                   <span className="work-project-list__thumb work-project-list__thumb--empty" aria-hidden />
                 )}
-                <span className="work-project-list__text">
-                  <span className="work-project-list__name">{project.name}</span>
-                  <ProjectTraitPills
-                    trait={project.trait}
-                    isClientWork={project.isClientWork}
-                    traitNote={project.traitNote}
-                    labels={filterLabels}
-                    className="work-project-list__traits"
-                  />
-                </span>
+                <span className="work-project-list__name">{project.name}</span>
               </Link>
             </li>
           )
