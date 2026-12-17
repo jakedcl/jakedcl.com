@@ -448,6 +448,53 @@ export type Home = {
   featured: FeaturedProject[]
 }
 
+export type ProjectTrait = 'business' | 'maps' | 'creative'
+
+const PROJECT_TRAITS = new Set<ProjectTrait>(['business', 'maps', 'creative'])
+
+function traitFrom(value: string | null | undefined): ProjectTrait | null {
+  const trimmed = text(value)
+  return PROJECT_TRAITS.has(trimmed as ProjectTrait) ? (trimmed as ProjectTrait) : null
+}
+
+export type WorkFilterLabels = {
+  traitFilterAllLabel: string
+  traitFilterBusinessLabel: string
+  traitFilterMapsLabel: string
+  traitFilterCreativeLabel: string
+  traitFilterClientWorkLabel: string
+  traitClientBadgeLabel: string
+  traitFilterAriaLabel: string
+  traitFilterEmptyMessage: string
+}
+
+type RawWorkFilterLabels = Raw<WorkFilterLabels>
+
+function workFilterLabelsFrom(raw: RawWorkFilterLabels | null | undefined): WorkFilterLabels {
+  const l = raw ?? {}
+  return {
+    traitFilterAllLabel: text(l.traitFilterAllLabel),
+    traitFilterBusinessLabel: text(l.traitFilterBusinessLabel),
+    traitFilterMapsLabel: text(l.traitFilterMapsLabel),
+    traitFilterCreativeLabel: text(l.traitFilterCreativeLabel),
+    traitFilterClientWorkLabel: text(l.traitFilterClientWorkLabel),
+    traitClientBadgeLabel: text(l.traitClientBadgeLabel),
+    traitFilterAriaLabel: text(l.traitFilterAriaLabel),
+    traitFilterEmptyMessage: text(l.traitFilterEmptyMessage),
+  }
+}
+
+const EMPTY_WORK_FILTER_LABELS: WorkFilterLabels = {
+  traitFilterAllLabel: '',
+  traitFilterBusinessLabel: '',
+  traitFilterMapsLabel: '',
+  traitFilterCreativeLabel: '',
+  traitFilterClientWorkLabel: '',
+  traitClientBadgeLabel: '',
+  traitFilterAriaLabel: '',
+  traitFilterEmptyMessage: '',
+}
+
 type RawProject = {
   _id: string
   name?: string | null
@@ -456,12 +503,32 @@ type RawProject = {
   featuredPitch?: string | null
   link?: string | null
   githubUrl?: string | null
+  trait?: string | null
+  isClientWork?: boolean | null
+  traitNote?: string | null
   techStack?: Array<string | null> | null
   builtWith?: Array<string | null> | null
   howItWorks?: Parameters<typeof howItWorksFrom>[0]
   photos?: RawImage[] | null
   details?: PortableTextBlock[] | null
   seo?: Raw<Seo> | null
+}
+
+function projectRowFrom(p: RawProject): ProjectRow | null {
+  const name = text(p.name)
+  if (!name) return null
+  return {
+    _id: p._id,
+    name,
+    slug: slugFrom(p.slug),
+    description: text(p.description),
+    link: safeHttpUrlAsTyped(p.link),
+    githubUrl: safeHttpUrlAsTyped(p.githubUrl),
+    photos: imagesFrom(p.photos),
+    trait: traitFrom(p.trait),
+    isClientWork: p.isClientWork === true,
+    traitNote: text(p.traitNote),
+  }
 }
 
 export async function getHome(): Promise<Home> {
@@ -541,6 +608,9 @@ export type ProjectRow = {
   link: string
   githubUrl: string
   photos: Image[]
+  trait: ProjectTrait | null
+  isClientWork: boolean
+  traitNote: string
 }
 
 export type ProjectsPage = {
@@ -553,6 +623,7 @@ export type ProjectsPage = {
   builtWithHeading: string
   howItWorksHeading: string
   detailsLinkLabel: string
+  filterLabels: WorkFilterLabels
   projects: ProjectRow[]
 }
 
@@ -568,9 +639,10 @@ export async function getProjectsPage(): Promise<ProjectsPage> {
         howItWorksHeading?: string | null
         detailsLinkLabel?: string | null
         seo?: Raw<Seo> | null
-      } | null
+      } & RawWorkFilterLabels | null
       projects?: RawProject[] | null
     }>(projectsPageQuery)
+    const filterLabels = workFilterLabelsFrom(raw.page)
     return {
       loadError: false,
       pageName: text(raw.page?.pageName),
@@ -581,17 +653,8 @@ export async function getProjectsPage(): Promise<ProjectsPage> {
       builtWithHeading: text(raw.page?.builtWithHeading),
       howItWorksHeading: text(raw.page?.howItWorksHeading),
       detailsLinkLabel: text(raw.page?.detailsLinkLabel),
-      projects: (raw.projects ?? [])
-        .map((p) => ({
-          _id: p._id,
-          name: text(p.name),
-          slug: slugFrom(p.slug),
-          description: text(p.description),
-          link: safeHttpUrlAsTyped(p.link),
-          githubUrl: safeHttpUrlAsTyped(p.githubUrl),
-          photos: imagesFrom(p.photos),
-        }))
-        .filter((p) => p.name),
+      filterLabels,
+      projects: (raw.projects ?? []).map(projectRowFrom).filter((p): p is ProjectRow => p !== null && Boolean(p.slug)),
     }
   } catch {
     return {
@@ -604,6 +667,7 @@ export async function getProjectsPage(): Promise<ProjectsPage> {
       builtWithHeading: '',
       howItWorksHeading: '',
       detailsLinkLabel: '',
+      filterLabels: EMPTY_WORK_FILTER_LABELS,
       projects: [],
     }
   }
@@ -622,6 +686,7 @@ export type ProjectPageLabels = {
   builtWithHeading: string
   howItWorksHeading: string
   detailsLinkLabel: string
+  filterLabels: WorkFilterLabels
 }
 
 export type ProjectDetail = {
@@ -630,6 +695,9 @@ export type ProjectDetail = {
   description: string
   link: string
   githubUrl: string
+  trait: ProjectTrait | null
+  isClientWork: boolean
+  traitNote: string
   builtWith: StackIconRef[]
   howItWorks: HowItWorksStep[]
   photos: Image[]
@@ -652,12 +720,15 @@ const EMPTY_PROJECT_LABELS: ProjectPageLabels = {
   builtWithHeading: '',
   howItWorksHeading: '',
   detailsLinkLabel: '',
+  filterLabels: EMPTY_WORK_FILTER_LABELS,
 }
+
+type RawProjectPageDoc = Omit<Raw<ProjectPageLabels>, 'filterLabels'> & RawWorkFilterLabels
 
 export async function getProjectPage(slug: string): Promise<ProjectPage> {
   try {
     const raw = await sanityFetch<{
-      page?: Raw<ProjectPageLabels> | null
+      page?: RawProjectPageDoc | null
       stackCatalog?: Parameters<typeof stackItemsFrom>[0]
       project?: RawProject | null
     }>(projectPageQuery, {slug})
@@ -675,6 +746,7 @@ export async function getProjectPage(slug: string): Promise<ProjectPage> {
       builtWithHeading: text(l.builtWithHeading),
       howItWorksHeading: text(l.howItWorksHeading),
       detailsLinkLabel: text(l.detailsLinkLabel),
+      filterLabels: workFilterLabelsFrom(l),
     }
     const p = raw.project
     const name = text(p?.name)
@@ -691,6 +763,9 @@ export async function getProjectPage(slug: string): Promise<ProjectPage> {
         description: text(p.description),
         link: safeHttpUrlAsTyped(p.link),
         githubUrl: safeHttpUrlAsTyped(p.githubUrl),
+        trait: traitFrom(p.trait),
+        isClientWork: p.isClientWork === true,
+        traitNote: text(p.traitNote),
         builtWith: resolveProjectTech(texts(p.techStack), texts(p.builtWith), stackCatalog),
         howItWorks: howItWorksFrom(p.howItWorks),
         photos: imagesFrom(p.photos),

@@ -1,4 +1,5 @@
 import {notFound} from 'next/navigation'
+import {Suspense} from 'react'
 
 import LoadError, {WORK_LOAD_ERROR} from '@/app/components/LoadError'
 import WorkDesktopRedirect from '@/app/components/WorkDesktopRedirect'
@@ -23,11 +24,13 @@ export default async function ProjectsPage() {
   }
   if (!page.pageName) notFound()
 
-  const first = page.projects.find((p) => p.slug)
-
   return (
     <div className="work-detail-inner work-index-mobile">
-      {first ? <WorkDesktopRedirect firstSlug={first.slug} /> : null}
+      {page.projects.length > 0 ? (
+        <Suspense fallback={null}>
+          <WorkDesktopRedirect projects={page.projects} />
+        </Suspense>
+      ) : null}
       {site.loadError ? <LoadError>{WORK_LOAD_ERROR}</LoadError> : null}
     </div>
   )

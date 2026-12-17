@@ -2,6 +2,7 @@ import type {Metadata} from 'next'
 import {notFound} from 'next/navigation'
 
 import BuiltWithPills from '@/app/components/BuiltWithPills'
+import ProjectTraitPills from '@/app/components/ProjectTraitPills'
 import FlowDiagram from '@/app/components/FlowDiagram'
 import LoadError, {WORK_LOAD_ERROR} from '@/app/components/LoadError'
 import ProjectDetails from '@/app/components/ProjectDetails'
@@ -62,6 +63,14 @@ export default async function ProjectPage({params}: Params) {
       ) : null}
 
       <h1 className="work-project-page__title">{project.name}</h1>
+
+      <ProjectTraitPills
+        trait={project.trait}
+        isClientWork={project.isClientWork}
+        traitNote={project.traitNote}
+        labels={labels.filterLabels}
+        className="work-project-page__traits"
+      />
 
       {project.description ? <p className="work-project-page__desc">{project.description}</p> : null}
 

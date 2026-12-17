@@ -80,6 +80,17 @@ export const homeQuery = defineQuery(`*[_id == "homePage"][0]{
   }
 }`)
 
+const workFilterLabels = `traitFilterAllLabel,
+    traitFilterBusinessLabel,
+    traitFilterMapsLabel,
+    traitFilterCreativeLabel,
+    traitFilterClientWorkLabel,
+    traitClientBadgeLabel,
+    traitFilterAriaLabel,
+    traitFilterEmptyMessage`
+
+const projectTraits = `trait, isClientWork, traitNote`
+
 export const projectsPageQuery = defineQuery(`{
   "page": *[_id == "projectsPage"][0]{
     pageName,
@@ -89,6 +100,7 @@ export const projectsPageQuery = defineQuery(`{
     builtWithHeading,
     howItWorksHeading,
     detailsLinkLabel,
+    ${workFilterLabels},
     ${seo}
   },
   "projects": *[_type == "project"] | order(orderRank asc){
@@ -98,6 +110,7 @@ export const projectsPageQuery = defineQuery(`{
     description,
     link,
     githubUrl,
+    ${projectTraits},
     ${photos}
   }
 }`)
@@ -116,7 +129,8 @@ export const projectPageQuery = defineQuery(`{
     projectCountLabel,
     builtWithHeading,
     howItWorksHeading,
-    detailsLinkLabel
+    detailsLinkLabel,
+    ${workFilterLabels}
   },
   "stackCatalog": *[_id == "skillsPage"][0].stackItems[]{ _key, name, iconSlug },
   "project": *[_type == "project" && slug.current == $slug][0]{
@@ -126,6 +140,7 @@ export const projectPageQuery = defineQuery(`{
     description,
     link,
     githubUrl,
+    ${projectTraits},
     techStack,
     builtWith,
     ${howItWorks},

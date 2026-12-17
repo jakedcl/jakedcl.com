@@ -2046,6 +2046,14 @@ body.sidebar-menu-open .mobile-topbar > .mobile-menu-btn {
   min-width: 0;
 }
 
+.work-e2e-fixture .work-project-list {
+  display: block;
+  flex: 1;
+  width: 100%;
+  max-width: 24rem;
+  margin: 0 auto;
+}
+
 .work-project-list {
   display: none;
 }
@@ -2094,10 +2102,80 @@ body.sidebar-menu-open .mobile-topbar > .mobile-menu-btn {
   padding: 0 1.2rem 0.15rem;
 }
 
+.work-trait-filters {
+  padding: 0 1.2rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.work-trait-filters__traits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.work-trait-filters__btn {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.28rem 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  background: color-mix(in srgb, var(--cream) 92%, var(--background));
+  color: color-mix(in srgb, var(--ink) 78%, transparent);
+  cursor: pointer;
+  line-height: 1.2;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.work-trait-filters__btn:hover {
+  border-color: color-mix(in srgb, var(--ink) 28%, transparent);
+  color: var(--ink);
+}
+
+.work-trait-filters__btn--on {
+  background: color-mix(in srgb, var(--signal-yellow) 32%, var(--cream));
+  border-color: color-mix(in srgb, var(--signal-yellow) 55%, var(--ink));
+  color: var(--ink);
+}
+
+.work-trait-filters__client {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: color-mix(in srgb, var(--ink) 72%, transparent);
+  cursor: pointer;
+  user-select: none;
+}
+
+.work-trait-filters__check {
+  width: 0.85rem;
+  height: 0.85rem;
+  accent-color: var(--ink);
+  margin: 0;
+}
+
 .work-project-list__count {
   padding: 0 1.2rem 0.85rem;
   font-size: 0.88rem;
   color: color-mix(in srgb, var(--ink) 55%, transparent);
+}
+
+.work-project-list__empty {
+  padding: 0 1.2rem 0.65rem;
+  font-size: 0.82rem;
+  font-family: var(--font-mono);
+  line-height: 1.45;
+  color: color-mix(in srgb, var(--ink) 58%, transparent);
 }
 
 .work-project-list__items {
@@ -2108,7 +2186,7 @@ body.sidebar-menu-open .mobile-topbar > .mobile-menu-btn {
 
 .work-project-list__link {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.65rem;
   padding: 0.45rem 1.2rem 0.45rem 1rem;
   border-left: 4px solid transparent;
@@ -2116,6 +2194,47 @@ body.sidebar-menu-open .mobile-topbar > .mobile-menu-btn {
   color: var(--ink);
   font-size: 0.92rem;
   font-weight: 500;
+}
+
+.work-project-list__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  min-width: 0;
+}
+
+.work-project-list__name {
+  line-height: 1.25;
+}
+
+.work-trait-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.work-trait-pills__pill {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  line-height: 1.15;
+  padding: 0.14rem 0.38rem;
+  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  background: color-mix(in srgb, var(--cream) 94%, var(--background));
+  color: color-mix(in srgb, var(--ink) 65%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--cream) 40%, transparent);
+}
+
+.work-trait-pills__pill--client {
+  border-color: color-mix(in srgb, var(--signal-blue) 35%, transparent);
+  color: color-mix(in srgb, var(--signal-blue) 88%, var(--ink));
+}
+
+.work-project-page__traits {
+  display: flex;
+  margin-top: 0.45rem;
 }
 
 .work-project-list__link--on {
