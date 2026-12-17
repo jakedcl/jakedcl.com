@@ -48,6 +48,34 @@ export const projectType = defineType({
       validation: (rule) => rule.uri({scheme: ['http', 'https']}),
     }),
     defineField({
+      name: 'trait',
+      title: 'Trait',
+      type: 'string',
+      description: 'Powers the trait pill and Work page filters (Business, Maps, or Creative).',
+      options: {
+        list: [
+          {title: 'Business', value: 'business'},
+          {title: 'Maps', value: 'maps'},
+          {title: 'Creative', value: 'creative'},
+        ],
+        layout: 'radio',
+      },
+    }),
+    defineField({
+      name: 'isClientWork',
+      title: 'Client work',
+      type: 'boolean',
+      initialValue: false,
+      description: 'On: shows the Client badge and matches the Client work filter on /work.',
+    }),
+    defineField({
+      name: 'traitNote',
+      title: 'Trait note (optional)',
+      type: 'string',
+      description: 'Short extra label on the trait pill, e.g. Charity.',
+      validation: (rule) => rule.max(32),
+    }),
+    defineField({
       name: 'featured',
       title: 'Featured on homepage',
       type: 'boolean',
