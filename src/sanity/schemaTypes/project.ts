@@ -112,6 +112,13 @@ export const projectType = defineType({
       'The longer write-up on the work item\'s own page, under the screenshots. Use headings, bullet or numbered lists, bold, italic, and links.',
     ),
     defineField({
+      name: 'demo',
+      title: 'Live demo',
+      type: 'projectDemo',
+      description:
+        'Optional clip, embed, or live widget between the Visit/GitHub buttons and How it works on this work page.',
+    }),
+    defineField({
       name: 'seo',
       title: 'Search & sharing for this work page',
       type: 'pageSeo',

@@ -1,5 +1,6 @@
 import type {PortableTextBlock} from 'next-sanity'
 
+import {projectDemoFrom, type ProjectDemo} from '@/lib/projectDemo'
 import {resolveProjectTech, stripTrailingBuiltWithDetails} from '@/lib/projectTech'
 import {
   safeAbsoluteHttpUrl,
@@ -461,6 +462,7 @@ type RawProject = {
   howItWorks?: Parameters<typeof howItWorksFrom>[0]
   photos?: RawImage[] | null
   details?: PortableTextBlock[] | null
+  demo?: Parameters<typeof projectDemoFrom>[0]
   seo?: Raw<Seo> | null
 }
 
@@ -634,6 +636,7 @@ export type ProjectDetail = {
   howItWorks: HowItWorksStep[]
   photos: Image[]
   details: PortableTextBlock[]
+  demo: ProjectDemo | null
   seo: Seo
 }
 
@@ -695,6 +698,7 @@ export async function getProjectPage(slug: string): Promise<ProjectPage> {
         howItWorks: howItWorksFrom(p.howItWorks),
         photos: imagesFrom(p.photos),
         details,
+        demo: projectDemoFrom(p.demo ?? null),
         seo: seoFrom(p.seo),
       },
     }

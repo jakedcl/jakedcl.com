@@ -33,6 +33,30 @@ const seo = `seo{ title, description, shareTitle, shareDescription }`
 
 const howItWorks = `howItWorks[]{ _key, title, body, iconSlug, accent }`
 
+const projectDemo = `demo{
+  enabled,
+  kind,
+  heading,
+  body,
+  ctaLabel,
+  ctaUrl,
+  "clipUrl": clip.asset->url,
+  "clipMime": clip.asset->mimeType,
+  poster{ alt, caption, "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height },
+  embedUrl,
+  embedHeight,
+  embedTitle,
+  embedInteractLabel,
+  widget,
+  dataUrl,
+  stopId,
+  caption,
+  fallbackImage{ alt, caption, "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height },
+  loadingLabel,
+  errorLabel,
+  emptyLabel
+}`
+
 const stackItems = `stackItems[]{ _key, name, iconSlug, roleLabel, section }`
 
 const sidebarStack = `"sidebarStack": *[_id == "skillsPage"][0].stackItems[section == "main"]{ _key, name, iconSlug }`
@@ -131,6 +155,7 @@ export const projectPageQuery = defineQuery(`{
     ${howItWorks},
     ${photos},
     details${richTextWithLists},
+    ${projectDemo},
     ${seo}
   }
 }`)
