@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
 import { getSite } from "@/lib/content";
@@ -11,10 +13,23 @@ export const size = {
 
 export const contentType = "image/png";
 
+const geistSansBoldPath = join(
+  process.cwd(),
+  "node_modules/geist/dist/fonts/geist-sans/Geist-Bold.ttf",
+);
+const geistSansRegularPath = join(
+  process.cwd(),
+  "node_modules/geist/dist/fonts/geist-sans/Geist-Regular.ttf",
+);
+
 // Card text comes from Studio: Site-wide > Big title, and Search & sharing > Generated preview card.
 // The first word of the title is ink, the rest are yellow.
 export default async function OpenGraphImage() {
   const c = await getSite();
+  const [geistSansBold, geistSansRegular] = await Promise.all([
+    readFile(geistSansBoldPath),
+    readFile(geistSansRegularPath),
+  ]);
   const words = c.bigTitle.split(/\s+/).filter(Boolean);
   const wordStyle = {
     fontSize: 140,
@@ -34,7 +49,7 @@ export default async function OpenGraphImage() {
           padding: "56px 64px",
           background: "#f6f3ec",
           color: "#0a0a0a",
-          fontFamily: "Helvetica Neue, Helvetica, Arial, sans-serif",
+          fontFamily: "GeistSans",
         }}
       >
         <div
@@ -70,6 +85,22 @@ export default async function OpenGraphImage() {
         </div>
       </div>
     ),
-    size,
+    {
+      ...size,
+      fonts: [
+        {
+          name: "GeistSans",
+          data: geistSansRegular,
+          style: "normal",
+          weight: 400,
+        },
+        {
+          name: "GeistSans",
+          data: geistSansBold,
+          style: "normal",
+          weight: 800,
+        },
+      ],
+    },
   );
 }

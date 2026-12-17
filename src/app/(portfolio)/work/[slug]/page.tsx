@@ -7,8 +7,10 @@ import FlowDiagram from '@/app/components/FlowDiagram'
 import LoadError, {WORK_LOAD_ERROR} from '@/app/components/LoadError'
 import ProjectDetails from '@/app/components/ProjectDetails'
 import ProjectGallery from '@/app/components/ProjectGallery'
+import DemoEmbed from '@/app/components/DemoEmbed'
 import ProjectPageActions from '@/app/components/ProjectPageActions'
 import {getProjectPage, getProjectSlugs, getSite} from '@/lib/content'
+import {devProjectDemoForSlug} from '@/lib/projectDemoDevFixture'
 import {projectExternalActions} from '@/lib/projectExternalActions'
 import {pageMetadata} from '@/lib/metadata'
 
@@ -42,6 +44,7 @@ export default async function ProjectPage({params}: Params) {
   if (!project || !labels.pageName) notFound()
 
   const {visit: visitLink, github: sourceLink} = projectExternalActions(project, labels)
+  const demo = project.demo ?? devProjectDemoForSlug(project.slug)
 
   return (
     <article className="work-detail-inner work-project-page">
@@ -89,6 +92,8 @@ export default async function ProjectPage({params}: Params) {
         github={sourceLink}
         newTabNote={site.newTabNote}
       />
+
+      {demo ? <DemoEmbed demo={demo} /> : null}
 
       {project.howItWorks.length > 0 ? (
         <section className="work-project-page__block">

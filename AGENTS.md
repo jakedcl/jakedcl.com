@@ -54,7 +54,7 @@ Menu colors and order (`src/lib/sections.ts`), sidebar rotating nav bars (Work M
 
 Cream paper stage (`#f6f3ec` / `--background`), ink, signal yellow/blue/red/green, paper grain. Text-first page. Tokens in `src/app/globals.css`.
 
-Fonts (`src/app/layout.tsx`): Syne (display — never remove), Bricolage Grotesque (shape), IBM Plex Mono (utility), Helvetica (body).
+Fonts (`src/app/layout.tsx`): Geist Sans (site sans, display, shape via CSS tokens), Geist Mono (utility/mono). `/lab` static pieces keep their own stack in `public/lab/lib/shared.css`.
 
 ## Code map
 
