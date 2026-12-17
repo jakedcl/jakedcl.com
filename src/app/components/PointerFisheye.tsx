@@ -1,26 +1,20 @@
 'use client'
 
 import { useEffect, useId, useRef } from 'react'
-import { usePathname } from 'next/navigation'
 
 import {
   POINTER_FISHEYE_DISP_SCALE,
   startPointerFisheye,
 } from '@/lib/pointerFisheye'
 
-function isExcludedPath(pathname: string): boolean {
-  return pathname.startsWith('/studio') || pathname.startsWith('/admin')
-}
-
+/** Mounted only from `(portfolio)/layout`; keep the warp engine alive across client navigations. */
 export default function PointerFisheye() {
-  const pathname = usePathname()
   const reactId = useId()
   const filterId = `pointer-fisheye-${reactId.replace(/:/g, '')}`
   const svgRef = useRef<SVGSVGElement>(null)
   const dispCanvasRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
-    if (isExcludedPath(pathname)) return
     const svg = svgRef.current
     const dispCanvas = dispCanvasRef.current
     if (!svg || !dispCanvas) return
@@ -54,9 +48,7 @@ export default function PointerFisheye() {
       fineMq,
       reduceMq,
     })
-  }, [pathname, filterId])
-
-  if (isExcludedPath(pathname)) return null
+  }, [filterId])
 
   return (
     <>
