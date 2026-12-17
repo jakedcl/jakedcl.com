@@ -89,6 +89,10 @@ export const siteQuery = defineQuery(`{
 
 export const homeQuery = defineQuery(`*[_id == "homePage"][0]{
   headline, intro, bio${richText}, emailMeLabel, seeWorkLabel,
+  contactForm{
+    modalTitle, nameLabel, emailLabel, messageLabel,
+    sendLabel, successMessage, errorMessage, closeLabel
+  },
   mainStackHeading, stackPageLinkLabel, workExplainedHeading, allProjectsLinkLabel,
   "mainStack": *[_id == "skillsPage"][0].stackItems[section == "main"]{ _key, name, iconSlug },
   "featured": *[_type == "project" && featured == true && defined(slug.current)] | order(orderRank asc){

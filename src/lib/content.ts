@@ -1,5 +1,6 @@
 import type {PortableTextBlock} from 'next-sanity'
 
+import {contactFormLabelsFrom, type ContactFormLabels} from '@/lib/contactFormDefaults'
 import {projectDemoFrom, type ProjectDemo} from '@/lib/projectDemo'
 import {resolveProjectTech, stripTrailingBuiltWithDetails} from '@/lib/projectTech'
 import {
@@ -440,6 +441,7 @@ export type Home = {
   headline: string
   intro: string
   emailMeLabel: string
+  contactForm: ContactFormLabels
   seeWorkLabel: string
   mainStackHeading: string
   stackPageLinkLabel: string
@@ -540,6 +542,7 @@ export async function getHome(): Promise<Home> {
       intro?: string | null
       bio?: PortableTextBlock[] | null
       emailMeLabel?: string | null
+      contactForm?: Parameters<typeof contactFormLabelsFrom>[0]
       seeWorkLabel?: string | null
       mainStackHeading?: string | null
       stackPageLinkLabel?: string | null
@@ -577,6 +580,7 @@ export async function getHome(): Promise<Home> {
       headline,
       intro,
       emailMeLabel: text(raw?.emailMeLabel),
+      contactForm: contactFormLabelsFrom(raw?.contactForm, text),
       seeWorkLabel: text(raw?.seeWorkLabel),
       mainStackHeading: text(raw?.mainStackHeading),
       stackPageLinkLabel: text(raw?.stackPageLinkLabel),
@@ -591,6 +595,7 @@ export async function getHome(): Promise<Home> {
       headline: '',
       intro: '',
       emailMeLabel: '',
+      contactForm: contactFormLabelsFrom(null, () => ''),
       seeWorkLabel: '',
       mainStackHeading: '',
       stackPageLinkLabel: '',

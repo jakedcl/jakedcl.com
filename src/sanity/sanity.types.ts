@@ -452,6 +452,7 @@ export type HomePage = {
   headline?: string;
   intro?: string;
   emailMeLabel?: string;
+  contactForm?: ContactForm;
   seeWorkLabel?: string;
   mainStackHeading?: string;
   stackPageLinkLabel?: string;
@@ -477,6 +478,18 @@ export type HomePage = {
   }>;
   featureLabel?: string;
   seo?: PageSeo;
+};
+
+export type ContactForm = {
+  _type: "contactForm";
+  modalTitle?: string;
+  nameLabel?: string;
+  emailLabel?: string;
+  messageLabel?: string;
+  sendLabel?: string;
+  successMessage?: string;
+  errorMessage?: string;
+  closeLabel?: string;
 };
 
 export type SiteGlobals = {
@@ -709,6 +722,7 @@ export type AllSanitySchemaTypes =
   | ExperiencePage
   | ProjectsPage
   | HomePage
+  | ContactForm
   | SiteGlobals
   | RedirectRule
   | CaseStudyStep
@@ -873,7 +887,7 @@ export type SiteQueryResult = {
 
 // Source: src/sanity/lib/queries.ts
 // Variable: homeQuery
-// Query: *[_id == "homePage"][0]{  headline, intro, bio[]{  _key,  _type,  style,  children[]{ _key, _type, marks, text },  markDefs[]{ _key, _type, href }}, emailMeLabel, seeWorkLabel,  mainStackHeading, stackPageLinkLabel, workExplainedHeading, allProjectsLinkLabel,  "mainStack": *[_id == "skillsPage"][0].stackItems[section == "main"]{ _key, name, iconSlug },  "featured": *[_type == "project" && featured == true && defined(slug.current)] | order(orderRank asc){    _id,    name,    "slug": slug.current,    description,    featuredPitch,    link,    githubUrl,    "photos": photos[defined(asset)]{  alt,  caption,  "url": asset->url,  "width": asset->metadata.dimensions.width,  "height": asset->metadata.dimensions.height,  "hotspot": hotspot{ x, y }},    howItWorks[]{ _key, title, body, iconSlug, accent }  }}
+// Query: *[_id == "homePage"][0]{  headline, intro, bio[]{  _key,  _type,  style,  children[]{ _key, _type, marks, text },  markDefs[]{ _key, _type, href }}, emailMeLabel, seeWorkLabel,  contactForm{    modalTitle, nameLabel, emailLabel, messageLabel,    sendLabel, successMessage, errorMessage, closeLabel  },  mainStackHeading, stackPageLinkLabel, workExplainedHeading, allProjectsLinkLabel,  "mainStack": *[_id == "skillsPage"][0].stackItems[section == "main"]{ _key, name, iconSlug },  "featured": *[_type == "project" && featured == true && defined(slug.current)] | order(orderRank asc){    _id,    name,    "slug": slug.current,    description,    featuredPitch,    link,    githubUrl,    "photos": photos[defined(asset)]{  alt,  caption,  "url": asset->url,  "width": asset->metadata.dimensions.width,  "height": asset->metadata.dimensions.height,  "hotspot": hotspot{ x, y }},    howItWorks[]{ _key, title, body, iconSlug, accent }  }}
 export type HomeQueryResult =
   | {
       headline: null;
@@ -881,6 +895,7 @@ export type HomeQueryResult =
       bio: null;
       emailMeLabel: null;
       seeWorkLabel: null;
+      contactForm: null;
       mainStackHeading: null;
       stackPageLinkLabel: null;
       workExplainedHeading: null;
@@ -924,6 +939,7 @@ export type HomeQueryResult =
       bio: null;
       emailMeLabel: null;
       seeWorkLabel: null;
+      contactForm: null;
       mainStackHeading: string | null;
       stackPageLinkLabel: null;
       workExplainedHeading: null;
@@ -967,6 +983,7 @@ export type HomeQueryResult =
       bio: null;
       emailMeLabel: null;
       seeWorkLabel: null;
+      contactForm: null;
       mainStackHeading: null;
       stackPageLinkLabel: null;
       workExplainedHeading: null;
@@ -1025,6 +1042,16 @@ export type HomeQueryResult =
       }> | null;
       emailMeLabel: string | null;
       seeWorkLabel: string | null;
+      contactForm: {
+        modalTitle: string | null;
+        nameLabel: string | null;
+        emailLabel: string | null;
+        messageLabel: string | null;
+        sendLabel: string | null;
+        successMessage: string | null;
+        errorMessage: string | null;
+        closeLabel: string | null;
+      } | null;
       mainStackHeading: string | null;
       stackPageLinkLabel: string | null;
       workExplainedHeading: string | null;
@@ -2003,7 +2030,7 @@ export type PathLookupQueryResult = {
 declare global {
   interface SanityQueries {
     '{\n  "globals": *[_id == "siteGlobals"][0]{\n    bigTitle, name, tagline, footerLinks[]{ _key, label, href }, newTabNote, navAriaLabel,\n    overviewNavLabel, stackNavLabel, mainStackSidebarLabel, contactSidebarLabel, availabilityLine,\n    menuOpenLabel, menuCloseLabel,\n    notFoundTitle, notFoundBody, notFoundLinkLabel, notFoundHint\n  },\n  "nav": {\n    "projects": *[_id == "projectsPage"][0].pageName,\n    "stack": *[_id == "skillsPage"][0].pageName,\n    "about": *[_id == "aboutPage"][0].pageName\n  },\n  "sidebarStack": *[_id == "skillsPage"][0].stackItems[section == "main"]{ _key, name, iconSlug },\n  "photosNav": *[_id == "photosPage"][0]{\n    "label": select(showInMenu == true => pageName, null)\n  },\n  "seo": *[_id == "seoSettings"][0]{\n    siteUrl, allowIndexing, hiddenPaths, personSummary, keywords, author, category,\n    siteName, "shareImage": shareImage{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n}, shareImageAlt,\n    cardTopLine, cardGreenWord, cardBottomLine,\n    appName, appShortName, appDescription\n  },\n  "homeSeo": *[_id == "homePage"][0].seo{ title, description, shareTitle, shareDescription }\n}': SiteQueryResult;
-    '*[_id == "homePage"][0]{\n  headline, intro, bio[]{\n  _key,\n  _type,\n  style,\n  children[]{ _key, _type, marks, text },\n  markDefs[]{ _key, _type, href }\n}, emailMeLabel, seeWorkLabel,\n  mainStackHeading, stackPageLinkLabel, workExplainedHeading, allProjectsLinkLabel,\n  "mainStack": *[_id == "skillsPage"][0].stackItems[section == "main"]{ _key, name, iconSlug },\n  "featured": *[_type == "project" && featured == true && defined(slug.current)] | order(orderRank asc){\n    _id,\n    name,\n    "slug": slug.current,\n    description,\n    featuredPitch,\n    link,\n    githubUrl,\n    "photos": photos[defined(asset)]{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n},\n    howItWorks[]{ _key, title, body, iconSlug, accent }\n  }\n}': HomeQueryResult;
+    '*[_id == "homePage"][0]{\n  headline, intro, bio[]{\n  _key,\n  _type,\n  style,\n  children[]{ _key, _type, marks, text },\n  markDefs[]{ _key, _type, href }\n}, emailMeLabel, seeWorkLabel,\n  contactForm{\n    modalTitle, nameLabel, emailLabel, messageLabel,\n    sendLabel, successMessage, errorMessage, closeLabel\n  },\n  mainStackHeading, stackPageLinkLabel, workExplainedHeading, allProjectsLinkLabel,\n  "mainStack": *[_id == "skillsPage"][0].stackItems[section == "main"]{ _key, name, iconSlug },\n  "featured": *[_type == "project" && featured == true && defined(slug.current)] | order(orderRank asc){\n    _id,\n    name,\n    "slug": slug.current,\n    description,\n    featuredPitch,\n    link,\n    githubUrl,\n    "photos": photos[defined(asset)]{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n},\n    howItWorks[]{ _key, title, body, iconSlug, accent }\n  }\n}': HomeQueryResult;
     '{\n  "page": *[_id == "projectsPage"][0]{\n    pageName,\n    visitSiteLabel,\n    sourceLabel,\n    projectCountLabel,\n    builtWithHeading,\n    howItWorksHeading,\n    detailsLinkLabel,\n    traitFilterAllLabel,\n    traitFilterBusinessLabel,\n    traitFilterMapsLabel,\n    traitFilterCreativeLabel,\n    traitFilterClientWorkLabel,\n    traitClientBadgeLabel,\n    traitFilterAriaLabel,\n    traitFilterEmptyMessage,\n    seo{ title, description, shareTitle, shareDescription }\n  },\n  "projects": *[_type == "project"] | order(orderRank asc){\n    _id,\n    name,\n    "slug": slug.current,\n    description,\n    link,\n    githubUrl,\n    trait, isClientWork, traitNote,\n    "photos": photos[defined(asset)]{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n}\n  }\n}': ProjectsPageQueryResult;
     '{\n  "page": *[_id == "projectsPage"][0]{\n    pageName,\n    visitSiteLabel,\n    sourceLabel,\n    galleryAriaLabel,\n    openPhotoLabel,\n    previousPhotoLabel,\n    nextPhotoLabel,\n    closePhotoLabel,\n    projectCountLabel,\n    builtWithHeading,\n    howItWorksHeading,\n    detailsLinkLabel,\n    traitFilterAllLabel,\n    traitFilterBusinessLabel,\n    traitFilterMapsLabel,\n    traitFilterCreativeLabel,\n    traitFilterClientWorkLabel,\n    traitClientBadgeLabel,\n    traitFilterAriaLabel,\n    traitFilterEmptyMessage\n  },\n  "stackCatalog": *[_id == "skillsPage"][0].stackItems[]{ _key, name, iconSlug },\n  "project": *[_type == "project" && slug.current == $slug][0]{\n    _id,\n    name,\n    "slug": slug.current,\n    description,\n    link,\n    githubUrl,\n    trait, isClientWork, traitNote,\n    techStack,\n    builtWith,\n    howItWorks[]{ _key, title, body, iconSlug, accent },\n    "photos": photos[defined(asset)]{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n},\n    details[]{\n  _key,\n  _type,\n  style,\n  listItem,\n  level,\n  children[]{ _key, _type, marks, text },\n  markDefs[]{ _key, _type, href }\n},\n    demo{\n  enabled,\n  kind,\n  heading,\n  body,\n  ctaLabel,\n  ctaUrl,\n  "clipUrl": clip.asset->url,\n  "clipMime": clip.asset->mimeType,\n  poster{ alt, caption, "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height },\n  embedUrl,\n  embedHeight,\n  embedTitle,\n  embedInteractLabel,\n  widget,\n  dataUrl,\n  stopId,\n  caption,\n  fallbackImage{ alt, caption, "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height },\n  loadingLabel,\n  errorLabel,\n  emptyLabel\n},\n    seo{ title, description, shareTitle, shareDescription }\n  }\n}': ProjectPageQueryResult;
     '*[_type == "project" && defined(slug.current)] | order(orderRank asc).slug.current': ProjectSlugsQueryResult;
