@@ -1,6 +1,6 @@
 import {NextResponse} from 'next/server'
-import {Resend} from 'resend'
 
+import {readContactEmailConfig, sendContactEmailViaCloudflare} from '@/lib/cloudflareContactEmail'
 import {clientIpFromHeaders, checkContactRateLimit} from '@/lib/contactRateLimit'
 import {isHoneypotTripped, validateContactForm} from '@/lib/contactFormValidation'
 
@@ -49,34 +49,16 @@ export async function POST(request: Request) {
     return NextResponse.json({ok: false, error: 'validation', fieldErrors}, {status: 400})
   }
 
-  const apiKey = process.env.RESEND_API_KEY
-  const to = process.env.CONTACT_TO_EMAIL || 'jake@dcldev.com'
-  const from = process.env.CONTACT_FROM_EMAIL
-
-  if (!apiKey || !from) {
-    console.error('contact: missing RESEND_API_KEY or CONTACT_FROM_EMAIL')
+  const emailConfig = readContactEmailConfig()
+  if (!emailConfig) {
+    console.error(
+      'contact: missing CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_EMAIL_API_TOKEN, or CONTACT_FROM_EMAIL',
+    )
     return NextResponse.json({ok: false, error: 'misconfigured'}, {status: 503})
   }
 
-  const resend = new Resend(apiKey)
-  const subject = `Portfolio contact from ${input.name.trim()}`
-  const text = [
-    `Name: ${input.name.trim()}`,
-    `Email: ${input.email.trim()}`,
-    '',
-    input.message.trim(),
-  ].join('\n')
-
-  const {error} = await resend.emails.send({
-    from,
-    to: [to],
-    replyTo: input.email.trim(),
-    subject,
-    text,
-  })
-
-  if (error) {
-    console.error('contact: resend error', error)
+  const send = await sendContactEmailViaCloudflare(emailConfig, input)
+  if (!send.ok) {
     return NextResponse.json({ok: false, error: 'send_failed'}, {status: 502})
   }
 
