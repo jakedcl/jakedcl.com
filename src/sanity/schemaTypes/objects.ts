@@ -1,5 +1,7 @@
 import {defineArrayMember, defineField, defineType} from 'sanity'
 
+import {projectDemoType} from './projectDemo'
+
 /** Rich text used for bios: paragraphs with bold, italic, and links. */
 export function richTextField(name: string, title: string, description: string) {
   return defineField({
@@ -486,4 +488,5 @@ export const objectTypes = [
   caseStudyFactType,
   caseStudyStepType,
   contactFormType,
+  projectDemoType,
 ]

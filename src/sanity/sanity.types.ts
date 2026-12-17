@@ -212,6 +212,7 @@ export type Project = {
     _type: "block";
     _key: string;
   }>;
+  demo?: ProjectDemo;
   seo?: PageSeo;
   orderRank?: string;
 };
@@ -222,6 +223,55 @@ export type PageSeo = {
   description?: string;
   shareTitle?: string;
   shareDescription?: string;
+};
+
+export type SanityFileAssetReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "sanity.fileAsset";
+};
+
+export type ProjectDemo = {
+  _type: "projectDemo";
+  enabled?: boolean;
+  kind?: "clip" | "iframe" | "liveWidget";
+  heading?: string;
+  body?: string;
+  ctaLabel?: string;
+  ctaUrl?: string;
+  clip?: {
+    asset?: SanityFileAssetReference;
+    media?: unknown;
+    _type: "file";
+  };
+  poster?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    _type: "image";
+  };
+  embedUrl?: string;
+  embedHeight?: number;
+  embedTitle?: string;
+  embedInteractLabel?: string;
+  widget?: "statenArrivals";
+  dataUrl?: string;
+  stopId?: string;
+  caption?: string;
+  fallbackImage?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    _type: "image";
+  };
+  loadingLabel?: string;
+  errorLabel?: string;
+  emptyLabel?: string;
 };
 
 export type Slug = {
@@ -639,6 +689,8 @@ export type AllSanitySchemaTypes =
   | LabeledLink
   | Project
   | PageSeo
+  | SanityFileAssetReference
+  | ProjectDemo
   | Slug
   | PhotosPage
   | AboutPage
@@ -1085,7 +1137,7 @@ export type ProjectsPageQueryResult = {
 
 // Source: src/sanity/lib/queries.ts
 // Variable: projectPageQuery
-// Query: {  "page": *[_id == "projectsPage"][0]{    pageName,    visitSiteLabel,    sourceLabel,    galleryAriaLabel,    openPhotoLabel,    previousPhotoLabel,    nextPhotoLabel,    closePhotoLabel,    projectCountLabel,    builtWithHeading,    howItWorksHeading,    detailsLinkLabel  },  "stackCatalog": *[_id == "skillsPage"][0].stackItems[]{ _key, name, iconSlug },  "project": *[_type == "project" && slug.current == $slug][0]{    _id,    name,    "slug": slug.current,    description,    link,    githubUrl,    techStack,    builtWith,    howItWorks[]{ _key, title, body, iconSlug, accent },    "photos": photos[defined(asset)]{  alt,  caption,  "url": asset->url,  "width": asset->metadata.dimensions.width,  "height": asset->metadata.dimensions.height,  "hotspot": hotspot{ x, y }},    details[]{  _key,  _type,  style,  listItem,  level,  children[]{ _key, _type, marks, text },  markDefs[]{ _key, _type, href }},    seo{ title, description, shareTitle, shareDescription }  }}
+// Query: {  "page": *[_id == "projectsPage"][0]{    pageName,    visitSiteLabel,    sourceLabel,    galleryAriaLabel,    openPhotoLabel,    previousPhotoLabel,    nextPhotoLabel,    closePhotoLabel,    projectCountLabel,    builtWithHeading,    howItWorksHeading,    detailsLinkLabel  },  "stackCatalog": *[_id == "skillsPage"][0].stackItems[]{ _key, name, iconSlug },  "project": *[_type == "project" && slug.current == $slug][0]{    _id,    name,    "slug": slug.current,    description,    link,    githubUrl,    techStack,    builtWith,    howItWorks[]{ _key, title, body, iconSlug, accent },    "photos": photos[defined(asset)]{  alt,  caption,  "url": asset->url,  "width": asset->metadata.dimensions.width,  "height": asset->metadata.dimensions.height,  "hotspot": hotspot{ x, y }},    details[]{  _key,  _type,  style,  listItem,  level,  children[]{ _key, _type, marks, text },  markDefs[]{ _key, _type, href }},    demo{  enabled,  kind,  heading,  body,  ctaLabel,  ctaUrl,  "clipUrl": clip.asset->url,  "clipMime": clip.asset->mimeType,  poster{ alt, caption, "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height },  embedUrl,  embedHeight,  embedTitle,  embedInteractLabel,  widget,  dataUrl,  stopId,  caption,  fallbackImage{ alt, caption, "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height },  loadingLabel,  errorLabel,  emptyLabel},    seo{ title, description, shareTitle, shareDescription }  }}
 export type ProjectPageQueryResult = {
   page:
     | {
@@ -1209,6 +1261,41 @@ export type ProjectPageQueryResult = {
         href: string | null;
       }> | null;
     }> | null;
+    demo: {
+      enabled: boolean | null;
+      kind: "clip" | "iframe" | "liveWidget" | null;
+      heading: string | null;
+      body: string | null;
+      ctaLabel: string | null;
+      ctaUrl: string | null;
+      clipUrl: string | null;
+      clipMime: string | null;
+      poster: {
+        alt: string | null;
+        caption: null;
+        url: string | null;
+        width: number | null;
+        height: number | null;
+      } | null;
+      embedUrl: string | null;
+      embedHeight: number | null;
+      embedTitle: string | null;
+      embedInteractLabel: string | null;
+      widget: "statenArrivals" | null;
+      dataUrl: string | null;
+      stopId: string | null;
+      caption: string | null;
+      fallbackImage: {
+        alt: string | null;
+        caption: null;
+        url: string | null;
+        width: number | null;
+        height: number | null;
+      } | null;
+      loadingLabel: string | null;
+      errorLabel: string | null;
+      emptyLabel: string | null;
+    } | null;
     seo: {
       title: string | null;
       description: string | null;
@@ -1829,7 +1916,7 @@ declare global {
     '{\n  "globals": *[_id == "siteGlobals"][0]{\n    bigTitle, name, tagline, footerLinks[]{ _key, label, href }, newTabNote, navAriaLabel,\n    overviewNavLabel, stackNavLabel, mainStackSidebarLabel, contactSidebarLabel, availabilityLine,\n    menuOpenLabel, menuCloseLabel,\n    notFoundTitle, notFoundBody, notFoundLinkLabel, notFoundHint\n  },\n  "nav": {\n    "projects": *[_id == "projectsPage"][0].pageName,\n    "stack": *[_id == "skillsPage"][0].pageName,\n    "about": *[_id == "aboutPage"][0].pageName\n  },\n  "sidebarStack": *[_id == "skillsPage"][0].stackItems[section == "main"]{ _key, name, iconSlug },\n  "photosNav": *[_id == "photosPage"][0]{\n    "label": select(showInMenu == true => pageName, null)\n  },\n  "seo": *[_id == "seoSettings"][0]{\n    siteUrl, allowIndexing, hiddenPaths, personSummary, keywords, author, category,\n    siteName, "shareImage": shareImage{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n}, shareImageAlt,\n    cardTopLine, cardGreenWord, cardBottomLine,\n    appName, appShortName, appDescription\n  },\n  "homeSeo": *[_id == "homePage"][0].seo{ title, description, shareTitle, shareDescription }\n}': SiteQueryResult;
     '*[_id == "homePage"][0]{\n  headline, intro, bio[]{\n  _key,\n  _type,\n  style,\n  children[]{ _key, _type, marks, text },\n  markDefs[]{ _key, _type, href }\n}, emailMeLabel, seeWorkLabel,\n  mainStackHeading, stackPageLinkLabel, workExplainedHeading, allProjectsLinkLabel,\n  "mainStack": *[_id == "skillsPage"][0].stackItems[section == "main"]{ _key, name, iconSlug },\n  "featured": *[_type == "project" && featured == true && defined(slug.current)] | order(orderRank asc){\n    _id,\n    name,\n    "slug": slug.current,\n    description,\n    featuredPitch,\n    link,\n    githubUrl,\n    "photos": photos[defined(asset)]{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n},\n    howItWorks[]{ _key, title, body, iconSlug, accent }\n  }\n}': HomeQueryResult;
     '{\n  "page": *[_id == "projectsPage"][0]{\n    pageName,\n    visitSiteLabel,\n    sourceLabel,\n    projectCountLabel,\n    builtWithHeading,\n    howItWorksHeading,\n    detailsLinkLabel,\n    seo{ title, description, shareTitle, shareDescription }\n  },\n  "projects": *[_type == "project"] | order(orderRank asc){\n    _id,\n    name,\n    "slug": slug.current,\n    description,\n    link,\n    githubUrl,\n    "photos": photos[defined(asset)]{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n}\n  }\n}': ProjectsPageQueryResult;
-    '{\n  "page": *[_id == "projectsPage"][0]{\n    pageName,\n    visitSiteLabel,\n    sourceLabel,\n    galleryAriaLabel,\n    openPhotoLabel,\n    previousPhotoLabel,\n    nextPhotoLabel,\n    closePhotoLabel,\n    projectCountLabel,\n    builtWithHeading,\n    howItWorksHeading,\n    detailsLinkLabel\n  },\n  "stackCatalog": *[_id == "skillsPage"][0].stackItems[]{ _key, name, iconSlug },\n  "project": *[_type == "project" && slug.current == $slug][0]{\n    _id,\n    name,\n    "slug": slug.current,\n    description,\n    link,\n    githubUrl,\n    techStack,\n    builtWith,\n    howItWorks[]{ _key, title, body, iconSlug, accent },\n    "photos": photos[defined(asset)]{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n},\n    details[]{\n  _key,\n  _type,\n  style,\n  listItem,\n  level,\n  children[]{ _key, _type, marks, text },\n  markDefs[]{ _key, _type, href }\n},\n    seo{ title, description, shareTitle, shareDescription }\n  }\n}': ProjectPageQueryResult;
+    '{\n  "page": *[_id == "projectsPage"][0]{\n    pageName,\n    visitSiteLabel,\n    sourceLabel,\n    galleryAriaLabel,\n    openPhotoLabel,\n    previousPhotoLabel,\n    nextPhotoLabel,\n    closePhotoLabel,\n    projectCountLabel,\n    builtWithHeading,\n    howItWorksHeading,\n    detailsLinkLabel\n  },\n  "stackCatalog": *[_id == "skillsPage"][0].stackItems[]{ _key, name, iconSlug },\n  "project": *[_type == "project" && slug.current == $slug][0]{\n    _id,\n    name,\n    "slug": slug.current,\n    description,\n    link,\n    githubUrl,\n    techStack,\n    builtWith,\n    howItWorks[]{ _key, title, body, iconSlug, accent },\n    "photos": photos[defined(asset)]{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n},\n    details[]{\n  _key,\n  _type,\n  style,\n  listItem,\n  level,\n  children[]{ _key, _type, marks, text },\n  markDefs[]{ _key, _type, href }\n},\n    demo{\n  enabled,\n  kind,\n  heading,\n  body,\n  ctaLabel,\n  ctaUrl,\n  "clipUrl": clip.asset->url,\n  "clipMime": clip.asset->mimeType,\n  poster{ alt, caption, "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height },\n  embedUrl,\n  embedHeight,\n  embedTitle,\n  embedInteractLabel,\n  widget,\n  dataUrl,\n  stopId,\n  caption,\n  fallbackImage{ alt, caption, "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height },\n  loadingLabel,\n  errorLabel,\n  emptyLabel\n},\n    seo{ title, description, shareTitle, shareDescription }\n  }\n}': ProjectPageQueryResult;
     '*[_type == "project" && defined(slug.current)] | order(orderRank asc).slug.current': ProjectSlugsQueryResult;
     '*[_id == "experiencePage"][0]{\n  pageName,\n  roles[]{ _key, title, organization, organizationUrl, period, bullets, hideBehindSeeMore },\n  seeMoreLabel,\n  seeLessLabel,\n  educationHeading,\n  education[]{ _key, title, organization, organizationUrl, period, bullets },\n  certificationsHeading,\n  certifications[]{ _key, name, issuer, date, credentialLinkText, credentialUrl },\n  seo{ title, description, shareTitle, shareDescription }\n}': ExperiencePageQueryResult;
     '*[_id == "skillsPage"][0]{\n  pageName,\n  summary,\n  mainStackHeading,\n  aroundHeading,\n  aiToolsHeading,\n  groups[]{ _key, label, items },\n  stackItems[]{ _key, name, iconSlug, roleLabel, section },\n  workflowHeading,\n  workflowSteps[]{ _key, title, body, accent },\n  workflowSourceNote,\n  seo{ title, description, shareTitle, shareDescription }\n}': SkillsPageQueryResult;
