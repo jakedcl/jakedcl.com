@@ -416,6 +416,62 @@ export const caseStudyStepType = defineType({
   preview: {select: {title: 'title', subtitle: 'body'}},
 })
 
+export const contactFormType = defineType({
+  name: 'contactForm',
+  title: 'Contact form copy',
+  type: 'object',
+  fields: [
+    defineField({
+      name: 'modalTitle',
+      title: 'Modal title',
+      type: 'string',
+      initialValue: 'Contact',
+    }),
+    defineField({
+      name: 'nameLabel',
+      title: 'Name field label',
+      type: 'string',
+      initialValue: 'Name',
+    }),
+    defineField({
+      name: 'emailLabel',
+      title: 'Email field label',
+      type: 'string',
+      initialValue: 'Email',
+    }),
+    defineField({
+      name: 'messageLabel',
+      title: 'Message field label',
+      type: 'string',
+      initialValue: 'Message',
+    }),
+    defineField({
+      name: 'sendLabel',
+      title: 'Send button',
+      type: 'string',
+      initialValue: 'Send',
+    }),
+    defineField({
+      name: 'successMessage',
+      title: 'Success message',
+      type: 'string',
+      initialValue: 'Thanks — your message was sent.',
+    }),
+    defineField({
+      name: 'errorMessage',
+      title: 'Error message',
+      type: 'string',
+      initialValue: 'Something went wrong. Try again in a moment.',
+    }),
+    defineField({
+      name: 'closeLabel',
+      title: 'Close button (screen readers)',
+      type: 'string',
+      initialValue: 'Close',
+    }),
+  ],
+})
+
 export const objectTypes = [
   pageSeoType,
   siteLinkType,
@@ -429,4 +485,5 @@ export const objectTypes = [
   skillGroupType,
   caseStudyFactType,
   caseStudyStepType,
+  contactFormType,
 ]

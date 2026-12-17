@@ -1,9 +1,9 @@
 'use client'
 
 import Link from 'next/link'
-import {useCallback, type FocusEvent, type MouseEvent, type PointerEvent, type ReactNode} from 'react'
+import {useCallback, type ReactNode} from 'react'
 
-import {pickOpt1CtaHoverColors} from '@/lib/opt1CtaHoverColors'
+import {applyOpt1CtaHoverColors, opt1CtaHoverHandlers} from '@/lib/opt1CtaHover'
 
 type Variant = 'solid' | 'outline'
 
@@ -13,45 +13,28 @@ type Props = {
   children: ReactNode
 }
 
-function applyHoverColors(el: HTMLElement) {
-  const {fill, text} = pickOpt1CtaHoverColors()
-  el.style.setProperty('--opt1-cta-fill', fill)
-  el.style.setProperty('--opt1-cta-text', text)
-}
-
 function isMailOrExternal(href: string): boolean {
   return href.startsWith('mailto:') || href.startsWith('http://') || href.startsWith('https://')
 }
 
 export default function Opt1SignalCtaLink({href, variant, children}: Props) {
   const roll = useCallback((el: HTMLElement) => {
-    applyHoverColors(el)
+    applyOpt1CtaHoverColors(el)
   }, [])
 
-  const onMouseEnter = (e: MouseEvent<HTMLElement>) => {
-    roll(e.currentTarget)
-  }
-
-  const onFocus = (e: FocusEvent<HTMLElement>) => {
-    roll(e.currentTarget)
-  }
-
-  const onPointerDown = (e: PointerEvent<HTMLElement>) => {
-    roll(e.currentTarget)
-  }
-
+  const hover = opt1CtaHoverHandlers(roll)
   const className = `opt1-btn opt1-btn--${variant}`
 
   if (isMailOrExternal(href)) {
     return (
-      <a href={href} className={className} onMouseEnter={onMouseEnter} onFocus={onFocus} onPointerDown={onPointerDown}>
+      <a href={href} className={className} {...hover}>
         {children}
       </a>
     )
   }
 
   return (
-    <Link href={href} className={className} onMouseEnter={onMouseEnter} onFocus={onFocus} onPointerDown={onPointerDown}>
+    <Link href={href} className={className} {...hover}>
       {children}
     </Link>
   )

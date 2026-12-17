@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "typegen": "sanity schema extract --force && sanity typegen generate"
   },
   "dependencies": {
@@ -21,10 +22,12 @@
     "next-sanity": "^13.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "resend": "^6.48.0",
     "sanity": "^6.20.0",
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^22",
     "@types/react": "^19.3.3",
