@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { useLayoutEffect, useRef } from 'react'
 
 import {
-  contentLinkMarkClass,
+  contentLinkMarkUnderlineClass,
   contentLinkRowClass,
 } from '@/lib/contentLink'
 import {
@@ -15,7 +15,7 @@ import {
 } from '@/lib/portfolioUi'
 import type { NavMenuSlug, SectionNavItem } from '@/lib/sections'
 
-const rowLinkBase = `section-nav-link ${portfolioTypeNav} ${portfolioTextPrimary} underline underline-offset-[4px] decoration-2 transition-colors`
+const rowLinkBase = `section-nav-link link-paint-underline link-paint-underline--section-nav ${portfolioTypeNav} ${portfolioTextPrimary} transition-colors`
 
 const droppedTitleBase = `section-nav-link section-nav-link--dropped section-nav-page-title ${portfolioTypeUi} ${portfolioTextPrimary}`
 const droppedTitleMuted = `${droppedTitleBase} no-underline`
@@ -150,7 +150,7 @@ export default function SectionNav({
               >
                 <WorkBackArrow />
                 <span
-                  className={`${contentLinkMarkClass} underline decoration-ink/30 underline-offset-[3px]`}
+                  className={contentLinkMarkUnderlineClass}
                 >
                   {item.label}
                 </span>

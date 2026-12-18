@@ -1,7 +1,7 @@
 import Link from 'next/link'
 
 import type { ProjectRow as Project } from '@/lib/content'
-import { contentLinkMarkClass, contentLinkRowClass } from '@/lib/contentLink'
+import { contentLinkMarkUnderlineClass, contentLinkRowClass } from '@/lib/contentLink'
 import { projectExternalActions } from '@/lib/projectExternalActions'
 import {
   portfolioBodySecondary,
@@ -19,7 +19,7 @@ function ProjectRowCopy({ project }: { project: Project }) {
     <div className="project-row-copy min-w-0">
       <p
         id={nameId}
-        className={`${contentLinkMarkClass} font-medium ${portfolioTextPrimary} underline decoration-ink/30 underline-offset-[3px]`}
+        className={`${contentLinkMarkUnderlineClass} font-medium ${portfolioTextPrimary}`}
       >
         {project.name}
       </p>

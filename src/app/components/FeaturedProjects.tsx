@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useState, useSyncExternalStore, type CSSProperties } from 'react'
 
-import { contentLinkMarkClass } from '@/lib/contentLink'
+import { contentLinkMarkUnderlineClass } from '@/lib/contentLink'
 import {
   portfolioBodySecondary,
   portfolioMeta,
@@ -20,7 +20,7 @@ import useReducedMotion from './useReducedMotion'
 
 /** How long each featured project stays on screen. Photos advance at half this. */
 const TURN_MS = 4500
-const featuredTitleClass = `featured-card-title ${contentLinkMarkClass} underline decoration-ink/30 underline-offset-[3px]`
+const featuredTitleClass = `featured-card-title ${contentLinkMarkUnderlineClass}`
 
 type Seed = { order: FeaturedProject[]; firstPhotos: Image[]; nextPhotos: Image[] }
 
