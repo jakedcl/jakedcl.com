@@ -2321,6 +2321,16 @@ body.sidebar-menu-open .mobile-topbar > .mobile-menu-btn {
   color: var(--ink);
 }
 
+@media (max-width: 899px) {
+  .work-trait-filters__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    padding: 0.16rem 0.28rem 0.12rem;
+  }
+}
+
 .work-trait-filters__client {
   display: inline-flex;
   align-items: center;
