@@ -2,7 +2,6 @@ import Link from 'next/link'
 
 import LoadError, {PAGE_LOAD_ERROR} from '@/app/components/LoadError'
 import Opt1SignalCtaLink from '@/app/components/Opt1SignalCtaLink'
-import MainStackRow from '@/app/components/MainStackRow'
 import WorkExplainedCard from '@/app/components/WorkExplainedCard'
 import HomeContactCta from '@/app/components/HomeContactCta'
 import {getHome, getProjectsPage, getSite, type Site} from '@/lib/content'
@@ -51,19 +50,6 @@ export default async function HomePage() {
           ) : null}
         </header>
       )}
-
-      {home.mainStackHeading || home.mainStack.length > 0 ? (
-        <section className="opt1-section" aria-labelledby="home-main-stack">
-          <div className="opt1-section__head">
-            {home.mainStackHeading ? (
-              <h2 id="home-main-stack" className="opt1-section__title">
-                {home.mainStackHeading}
-              </h2>
-            ) : null}
-          </div>
-          <MainStackRow items={home.mainStack} />
-        </section>
-      ) : null}
 
       {home.workExplainedHeading || home.featured.length > 0 ? (
         <section className="opt1-section" aria-labelledby="home-work-explained">
