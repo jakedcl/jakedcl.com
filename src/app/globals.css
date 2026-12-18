@@ -2210,8 +2210,13 @@ body.sidebar-menu-open .mobile-topbar > .mobile-menu-btn {
   margin: 0 auto;
 }
 
-.work-project-list {
+.work-project-list,
+.work-project-list-spacer {
   display: none;
+}
+
+.work-project-list-spacer {
+  flex: none;
 }
 
 .work-detail {
@@ -2220,11 +2225,15 @@ body.sidebar-menu-open .mobile-topbar > .mobile-menu-btn {
 }
 
 @media (max-width: 899px) {
-  .work-project-list.work-project-list--mobile-index {
+  .work-project-list.work-project-list--mobile-index,
+  .work-project-list-spacer.work-project-list--mobile-index {
     display: block;
     flex: 1;
     min-width: 0;
     width: 100%;
+  }
+
+  .work-project-list.work-project-list--mobile-index {
     padding: 1.6rem 0 2.5rem;
   }
 
@@ -2238,10 +2247,14 @@ body.sidebar-menu-open .mobile-topbar > .mobile-menu-btn {
 }
 
 @media (min-width: 900px) {
-  .work-project-list {
+  .work-project-list,
+  .work-project-list-spacer {
     display: block;
     flex: none;
     width: min(18rem, 28vw);
+  }
+
+  .work-project-list {
     background: #f1eee6;
     border-right: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
     padding: 1.6rem 0 2.5rem;
@@ -2361,9 +2374,26 @@ body.sidebar-menu-open .mobile-topbar > .mobile-menu-btn {
   font-weight: 500;
 }
 
+.work-project-list__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  min-width: 0;
+}
+
 .work-project-list__name {
   line-height: 1.25;
-  min-width: 0;
+}
+
+.work-project-list__blurb {
+  font-size: 0.7rem;
+  line-height: 1.35;
+  font-weight: 400;
+  color: color-mix(in srgb, var(--ink) 50%, transparent);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
 
 .work-trait-pills {
@@ -2397,9 +2427,31 @@ body.sidebar-menu-open .mobile-topbar > .mobile-menu-btn {
 }
 
 .work-project-list__link--on {
-  background: color-mix(in srgb, var(--signal-yellow) 25%, transparent);
+  background: color-mix(in srgb, var(--signal-yellow) 25%, #f1eee6);
   border-left-color: var(--signal-yellow);
   font-weight: 600;
+}
+
+.work-project-list__link--on .work-project-list__name {
+  font-weight: 600;
+}
+
+.work-list-fisheye-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.work-list-fisheye-slot {
+  position: absolute;
+  pointer-events: auto;
+  z-index: 2;
+  overflow: hidden;
+}
+
+.work-list-fisheye-slot .work-project-list {
+  box-sizing: border-box;
 }
 
 .work-project-list__thumb {
