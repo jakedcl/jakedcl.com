@@ -2499,9 +2499,11 @@ body.sidebar-menu-open .mobile-topbar > .mobile-menu-btn {
 
 .work-project-gallery__meta {
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 0.75rem;
   margin-top: 0.65rem;
+  max-width: 100%;
 }
 
 .work-project-gallery__meta--actions-only {
@@ -2534,19 +2536,6 @@ body.sidebar-menu-open .mobile-topbar > .mobile-menu-btn {
 .work-project-gallery__meta--thumbs-only .work-project-gallery__thumbs {
   flex: none;
   width: 100%;
-}
-
-@media (max-width: 36rem) {
-  .work-project-gallery__meta:not(.work-project-gallery__meta--actions-only) {
-    flex-wrap: wrap;
-  }
-
-  .work-project-gallery__meta:not(.work-project-gallery__meta--actions-only) .work-project-gallery__actions {
-    margin-left: 0;
-    width: 100%;
-    display: flex;
-    justify-content: flex-end;
-  }
 }
 
 .work-project-gallery__thumb {
