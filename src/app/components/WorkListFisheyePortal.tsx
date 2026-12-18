@@ -28,6 +28,7 @@ export default function WorkListFisheyePortal({children, spacerClassName}: Props
     width: number
     height: number
   } | null>(null)
+  const boxRef = useRef<typeof box>(null)
 
   useEffect(() => {
     const surface = document.querySelector<HTMLElement>('.portfolio-fisheye-surface')
@@ -57,18 +58,33 @@ export default function WorkListFisheyePortal({children, spacerClassName}: Props
 
     const anchorRect = anchor.getBoundingClientRect()
     if (anchorRect.width <= 0 && anchorRect.height <= 0) {
-      setBox(null)
+      if (boxRef.current !== null) {
+        boxRef.current = null
+        setBox(null)
+      }
       return
     }
 
     const slotHeight = Math.max(anchorRect.height, list?.offsetHeight ?? 0)
     const surfaceRect = surface.getBoundingClientRect()
-    setBox({
+    const next = {
       top: anchorRect.top - surfaceRect.top + surface.scrollTop,
       left: anchorRect.left - surfaceRect.left + surface.scrollLeft,
       width: anchorRect.width,
       height: slotHeight,
-    })
+    }
+    const prev = boxRef.current
+    if (
+      prev &&
+      prev.top === next.top &&
+      prev.left === next.left &&
+      prev.width === next.width &&
+      prev.height === next.height
+    ) {
+      return
+    }
+    boxRef.current = next
+    setBox(next)
   }, [])
 
   useEffect(() => {
@@ -87,7 +103,7 @@ export default function WorkListFisheyePortal({children, spacerClassName}: Props
       window.removeEventListener('scroll', onLayout, true)
       ro.disconnect()
     }
-  }, [mount, sync, children, box])
+  }, [mount, sync])
 
   return (
     <>

@@ -44,7 +44,15 @@ function MainPhotoButton({
  * Project hero gallery: one large photo with a thumbnail strip when there is more than one.
  * Clicking the large photo opens the shared full-screen lightbox.
  */
-export default function ProjectGallery({ photos, labels }: { photos: Image[]; labels: GalleryLabels }) {
+export default function ProjectGallery({
+  photos,
+  labels,
+  actions,
+}: {
+  photos: Image[]
+  labels: GalleryLabels
+  actions?: React.ReactNode
+}) {
   const [selectedIndex, setSelectedIndex] = useState(0)
   const [openIndex, setOpenIndex] = useState<number | null>(null)
 
@@ -83,31 +91,40 @@ export default function ProjectGallery({ photos, labels }: { photos: Image[]; la
       </figure>
 
       {photos.length > 1 ? (
-        <ul className="work-project-gallery__thumbs" role="list">
-          {photos.map((photo, i) => {
-            const isSelected = i === selectedIndex
-            return (
-              <li key={`${photo.url}-${i}`}>
-                <button
-                  type="button"
-                  onClick={() => setSelectedIndex(i)}
-                  className={`work-project-gallery__thumb${isSelected ? ' work-project-gallery__thumb--selected' : ''}`}
-                  aria-current={isSelected ? 'true' : undefined}
-                >
-                  <SanityImage
-                    src={photo.url}
-                    alt={photo.alt}
-                    width={photo.width ?? 400}
-                    height={photo.height ?? 300}
-                    sizes="4.5rem"
-                    className="work-project-gallery__thumb-img"
-                    style={{ objectPosition: photoPosition(photo) }}
-                  />
-                </button>
-              </li>
-            )
-          })}
-        </ul>
+        <div
+          className={`work-project-gallery__meta${actions ? '' : ' work-project-gallery__meta--thumbs-only'}`}
+        >
+          <ul className="work-project-gallery__thumbs" role="list">
+            {photos.map((photo, i) => {
+              const isSelected = i === selectedIndex
+              return (
+                <li key={`${photo.url}-${i}`}>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedIndex(i)}
+                    className={`work-project-gallery__thumb${isSelected ? ' work-project-gallery__thumb--selected' : ''}`}
+                    aria-current={isSelected ? 'true' : undefined}
+                  >
+                    <SanityImage
+                      src={photo.url}
+                      alt={photo.alt}
+                      width={photo.width ?? 400}
+                      height={photo.height ?? 300}
+                      sizes="4.5rem"
+                      className="work-project-gallery__thumb-img"
+                      style={{ objectPosition: photoPosition(photo) }}
+                    />
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+          {actions ? <div className="work-project-gallery__actions">{actions}</div> : null}
+        </div>
+      ) : actions ? (
+        <div className="work-project-gallery__meta work-project-gallery__meta--actions-only">
+          <div className="work-project-gallery__actions">{actions}</div>
+        </div>
       ) : null}
 
       <PhotoLightbox
