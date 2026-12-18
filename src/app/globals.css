@@ -2497,16 +2497,56 @@ body.sidebar-menu-open .mobile-topbar > .mobile-menu-btn {
   display: block;
 }
 
+.work-project-gallery__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.65rem;
+}
+
+.work-project-gallery__meta--actions-only {
+  justify-content: flex-end;
+}
+
+.work-project-gallery__actions {
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
 .work-project-gallery__thumbs {
   display: flex;
   flex-wrap: nowrap;
   gap: 0.5rem;
-  margin-top: 0.65rem;
+  margin: 0;
   padding-bottom: 0.15rem;
+  flex: 1 1 auto;
+  min-width: 0;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
+}
+
+.work-project-gallery__meta--thumbs-only {
+  display: block;
+}
+
+.work-project-gallery__meta--thumbs-only .work-project-gallery__thumbs {
+  flex: none;
+  width: 100%;
+}
+
+@media (max-width: 36rem) {
+  .work-project-gallery__meta:not(.work-project-gallery__meta--actions-only) {
+    flex-wrap: wrap;
+  }
+
+  .work-project-gallery__meta:not(.work-project-gallery__meta--actions-only) .work-project-gallery__actions {
+    margin-left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+  }
 }
 
 .work-project-gallery__thumb {

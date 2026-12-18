@@ -45,6 +45,11 @@ export default async function ProjectPage({params}: Params) {
 
   const {visit: visitLink, github: sourceLink} = projectExternalActions(project, labels)
   const demo = project.demo ?? devProjectDemoForSlug(project.slug)
+  const projectActions =
+    visitLink || sourceLink ? (
+      <ProjectPageActions visit={visitLink} github={sourceLink} newTabNote={site.newTabNote} />
+    ) : null
+  const actionsInHero = project.photos.length > 0 ? projectActions : null
 
   return (
     <article className="work-detail-inner work-project-page">
@@ -61,6 +66,7 @@ export default async function ProjectPage({params}: Params) {
               nextLabel: labels.nextPhotoLabel,
               closeLabel: labels.closePhotoLabel,
             }}
+            actions={actionsInHero}
           />
         </div>
       ) : null}
@@ -86,12 +92,14 @@ export default async function ProjectPage({params}: Params) {
         </section>
       ) : null}
 
-      <ProjectPageActions
-        className="work-project-page__cta"
-        visit={visitLink}
-        github={sourceLink}
-        newTabNote={site.newTabNote}
-      />
+      {projectActions && !actionsInHero ? (
+        <ProjectPageActions
+          className="work-project-page__cta"
+          visit={visitLink}
+          github={sourceLink}
+          newTabNote={site.newTabNote}
+        />
+      ) : null}
 
       {demo ? <DemoEmbed demo={demo} /> : null}
 
