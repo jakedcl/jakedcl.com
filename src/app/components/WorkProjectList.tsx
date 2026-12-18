@@ -8,6 +8,7 @@ import type {ProjectRow, WorkFilterLabels} from '@/lib/content'
 import {filterWorkProjects, parseWorkFilterState, projectCountLine, workFilterSearch} from '@/lib/workFilters'
 
 import SanityImage from './SanityImage'
+import WorkListFisheyePortal from './WorkListFisheyePortal'
 import WorkTraitFilters from './WorkTraitFilters'
 
 export default function WorkProjectList({
@@ -31,11 +32,11 @@ export default function WorkProjectList({
   const countLine = projectCountLine(projectCountLabel, visibleProjects.length, projects.length)
   const searchSuffix = workFilterSearch(filterState)
 
-  return (
-    <aside
-      className={`work-project-list${isWorkIndex ? ' work-project-list--mobile-index' : ''}`}
-      aria-label={pageName}
-    >
+  const listClass = `work-project-list${isWorkIndex ? ' work-project-list--mobile-index' : ''}`
+  const spacerClass = `work-project-list-spacer${isWorkIndex ? ' work-project-list--mobile-index' : ''}`
+
+  const list = (
+    <aside className={listClass} aria-label={pageName}>
       {pageName ? <h1 className="work-project-list__title">{pageName}</h1> : null}
       <WorkTraitFilters labels={filterLabels} />
       {countLine ? <p className="work-project-list__count">{countLine}</p> : null}
@@ -65,12 +66,21 @@ export default function WorkProjectList({
                 ) : (
                   <span className="work-project-list__thumb work-project-list__thumb--empty" aria-hidden />
                 )}
-                <span className="work-project-list__name">{project.name}</span>
+                <span className="work-project-list__copy">
+                  <span className="work-project-list__name">{project.name}</span>
+                  {project.description ? (
+                    <span className="work-project-list__blurb">{project.description}</span>
+                  ) : null}
+                </span>
               </Link>
             </li>
           )
         })}
       </ul>
     </aside>
+  )
+
+  return (
+    <WorkListFisheyePortal spacerClassName={spacerClass}>{list}</WorkListFisheyePortal>
   )
 }

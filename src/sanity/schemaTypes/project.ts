@@ -31,7 +31,8 @@ export const projectType = defineType({
       title: 'Short description',
       type: 'text',
       rows: 3,
-      description: 'Plain text. Shown next to the name in the Work list (up to about 4 lines there), at the top of the work item\'s page, and on the homepage when featured.',
+      description:
+        'Plain text. One or two short sentences under the name in the Work list, at the top of the work item\'s page, and on the homepage when featured.',
     }),
     defineField({
       name: 'link',
