@@ -1,6 +1,7 @@
 import Link from 'next/link'
 
 import LoadError, {PAGE_LOAD_ERROR} from '@/app/components/LoadError'
+import GithubMark from '@/app/components/GithubMark'
 import Opt1SignalCtaLink from '@/app/components/Opt1SignalCtaLink'
 import WorkExplainedCard from '@/app/components/WorkExplainedCard'
 import HomeContactCta from '@/app/components/HomeContactCta'
@@ -32,7 +33,7 @@ export default async function HomePage() {
         <header className="opt1-hero">
           {home.headline ? <h1 className="opt1-hero__title">{home.headline}</h1> : null}
           {home.intro ? <p className="opt1-hero__lede">{home.intro}</p> : null}
-          {home.emailMeLabel || home.seeWorkLabel ? (
+          {home.emailMeLabel || home.seeWorkLabel || home.githubLabel ? (
             <div className="opt1-hero__actions">
               {home.emailMeLabel ? (
                 <HomeContactCta
@@ -44,6 +45,17 @@ export default async function HomePage() {
               {home.seeWorkLabel ? (
                 <Opt1SignalCtaLink href="/work" variant="outline">
                   {home.seeWorkLabel}
+                </Opt1SignalCtaLink>
+              ) : null}
+              {home.githubLabel ? (
+                <Opt1SignalCtaLink
+                  href="https://github.com/jakedcl"
+                  variant="outline"
+                  className="opt1-btn--with-leading-icon opt1-hero__github-cta"
+                  newTabNote={site.newTabNote}
+                >
+                  <GithubMark />
+                  {home.githubLabel}
                 </Opt1SignalCtaLink>
               ) : null}
             </div>
