@@ -783,10 +783,10 @@ body::before {
   z-index: 2;
 }
 
-.portfolio-shell .featured-turn:has(.portfolio-stretched-link:hover) .featured-card-title,
-.portfolio-shell .featured-turn:has(.portfolio-stretched-link:focus-visible) .featured-card-title {
+.portfolio-shell .featured-turn:has(.portfolio-stretched-link:hover) .featured-card-title.link-paint-underline,
+.portfolio-shell .featured-turn:has(.portfolio-stretched-link:focus-visible) .featured-card-title.link-paint-underline {
   color: var(--content-link-hover);
-  text-decoration-color: var(--content-link-hover);
+  --link-paint-color: var(--content-link-hover);
 }
 
 .portfolio-action-row {
@@ -1294,6 +1294,45 @@ body::before {
   --content-link-hover: var(--signal-yellow);
 }
 
+/* Painted underlines: WebKit mispositions text-decoration when warp halo text-shadow is on the same element. */
+.link-paint-underline {
+  --link-paint-color: color-mix(in srgb, var(--ink) 30%, transparent);
+  --link-paint-thickness: 1px;
+  --link-paint-offset: 3px;
+  text-decoration: none;
+  background-image: linear-gradient(var(--link-paint-color), var(--link-paint-color));
+  background-repeat: no-repeat;
+  background-size: 100% var(--link-paint-thickness);
+  background-position: 0 calc(100% - var(--link-paint-offset));
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.link-paint-underline--section-nav {
+  --link-paint-thickness: 2px;
+  --link-paint-offset: 4px;
+}
+
+.section-nav-link.decoration-signal-yellow {
+  --link-paint-color: var(--signal-yellow);
+}
+
+.section-nav-link.decoration-signal-blue {
+  --link-paint-color: var(--signal-blue);
+}
+
+.section-nav-link.decoration-signal-red {
+  --link-paint-color: var(--signal-red);
+}
+
+.section-nav-link.decoration-signal-green {
+  --link-paint-color: var(--signal-green);
+}
+
+.section-nav-link.decoration-ink {
+  --link-paint-color: var(--ink);
+}
+
 .content-link-external-mark {
   --content-link-external-underline: color-mix(in srgb, var(--ink) 30%, transparent);
   position: relative;
@@ -1307,9 +1346,9 @@ body::before {
   position: absolute;
   left: 0;
   right: 0;
-  /* Align with content-link underline + 3px offset (matched in browser). */
-  top: calc(0.5lh + 0.5em - 2px);
-  height: 1px;
+  /* Align with link-paint-underline (3px offset, 1px thick). */
+  bottom: calc(var(--link-paint-offset, 3px) - var(--link-paint-thickness, 1px));
+  height: var(--link-paint-thickness, 1px);
   background-color: var(--content-link-external-underline);
   pointer-events: none;
   transition: background-color 0.2s ease;
@@ -1330,16 +1369,16 @@ body::before {
   flex-shrink: 0;
 }
 
-.portfolio-shell .content-link:hover,
-.portfolio-shell .content-link:focus-visible {
+.portfolio-shell .content-link.link-paint-underline:hover,
+.portfolio-shell .content-link.link-paint-underline:focus-visible {
   color: var(--content-link-hover);
-  text-decoration-color: var(--content-link-hover);
+  --link-paint-color: var(--content-link-hover);
 }
 
-.portfolio-shell .content-link:hover .content-link-mark,
-.portfolio-shell .content-link:focus-visible .content-link-mark {
+.portfolio-shell .content-link:hover .content-link-mark.link-paint-underline,
+.portfolio-shell .content-link:focus-visible .content-link-mark.link-paint-underline {
   color: var(--content-link-hover);
-  text-decoration-color: var(--content-link-hover);
+  --link-paint-color: var(--content-link-hover);
 }
 
 .portfolio-shell .content-link-row:hover,
@@ -1454,8 +1493,8 @@ body::before {
   color: #fff;
 }
 
-.not-found-text a {
-  text-decoration-color: currentColor;
+.not-found-text .link-paint-underline {
+  --link-paint-color: currentColor;
 }
 
 .not-found-hint {
