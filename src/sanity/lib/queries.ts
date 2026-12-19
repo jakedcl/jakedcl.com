@@ -88,7 +88,7 @@ export const siteQuery = defineQuery(`{
 }`)
 
 export const homeQuery = defineQuery(`*[_id == "homePage"][0]{
-  headline, intro, bio${richText}, emailMeLabel, seeWorkLabel,
+  headline, intro, bio${richText}, emailMeLabel, seeWorkLabel, githubLabel,
   contactForm{
     modalTitle, nameLabel, emailLabel, messageLabel,
     sendLabel, successMessage, errorMessage, closeLabel

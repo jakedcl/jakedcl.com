@@ -2733,6 +2733,13 @@
         },
         "optional": true
       },
+      "githubLabel": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "string"
+        },
+        "optional": true
+      },
       "mainStackHeading": {
         "type": "objectAttribute",
         "value": {

@@ -1961,6 +1961,12 @@ body.sidebar-menu-open .mobile-topbar > .mobile-menu-btn {
   margin-top: 1.1rem;
 }
 
+@media (max-width: 47.99rem) {
+  .opt1-hero__actions > .opt1-hero__github-cta {
+    flex-basis: 100%;
+  }
+}
+
 .opt1-btn {
   display: inline-flex;
   align-items: center;
@@ -1981,6 +1987,10 @@ body.sidebar-menu-open .mobile-topbar > .mobile-menu-btn {
 .opt1-btn--outline {
   color: var(--ink);
   box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.opt1-btn--with-leading-icon {
+  gap: 0.45rem;
 }
 
 @media (hover: hover) {

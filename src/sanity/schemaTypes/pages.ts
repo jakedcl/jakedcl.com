@@ -195,6 +195,13 @@ export const homePageType = defineType({
       description: 'Links to /work.',
     }),
     defineField({
+      name: 'githubLabel',
+      title: 'GitHub button',
+      type: 'string',
+      fieldset: 'hero',
+      description: 'Opens github.com/jakedcl in a new tab. Leave empty to use “GitHub”.',
+    }),
+    defineField({
       name: 'mainStackHeading',
       title: 'Main stack heading',
       type: 'string',

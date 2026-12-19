@@ -443,6 +443,7 @@ export type Home = {
   emailMeLabel: string
   contactForm: ContactFormLabels
   seeWorkLabel: string
+  githubLabel: string
   mainStackHeading: string
   stackPageLinkLabel: string
   workExplainedHeading: string
@@ -544,6 +545,7 @@ export async function getHome(): Promise<Home> {
       emailMeLabel?: string | null
       contactForm?: Parameters<typeof contactFormLabelsFrom>[0]
       seeWorkLabel?: string | null
+      githubLabel?: string | null
       mainStackHeading?: string | null
       stackPageLinkLabel?: string | null
       workExplainedHeading?: string | null
@@ -582,6 +584,7 @@ export async function getHome(): Promise<Home> {
       emailMeLabel: text(raw?.emailMeLabel),
       contactForm: contactFormLabelsFrom(raw?.contactForm, text),
       seeWorkLabel: text(raw?.seeWorkLabel),
+      githubLabel: text(raw?.githubLabel) || 'GitHub',
       mainStackHeading: text(raw?.mainStackHeading),
       stackPageLinkLabel: text(raw?.stackPageLinkLabel),
       workExplainedHeading: text(raw?.workExplainedHeading),
@@ -597,6 +600,7 @@ export async function getHome(): Promise<Home> {
       emailMeLabel: '',
       contactForm: contactFormLabelsFrom(null, () => ''),
       seeWorkLabel: '',
+      githubLabel: 'GitHub',
       mainStackHeading: '',
       stackPageLinkLabel: '',
       workExplainedHeading: '',
