@@ -65,7 +65,9 @@ export default function WorkListFisheyePortal({children, spacerClassName}: Props
       return
     }
 
-    const slotHeight = Math.max(anchorRect.height, list?.offsetHeight ?? 0)
+    const shell = anchor.closest('.work-shell')
+    const shellHeight = shell?.getBoundingClientRect().height ?? 0
+    const slotHeight = Math.max(anchorRect.height, list?.offsetHeight ?? 0, shellHeight)
     const surfaceRect = surface.getBoundingClientRect()
     const next = {
       top: anchorRect.top - surfaceRect.top + surface.scrollTop,
@@ -96,6 +98,10 @@ export default function WorkListFisheyePortal({children, spacerClassName}: Props
     const ro = new ResizeObserver(onLayout)
     const anchor = anchorRef.current
     if (anchor) ro.observe(anchor)
+    const shell = anchor?.closest('.work-shell')
+    if (shell) ro.observe(shell)
+    const detail = shell?.querySelector('.work-detail')
+    if (detail) ro.observe(detail)
     const list = document.querySelector('.work-list-fisheye-slot .work-project-list')
     if (list) ro.observe(list)
     return () => {
