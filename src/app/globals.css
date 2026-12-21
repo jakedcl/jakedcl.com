@@ -2986,3 +2986,45 @@ body.sidebar-menu-open .mobile-topbar > .mobile-menu-btn {
 .stack-icon {
   filter: none;
 }
+
+.photo-lightbox--gallery .photo-lightbox__main {
+  position: relative;
+}
+
+.photo-lightbox--gallery .photo-lightbox__figure {
+  height: 100%;
+}
+
+.photo-lightbox--gallery .photo-lightbox__image {
+  min-height: 0;
+  max-height: 100%;
+}
+
+.photo-lightbox--gallery .photo-lightbox__caption {
+  max-height: 25%;
+  overflow: auto;
+  flex-shrink: 0;
+}
+
+.photo-lightbox--gallery .photo-lightbox__footer {
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: flex-end;
+}
+
+@media (max-width: 39.99rem) {
+  .photo-lightbox--gallery .photo-lightbox__icon-btn--edge {
+    display: inline-flex;
+    position: absolute;
+    z-index: 1;
+    background: color-mix(in srgb, var(--ink) 78%, transparent);
+  }
+
+  .photo-lightbox--gallery .photo-lightbox__icon-btn--edge:first-child {
+    left: 0.25rem;
+  }
+
+  .photo-lightbox--gallery .photo-lightbox__icon-btn--edge:last-child {
+    right: 0.25rem;
+  }
+}

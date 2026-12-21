@@ -6,6 +6,7 @@ import {
   useRef,
   type KeyboardEvent,
   type MouseEvent,
+  type ReactNode,
   type TouchEvent,
 } from 'react'
 
@@ -54,6 +55,8 @@ type PhotoLightboxProps = {
   onClose: () => void
   onIndexChange: (index: number) => void
   labels: LightboxLabels
+  galleryMode?: boolean
+  footer?: ReactNode
 }
 
 /**
@@ -66,6 +69,8 @@ export default function PhotoLightbox({
   onClose,
   onIndexChange,
   labels,
+  galleryMode,
+  footer,
 }: PhotoLightboxProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
@@ -153,7 +158,7 @@ export default function PhotoLightbox({
   return (
     <dialog
       ref={dialogRef}
-      className="photo-lightbox"
+      className={galleryMode ? 'photo-lightbox photo-lightbox--gallery' : 'photo-lightbox'}
       onClose={onDialogClose}
       onCancel={(event) => {
         event.preventDefault()
@@ -161,13 +166,18 @@ export default function PhotoLightbox({
       }}
       onKeyDown={onKeyDown}
       onClick={onBackdropClick}
-      {...(current?.alt ? { 'aria-label': current.alt } : {})}
+      aria-label={current?.alt || (galleryMode ? 'Photo viewer' : undefined)}
     >
       <div
         className="photo-lightbox__stage"
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
-        onClick={(event) => event.stopPropagation()}
+        onClick={(event) => {
+          event.stopPropagation()
+          if (galleryMode && event.target instanceof Element && !event.target.closest('button, a, img, figcaption, .photo-lightbox__footer')) {
+            onClose()
+          }
+        }}
       >
         <div className="photo-lightbox__top">
           {count > 1 && index !== null ? (
@@ -237,6 +247,7 @@ export default function PhotoLightbox({
             <span className="photo-lightbox__nav-spacer" aria-hidden />
           )}
         </div>
+        {footer ? <div className="photo-lightbox__footer">{footer}</div> : null}
       </div>
     </dialog>
   )

@@ -1,0 +1,325 @@
+.contactSheet {
+  --film-base: #1c1814;
+  --film-edge: #ab7844;
+  container-type: inline-size;
+  background:
+    linear-gradient(90deg, #3a2c21 0%, transparent 9%, transparent 93%, #2e251e 100%),
+    var(--film-base);
+  border: 1px solid #30231a;
+  padding: clamp(0.55rem, 1.6vw, 1.35rem);
+}
+
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.75rem;
+}
+
+.viewButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--ink);
+  background: var(--cream);
+  color: var(--ink);
+  cursor: pointer;
+  font: 600 0.75rem var(--font-mono);
+}
+
+.viewButton:hover {
+  background: var(--signal-yellow);
+}
+
+.sheetButton {
+  border-color: var(--film-edge);
+  background: var(--film-base);
+  color: #f5d0a1;
+}
+
+.sheetButton:hover {
+  color: var(--ink);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(0.25rem, 0.65vw, 0.65rem);
+  row-gap: clamp(0.35rem, 0.75vw, 0.75rem);
+}
+
+@container (min-width: 335px) {
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@container (min-width: 560px) {
+  .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@container (min-width: 760px) {
+  .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+@container (min-width: 980px) {
+  .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
+.frame {
+  display: grid;
+  gap: 0.28rem;
+  min-width: 0;
+}
+
+.frame::before,
+.frame::after {
+  height: 0.2rem;
+  border-block: 1px solid #b27d452e;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--film-edge) 0 0.18rem,
+    transparent 0.18rem 0.27rem,
+    var(--film-edge) 0.27rem 0.41rem,
+    transparent 0.41rem 0.75rem
+  ) left center / 100% 0.12rem no-repeat;
+  opacity: 0.75;
+  content: '';
+}
+
+.tile {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border: 1px solid #b27d454f;
+  background: #30261d;
+  cursor: zoom-in;
+}
+
+.tileImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tile:hover .tileImage {
+  filter: brightness(1.08);
+}
+
+.tile:focus-visible,
+.viewButton:focus-visible,
+.radarButton:focus-visible,
+.marker:focus-visible {
+  outline: 3px solid var(--signal-blue);
+  outline-offset: 2px;
+}
+
+.mapDialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: color-mix(in srgb, var(--cream) 90%, var(--signal-green));
+  color: var(--ink);
+}
+
+:global(html):has(.mapDialog[open]) {
+  overflow: hidden;
+}
+
+.backToGrid {
+  position: absolute;
+  z-index: 1100;
+  top: max(0.75rem, env(safe-area-inset-top));
+  right: max(0.75rem, env(safe-area-inset-right));
+  box-shadow: 0 2px 12px #0003;
+}
+
+.mapPanel,
+.mapCanvas,
+.mapPlaceholder {
+  height: 100%;
+}
+
+.mapPanel {
+  position: relative;
+  isolation: isolate;
+}
+
+.mapCanvas {
+  background: inherit;
+}
+
+.mapCanvas :global(.leaflet-top.leaflet-left) {
+  top: env(safe-area-inset-top);
+  left: env(safe-area-inset-left);
+}
+
+.mapCanvas :global(.leaflet-bottom.leaflet-right) {
+  right: env(safe-area-inset-right);
+  bottom: env(safe-area-inset-bottom);
+}
+
+.mapPlaceholder {
+  display: grid;
+  place-items: center;
+  padding: 3.75rem 1rem 1rem;
+  text-align: center;
+}
+
+.mapStatus {
+  position: absolute;
+  z-index: 1000;
+  top: calc(max(0.75rem, env(safe-area-inset-top)) + 3rem);
+  left: 50%;
+  translate: -50%;
+  padding: 0.4rem 0.65rem;
+  background: var(--cream);
+  pointer-events: none;
+}
+
+.markerFace {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 2px solid var(--cream);
+  border-radius: 0.6rem;
+  background: var(--ink);
+  box-shadow: 0 2px 10px #0007;
+}
+
+.markerFace img {
+  width: 100%;
+  height: 100%;
+  border-radius: 0.45rem;
+  object-fit: cover;
+}
+
+.markerFace::after {
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 8px;
+  height: 8px;
+  translate: -50%;
+  rotate: 45deg;
+  background: var(--cream);
+  content: '';
+  z-index: -1;
+}
+
+.markerCount {
+  position: absolute;
+  bottom: 3px;
+  left: 3px;
+  min-width: 1.15rem;
+  padding: 0.08rem 0.25rem;
+  border-radius: 0.2rem;
+  background: var(--ink);
+  color: var(--cream);
+  font: 700 0.7rem var(--font-mono);
+  text-align: center;
+}
+
+.clusterTray {
+  position: absolute;
+  z-index: 1001;
+  bottom: calc(env(safe-area-inset-bottom) + 1.5rem);
+  left: max(0.6rem, env(safe-area-inset-left));
+  right: max(0.6rem, env(safe-area-inset-right));
+  max-width: 28rem;
+  max-height: 55%;
+  overflow: auto;
+  padding: 0.65rem;
+  border: 1px solid var(--ink);
+  background: var(--cream);
+}
+
+.clusterHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.clusterGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(3.5rem, 1fr));
+  gap: 0.35rem;
+}
+
+.clusterGrid button {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  cursor: zoom-in;
+}
+
+.radar {
+  position: relative;
+  isolation: isolate;
+  width: clamp(8rem, 20vw, 11rem);
+  height: clamp(3rem, 13dvh, 7rem);
+  overflow: hidden;
+  border: 1px solid #fffc;
+  border-radius: 0.45rem;
+  background: #e7e4d9;
+}
+
+.radarCanvas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.miniPin {
+  border: 2px solid white;
+  border-radius: 50%;
+  background: var(--signal-red);
+  box-shadow: 0 0 0 4px #ffffff9e, 0 1px 8px #0008;
+}
+
+.radarButton {
+  position: absolute;
+  z-index: 500;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.25rem;
+  width: 100%;
+  padding: 0.25rem;
+  color: var(--cream);
+  font: 600 0.65rem var(--font-mono);
+  cursor: pointer;
+}
+
+.radarButton span {
+  padding: 0.15rem 0.25rem;
+  border-radius: 0.2rem;
+  background: var(--ink);
+}
+
+.radarButton:focus-visible {
+  outline-offset: -3px;
+}
+
+.radarCredit {
+  position: absolute;
+  z-index: 501;
+  right: 0;
+  bottom: 0;
+  max-width: 100%;
+  padding: 0 0.2rem;
+  background: #fffffff0;
+  color: #17202a;
+  font: 10px/1.25 sans-serif;
+}

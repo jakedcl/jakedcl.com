@@ -1,5 +1,6 @@
 import {defineArrayMember, defineField, defineType} from 'sanity'
 
+import PhotoBatchInput from '../components/PhotoBatchInput'
 import {richTextField} from './objects'
 
 const pageName = (section: string) =>
@@ -645,11 +646,12 @@ export const photosPageType = defineType({
       name: 'photos',
       title: 'Photos',
       type: 'array',
-      description: 'Drag to reorder. Each photo keeps its natural proportions in the grid.',
+      description: 'Select multiple images from Photos or Files. Keep Location enabled when exporting from iPhone. Drag to reorder, then publish.',
+      components: {input: PhotoBatchInput},
       of: [
         defineArrayMember({
           type: 'image',
-          options: {hotspot: true},
+          options: {hotspot: true, metadata: ['blurhash', 'thumbhash', 'lqip', 'palette', 'location']},
           fields: [
             defineField({
               name: 'alt',
@@ -657,6 +659,18 @@ export const photosPageType = defineType({
               type: 'string',
             }),
             defineField({name: 'caption', title: 'Caption', type: 'string'}),
+            defineField({
+              name: 'location',
+              title: 'Map location',
+              type: 'geopoint',
+              description: 'Set or correct the pin here. HEIC imports fill this from the original photo when GPS is available.',
+            }),
+            defineField({
+              name: 'hideLocation',
+              title: 'Hide pin on the website',
+              type: 'boolean',
+              description: 'Removes this photo from the map. To keep its location private, remove GPS metadata before uploading the file.',
+            }),
           ],
         }),
       ],

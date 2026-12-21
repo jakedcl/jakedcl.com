@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
-import PhotosMasonry from '@/app/components/PhotosMasonry'
+import PhotosGallery from '@/app/components/PhotosGallery'
 import SectionPageShell from '@/app/components/SectionPageShell'
 import { getPhotosPage, getSite } from '@/lib/content'
 import { pageMetadata } from '@/lib/metadata'
@@ -26,7 +26,7 @@ export default async function PhotosPage() {
   return (
     <SectionPageShell loadError={site.loadError || page.loadError}>
       {page.intro ? <p className={`${portfolioBody} ${portfolioSpaceNudge}`}>{page.intro}</p> : null}
-      <PhotosMasonry
+      <PhotosGallery
         photos={page.photos}
         labels={{
           ariaLabel: labels.galleryAriaLabel,
