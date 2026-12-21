@@ -8,6 +8,8 @@ import {
   type Map as LeafletMap,
 } from 'leaflet'
 
+import type {PhotoLocation} from '@/lib/photoLocation'
+
 export const HEATMAP_POINTS_URL = '/data/heatmap-points.json'
 export const HEATMAP_TRACKS_URL = '/data/heatmap-tracks.json'
 
@@ -15,16 +17,21 @@ export type HeatmapPointCell = [lng: number, lat: number, weight: number]
 export type HeatmapTrack = [lng: number, lat: number][]
 
 const MAX_GRID_WEIGHT = 122
+const PHOTO_HEAT_BASE = 7
+const PHOTO_HEAT_STACK = 4
+const PHOTO_BUCKET_DECIMALS = 4
 const TRACKS_BLEND_START = 11
 const TRACKS_BLEND_END = 14.5
 
+/** Electric fire/plasma ramp tuned for Esri satellite (no pale muddy edges). */
 const HEAT_GRADIENT = {
-  0.0: 'rgba(67, 20, 145, 0)',
-  0.12: 'rgba(67, 20, 145, 0.35)',
-  0.32: 'rgba(217, 38, 114, 0.75)',
-  0.52: '#ff6b1a',
-  0.74: '#ffd43b',
-  1.0: '#fff7cc',
+  0.0: 'rgba(0, 0, 0, 0)',
+  0.06: 'rgba(110, 0, 215, 0.92)',
+  0.22: 'rgba(255, 20, 120, 0.98)',
+  0.4: '#ff3344',
+  0.58: '#ff6a00',
+  0.78: '#ffd824',
+  1.0: '#ffffff',
 } as const
 
 let dataPromise: Promise<[HeatmapPointCell[], HeatmapTrack[]]> | null = null
@@ -45,12 +52,31 @@ export function loadPhotoMapHeatmapData(): Promise<[HeatmapPointCell[], HeatmapT
   return dataPromise
 }
 
+/** Log scaling keeps smaller regions vivid next to NYC’s heavy grid weights. */
 function scaledIntensity(weight: number): number {
-  return Math.sqrt(weight) / Math.sqrt(MAX_GRID_WEIGHT)
+  return Math.log1p(weight) / Math.log1p(MAX_GRID_WEIGHT)
 }
 
 function pointsToHeatLatLngs(cells: HeatmapPointCell[]): LatLngTuple[] {
   return cells.map(([lng, lat, weight]) => [lat, lng, scaledIntensity(weight)])
+}
+
+function photoLocationsToHeatLatLngs(locations: PhotoLocation[]): LatLngTuple[] {
+  const buckets = new Map<string, {lat: number; lng: number; count: number}>()
+  for (const {lat, lng} of locations) {
+    const key = `${lat.toFixed(PHOTO_BUCKET_DECIMALS)}:${lng.toFixed(PHOTO_BUCKET_DECIMALS)}`
+    const bucket = buckets.get(key)
+    if (bucket) bucket.count += 1
+    else buckets.set(key, {lat, lng, count: 1})
+  }
+  return [...buckets.values()].map(({lat, lng, count}) => {
+    const weight = PHOTO_HEAT_BASE + PHOTO_HEAT_STACK * Math.sqrt(count)
+    return [lat, lng, scaledIntensity(weight)]
+  })
+}
+
+function mergedHeatLatLngs(cells: HeatmapPointCell[], photoLocations: PhotoLocation[]): LatLngTuple[] {
+  return [...pointsToHeatLatLngs(cells), ...photoLocationsToHeatLatLngs(photoLocations)]
 }
 
 function trackLatLngs(track: HeatmapTrack): LatLngTuple[] {
@@ -64,11 +90,59 @@ function blendMix(zoom: number): number {
   return t * t * (3 - 2 * t)
 }
 
-function heatRadiusForZoom(zoom: number): {radius: number; blur: number} {
-  if (zoom <= 6) return {radius: 30, blur: 26}
-  if (zoom <= 9) return {radius: 26, blur: 22}
-  if (zoom <= 12) return {radius: 22, blur: 18}
-  return {radius: 18, blur: 14}
+function lerp(a: number, b: number, t: number): number {
+  return a + (b - a) * t
+}
+
+function clamp(zoom: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, zoom))
+}
+
+/** Tight radius/blur at continent scale; grows gently toward street zoom. */
+function heatPaintForZoom(zoom: number): {radius: number; blur: number; minOpacity: number; max: number} {
+  const z = zoom
+
+  if (z <= 5) {
+    const t = (z - 1) / 4
+    return {
+      radius: lerp(6, 9, t),
+      blur: lerp(6, 10, t),
+      minOpacity: lerp(0.42, 0.36, t),
+      max: lerp(0.28, 0.36, t),
+    }
+  }
+
+  if (z <= 10) {
+    const t = (z - 6) / 4
+    return {
+      radius: lerp(9, 13, t),
+      blur: lerp(9, 12, t),
+      minOpacity: lerp(0.34, 0.24, t),
+      max: lerp(0.38, 0.62, t),
+    }
+  }
+
+  if (z < TRACKS_BLEND_START) {
+    const t = (z - 10) / (TRACKS_BLEND_START - 10)
+    return {
+      radius: lerp(14, 18, t),
+      blur: lerp(12, 15, t),
+      minOpacity: lerp(0.22, 0.16, t),
+      max: lerp(0.68, 0.82, t),
+    }
+  }
+
+  if (z < TRACKS_BLEND_END) {
+    const t = (z - TRACKS_BLEND_START) / (TRACKS_BLEND_END - TRACKS_BLEND_START)
+    return {
+      radius: lerp(18, 20, t),
+      blur: lerp(15, 16, t),
+      minOpacity: lerp(0.16, 0.12, t),
+      max: lerp(0.85, 0.95, t),
+    }
+  }
+
+  return {radius: 20, blur: 16, minOpacity: 0.12, max: 1}
 }
 
 export type PhotoMapHeatmapHandle = {
@@ -80,6 +154,7 @@ export function attachPhotoMapHeatmap(
   map: LeafletMap,
   cells: HeatmapPointCell[],
   tracks: HeatmapTrack[],
+  photoLocations: PhotoLocation[] = [],
 ): PhotoMapHeatmapHandle {
   const paneId = 'photo-heatmap'
   if (!map.getPane(paneId)) {
@@ -88,12 +163,11 @@ export function attachPhotoMapHeatmap(
     pane.style.pointerEvents = 'none'
   }
 
-  const heat = new HeatLayer(pointsToHeatLatLngs(cells), {
+  const initialPaint = heatPaintForZoom(clamp(map.getZoom(), 1, 19))
+  const heat = new HeatLayer(mergedHeatLatLngs(cells, photoLocations), {
     pane: paneId,
-    minOpacity: 0.08,
-    max: 1,
     gradient: {...HEAT_GRADIENT},
-    ...heatRadiusForZoom(map.getZoom()),
+    ...initialPaint,
   }) as HeatLayer & Layer
   heat.addTo(map)
 
@@ -106,9 +180,9 @@ export function attachPhotoMapHeatmap(
     polyline(latlngs, {
       pane: paneId,
       renderer: trackRenderer,
-      color: '#ff4d94',
-      weight: 9,
-      opacity: 0.14,
+      color: '#ff2d88',
+      weight: 11,
+      opacity: 0.24,
       lineCap: 'round',
       lineJoin: 'round',
       interactive: false,
@@ -116,9 +190,9 @@ export function attachPhotoMapHeatmap(
     polyline(latlngs, {
       pane: paneId,
       renderer: trackRenderer,
-      color: '#fff4c2',
-      weight: 2.5,
-      opacity: 0.42,
+      color: '#fffaeb',
+      weight: 3,
+      opacity: 0.62,
       lineCap: 'round',
       lineJoin: 'round',
       interactive: false,
@@ -138,10 +212,10 @@ export function attachPhotoMapHeatmap(
   const heatCanvas = () => (heat as HeatLayer & {_canvas?: HTMLCanvasElement})._canvas ?? null
 
   const applyZoomBlend = () => {
-    const zoom = map.getZoom()
+    const zoom = clamp(map.getZoom(), 1, 19)
     const mix = enabled ? blendMix(zoom) : 0
     heatCanvas()?.style.setProperty('opacity', enabled ? String(1 - mix) : '0')
-    heat.setOptions({...heatRadiusForZoom(zoom)})
+    heat.setOptions({...heatPaintForZoom(zoom)})
     trackCanvas()?.style.setProperty('opacity', enabled ? String(mix) : '0')
   }
 

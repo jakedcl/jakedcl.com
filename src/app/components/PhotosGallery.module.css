@@ -139,7 +139,8 @@
   z-index: 1100;
   top: max(0.75rem, env(safe-area-inset-top));
   right: max(0.75rem, env(safe-area-inset-right));
-  box-shadow: 0 2px 12px #0003;
+  border-width: 2px;
+  box-shadow: 0 2px 16px #000a;
 }
 
 .mapPanel,
@@ -154,7 +155,29 @@
 }
 
 .mapCanvas {
-  background: inherit;
+  background: #0f1410;
+}
+
+.mapCanvasSatellite :global(.leaflet-tile-pane) {
+  filter: brightness(0.86) contrast(1.08) saturate(1.04);
+}
+
+.mapCanvasSatellite :global(.leaflet-control-zoom a) {
+  border: 2px solid var(--ink);
+  background: var(--cream);
+  color: var(--ink);
+  box-shadow: 0 2px 14px #000a;
+}
+
+.mapCanvasSatellite :global(.leaflet-control-zoom a:hover) {
+  background: var(--signal-yellow);
+}
+
+.mapCanvasSatellite :global(.leaflet-control-attribution) {
+  background: rgb(246 243 236 / 0.88);
+  color: var(--ink);
+  border-radius: 0.2rem;
+  box-shadow: 0 1px 8px #0006;
 }
 
 .mapCanvas :global(.leaflet-top.leaflet-left) {
@@ -184,7 +207,8 @@
 .heatmapToggle {
   min-height: 2.25rem;
   padding: 0.3rem 0.7rem;
-  box-shadow: 0 2px 12px #0003;
+  border-width: 2px;
+  box-shadow: 0 2px 16px #000a;
 }
 
 .heatmapToggleOn {
@@ -302,6 +326,10 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
+}
+
+.radarCanvasSatellite :global(.leaflet-tile-pane) {
+  filter: brightness(0.86) contrast(1.08) saturate(1.04);
 }
 
 .miniPin {

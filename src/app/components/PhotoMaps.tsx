@@ -2,11 +2,16 @@
 
 import 'leaflet/dist/leaflet.css'
 
-import {divIcon, featureGroup, latLngBounds, map as leafletMap, marker, tileLayer} from 'leaflet'
+import {divIcon, featureGroup, latLngBounds, map as leafletMap, marker} from 'leaflet'
 import {useEffect, useRef, useState} from 'react'
 import Supercluster from 'supercluster'
 
 import type {GalleryPhoto} from '@/lib/content'
+import {
+  addPhotoMapSatelliteBasemap,
+  ESRI_ATTRIBUTION_URL,
+  PHOTO_MAP_MAX_ZOOM,
+} from '@/lib/photoMapBasemap'
 import {
   attachPhotoMapHeatmap,
   loadPhotoMapHeatmapData,
@@ -16,11 +21,6 @@ import type {PhotoLocation} from '@/lib/photoLocation'
 import {sanityCdnImageSrc} from '@/lib/safeWeb'
 import SanityImage from './SanityImage'
 import styles from './PhotosGallery.module.css'
-
-const MAX_ZOOM = 19
-const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
-const ATTRIBUTION_URL = 'https://www.openstreetmap.org/copyright'
-const ATTRIBUTION = `&copy; <a href="${ATTRIBUTION_URL}">OpenStreetMap</a> contributors`
 
 type MappedPhoto = {
   photo: GalleryPhoto
@@ -89,7 +89,7 @@ export function PhotoMiniMap({location, onOpen}: {location: PhotoLocation; onOpe
       touchZoom: false,
     }).setView(point, 13)
 
-    tileLayer(TILE_URL, {maxZoom: MAX_ZOOM}).addTo(map)
+    addPhotoMapSatelliteBasemap(map, {labels: false})
     marker(point, {
       icon: divIcon({className: styles.miniPin, iconSize: [14, 14]}),
       interactive: false,
@@ -107,13 +107,13 @@ export function PhotoMiniMap({location, onOpen}: {location: PhotoLocation; onOpe
 
   return (
     <div className={styles.radar}>
-      <div ref={canvas} className={styles.radarCanvas} aria-hidden="true" />
+      <div ref={canvas} className={`${styles.radarCanvas} ${styles.radarCanvasSatellite}`} aria-hidden="true" />
       <button type="button" className={styles.radarButton} onClick={onOpen}>
         <span>Photo location</span>
         <span aria-hidden>↗</span>
       </button>
-      <a href={ATTRIBUTION_URL} target="_blank" rel="noreferrer" className={styles.radarCredit}>
-        © OpenStreetMap contributors
+      <a href={ESRI_ATTRIBUTION_URL} target="_blank" rel="noreferrer" className={styles.radarCredit}>
+        © Esri
       </a>
     </div>
   )
@@ -158,7 +158,7 @@ export function PhotoMap({
 
     const map = leafletMap(canvas.current, {
       minZoom: 1,
-      maxZoom: MAX_ZOOM,
+      maxZoom: PHOTO_MAP_MAX_ZOOM,
       worldCopyJump: true,
     })
     map.attributionControl.setPrefix(false)
@@ -167,7 +167,7 @@ export function PhotoMap({
     else map.fitBounds(photoBounds(located), {padding: [62, 76], maxZoom: 12})
 
     let tileLoaded = false
-    const tiles = tileLayer(TILE_URL, {attribution: ATTRIBUTION, maxZoom: MAX_ZOOM})
+    const {imagery: tiles} = addPhotoMapSatelliteBasemap(map)
     tiles.on('tileload', () => {
       tileLoaded = true
       setTilesState('ready')
@@ -175,18 +175,21 @@ export function PhotoMap({
     tiles.on('load', () => {
       if (!tileLoaded) setTilesState('error')
     })
-    tiles.addTo(map)
-
+    const photoLocations = located.map(({location}) => location)
     let heatmapCancelled = false
     loadPhotoMapHeatmapData()
       .then(([cells, tracks]) => {
         if (heatmapCancelled) return
-        heatmapRef.current = attachPhotoMapHeatmap(map, cells, tracks)
+        heatmapRef.current = attachPhotoMapHeatmap(map, cells, tracks, photoLocations)
         heatmapRef.current.setEnabled(heatmapOnRef.current)
       })
       .catch(() => {})
 
-    const clusters = new Supercluster<{photoIndex: number}, Record<never, never>>({radius: 72, extent: 256, maxZoom: MAX_ZOOM})
+    const clusters = new Supercluster<{photoIndex: number}, Record<never, never>>({
+      radius: 72,
+      extent: 256,
+      maxZoom: PHOTO_MAP_MAX_ZOOM,
+    })
     clusters.load(located.map(({index, location}) => {
       const [lat, lng] = mapPoint(location)
       return {
@@ -223,7 +226,7 @@ export function PhotoMap({
           pin.getElement()?.setAttribute('aria-label', label)
           pin.on('click', () => {
             const nextZoom = clusters.getClusterExpansionZoom(id)
-            if (nextZoom <= MAX_ZOOM) {
+            if (nextZoom <= PHOTO_MAP_MAX_ZOOM) {
               map.setView(point, nextZoom)
               return
             }
@@ -272,7 +275,7 @@ export function PhotoMap({
           Heatmap
         </button>
       </div>
-      <div ref={canvas} className={styles.mapCanvas} role="region" aria-label="Photo locations" />
+      <div ref={canvas} className={`${styles.mapCanvas} ${styles.mapCanvasSatellite}`} role="region" aria-label="Photo locations" />
       {tilesState !== 'ready' && (
         <p className={styles.mapStatus} role="status">
           {tilesState === 'loading' ? 'Loading map…' : 'Map tiles could not load.'}
