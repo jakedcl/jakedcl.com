@@ -30,6 +30,16 @@ function round(value: number) {
   return Math.round(value * 100) / 100
 }
 
+/** Milliseconds until the typed title and ink rule finish (full motion). */
+export function introTypingDoneMs(title: string): number {
+  const words = title.split(/\s+/).filter(Boolean)
+  if (words.length === 0) return 0
+  const delays = letterDelays(words)
+  const last = delays.at(-1)?.at(-1) ?? START
+  const ruleEnd = last + 0.01 + 0.8
+  return Math.ceil(ruleEnd * 1000)
+}
+
 export default function IntroName({
   title,
   compact = false,

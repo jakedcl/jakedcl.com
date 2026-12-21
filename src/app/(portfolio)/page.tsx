@@ -2,10 +2,18 @@ import Link from 'next/link'
 
 import LoadError, {PAGE_LOAD_ERROR} from '@/app/components/LoadError'
 import GithubMark from '@/app/components/GithubMark'
+import HomeHeroTitle from '@/app/components/HomeHeroTitle'
 import Opt1SignalCtaLink from '@/app/components/Opt1SignalCtaLink'
 import WorkExplainedCard from '@/app/components/WorkExplainedCard'
 import HomeContactCta from '@/app/components/HomeContactCta'
-import {getHome, getProjectsPage, getSite, type Site} from '@/lib/content'
+import {
+  getHome,
+  getProjectsPage,
+  getSite,
+  homeHeroLede,
+  homeHeroName,
+  type Site,
+} from '@/lib/content'
 import {contentLinkClass} from '@/lib/contentLink'
 import {serializeJsonLd} from '@/lib/safeWeb'
 
@@ -20,6 +28,21 @@ export default async function HomePage() {
     sourceLabel: workPage.sourceLabel,
   }
 
+  const heroLede = homeHeroLede({
+    tagline: site.tagline,
+    headline: home.headline,
+    intro: home.intro,
+  })
+
+  const heroName = homeHeroName(site.name)
+
+  const showHero =
+    heroName ||
+    heroLede ||
+    home.emailMeLabel ||
+    home.seeWorkLabel ||
+    home.githubLabel
+
   return (
     <main className="opt1-main">
       <script
@@ -29,10 +52,10 @@ export default async function HomePage() {
 
       {site.loadError || home.loadError ? <LoadError>{PAGE_LOAD_ERROR}</LoadError> : null}
 
-      {(home.headline || home.intro || home.emailMeLabel || home.seeWorkLabel) && (
+      {showHero ? (
         <header className="opt1-hero">
-          {home.headline ? <h1 className="opt1-hero__title">{home.headline}</h1> : null}
-          {home.intro ? <p className="opt1-hero__lede">{home.intro}</p> : null}
+          {heroName ? <HomeHeroTitle title={heroName} /> : null}
+          {heroLede ? <p className="opt1-hero__lede">{heroLede}</p> : null}
           {home.emailMeLabel || home.seeWorkLabel || home.githubLabel ? (
             <div className="opt1-hero__actions">
               {home.emailMeLabel ? (
@@ -61,7 +84,7 @@ export default async function HomePage() {
             </div>
           ) : null}
         </header>
-      )}
+      ) : null}
 
       {home.workExplainedHeading || home.featured.length > 0 ? (
         <section className="opt1-section" aria-labelledby="home-work-explained">

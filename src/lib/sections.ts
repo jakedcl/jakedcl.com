@@ -67,5 +67,5 @@ export function navBarAccentCssVar(accentDecoration: string): string {
 export function introTitleCompact(title: string): boolean {
   const words = title.split(/\s+/).filter(Boolean)
   if (words.some((word) => word.length >= 14)) return true
-  return title.length > 18
+  return title.length >= 18
 }

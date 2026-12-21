@@ -179,6 +179,34 @@ function plainTextFromBlocks(blocks: PortableTextBlock[]): string {
   return parts.join(' ')
 }
 
+/** Display default when Site-wide “Your name” is still empty in the dataset. */
+export const HOME_HERO_NAME_FALLBACK = 'Jake DeCore-Lurker'
+
+export function homeHeroName(name: string): string {
+  const trimmed = name.trim()
+  return trimmed || HOME_HERO_NAME_FALLBACK
+}
+
+/** Join homepage hero caption lines without awkward duplication or missing punctuation. */
+export function homeHeroLede(parts: {
+  tagline: string
+  headline: string
+  intro: string
+}): string {
+  const tagline = parts.tagline.trim()
+  const headline = parts.headline.trim()
+  const intro = parts.intro.trim()
+
+  const joinSentences = (left: string, right: string) => {
+    if (!left) return right
+    if (!right) return left
+    const sep = /[.!?…]$/.test(left) ? ' ' : '. '
+    return `${left}${sep}${right}`
+  }
+
+  return joinSentences(tagline, joinSentences(headline, intro))
+}
+
 /** When dedicated hero fields are empty, split published home bio at the first sentence. */
 function heroFromBio(blocks: PortableTextBlock[]): {headline: string; intro: string} {
   const plain = plainTextFromBlocks(blocks)
