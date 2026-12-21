@@ -95,11 +95,18 @@ export const siteGlobalsType = defineType({
       description: 'Sidebar label for the homepage (/).',
     }),
     defineField({
-      name: 'stackNavLabel',
-      title: 'Stack menu label',
+      name: 'photosNavLabel',
+      title: 'Photos menu label',
       type: 'string',
       description:
-        'Sidebar label and /stack page title when set. If empty, the Stack page’s Page name is used (so you can keep “Skills” on the live site until you switch).',
+        'Sidebar and mobile menu label for /photos. If empty, the Photos page name from the Photos document is used, then “Photos”.',
+    }),
+    defineField({
+      name: 'stackNavLabel',
+      title: 'Stack section heading (About)',
+      type: 'string',
+      description:
+        'Heading for the Stack icon grid on /about#stack. If empty, the Stack document’s Page name is used.',
     }),
     defineField({
       name: 'mainStackSidebarLabel',
@@ -448,48 +455,63 @@ export const experiencePageType = defineType({
 
 export const skillsPageType = defineType({
   name: 'skillsPage',
-  title: 'Stack',
+  title: 'Stack icons',
   type: 'document',
-  description: 'Everything on jakedcl.com/stack (formerly /skills).',
+  description:
+    'Equal-weight Stack icon grid on /about#stack (formerly /stack). /stack redirects here. Drag to set order.',
   fieldsets: [
     {name: 'workflow', title: 'How I work with AI tools', options: {collapsible: true, collapsed: false}},
     {
+      name: 'legacyPage',
+      title: 'Legacy Stack page fields',
+      description: 'No longer shown on the site. Kept for old data only.',
+      options: {collapsible: true, collapsed: true},
+    },
+    {
       name: 'legacy',
       title: 'Legacy skill groups',
-      description: 'No longer shown on the Stack page. Migrate items into Stack items above.',
+      description: 'No longer shown on the site. Migrate items into Stack icons above.',
       options: {collapsible: true, collapsed: true},
     },
   ],
   fields: [
     pageName('Stack'),
     defineField({
+      name: 'stackItems',
+      title: 'Stack icons',
+      type: 'array',
+      description:
+        'One list — same size icon + name for every item on About. Legacy “Section” values are merged automatically until you consolidate order here.',
+      of: [defineArrayMember({type: 'stackItem'})],
+    }),
+    defineField({
       name: 'summary',
-      title: 'Summary',
+      title: 'Summary (legacy)',
       type: 'text',
       rows: 2,
-      description: 'One line under the page title.',
+      fieldset: 'legacyPage',
+      readOnly: true,
     }),
     defineField({
       name: 'mainStackHeading',
-      title: 'Main stack heading',
+      title: 'Main stack heading (legacy)',
       type: 'string',
+      fieldset: 'legacyPage',
+      readOnly: true,
     }),
     defineField({
       name: 'aroundHeading',
-      title: 'Around it heading',
+      title: 'Around it heading (legacy)',
       type: 'string',
+      fieldset: 'legacyPage',
+      readOnly: true,
     }),
     defineField({
       name: 'aiToolsHeading',
-      title: 'AI coding tools heading',
+      title: 'AI coding tools heading (legacy)',
       type: 'string',
-    }),
-    defineField({
-      name: 'stackItems',
-      title: 'Stack items',
-      type: 'array',
-      description: 'One ordered list. Set Section on each item (main, around, or AI tools).',
-      of: [defineArrayMember({type: 'stackItem'})],
+      fieldset: 'legacyPage',
+      readOnly: true,
     }),
     defineField({
       name: 'workflowHeading',
@@ -521,7 +543,7 @@ export const skillsPageType = defineType({
     }),
     seo,
   ],
-  preview: {prepare: () => ({title: 'Stack'})},
+  preview: {prepare: () => ({title: 'Stack icons'})},
 })
 
 export const aboutPageType = defineType({
@@ -532,6 +554,12 @@ export const aboutPageType = defineType({
   fieldsets: [
     {name: 'resume', title: 'Experience on About', description: 'Headings for content from Experience (Jobs, Education, Certifications).'},
     {name: 'photos', title: 'Photo column'},
+    {
+      name: 'legacyStrip',
+      title: 'Legacy stack strip',
+      description: 'Replaced by the Stack icons document (nested under About in Studio).',
+      options: {collapsible: true, collapsed: true},
+    },
   ],
   fields: [
     pageName('About'),
@@ -558,16 +586,17 @@ export const aboutPageType = defineType({
     }),
     defineField({
       name: 'stackStripHeading',
-      title: 'Stack strip heading',
+      title: 'Stack strip heading (legacy)',
       type: 'string',
-      fieldset: 'resume',
+      fieldset: 'legacyStrip',
+      readOnly: true,
     }),
     defineField({
       name: 'stackStripLinkLabel',
-      title: 'Stack strip link',
+      title: 'Stack strip link (legacy)',
       type: 'string',
-      fieldset: 'resume',
-      description: 'Link beside the stack strip, e.g. Full stack.',
+      fieldset: 'legacyStrip',
+      readOnly: true,
     }),
     defineField({
       name: 'photos',
@@ -631,11 +660,11 @@ export const photosPageType = defineType({
     pageName('Photos'),
     defineField({
       name: 'showInMenu',
-      title: 'Show in menu',
+      title: 'Show in menu (legacy)',
       type: 'boolean',
       initialValue: false,
-      description:
-        'When on, the Photos button appears in the site menu after About. When off, /photos still works for anyone with the link.',
+      hidden: true,
+      description: 'Photos is always in the main menu now. This field is ignored on the site.',
     }),
     defineField({
       name: 'intro',

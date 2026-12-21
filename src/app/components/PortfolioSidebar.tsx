@@ -54,7 +54,6 @@ function activeSlug(pathname: string): NavMenuSlug | undefined {
   if (pathname === '/') return 'overview'
   const segment = pathname.split('/').filter(Boolean)[0]
   if (segment === 'work') return 'work'
-  if (segment === 'stack') return 'stack'
   if (segment === 'about') return 'about'
   if (segment === 'photos') return 'photos'
   return undefined

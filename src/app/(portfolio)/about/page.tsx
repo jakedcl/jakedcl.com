@@ -2,11 +2,13 @@ import Link from 'next/link'
 import {notFound} from 'next/navigation'
 
 import BioCopy from '@/app/components/BioCopy'
+import FlowDiagram from '@/app/components/FlowDiagram'
 import LoadError, {PAGE_LOAD_ERROR} from '@/app/components/LoadError'
-import MainStackRow from '@/app/components/MainStackRow'
 import {EducationCertRows, ExperienceRows} from '@/app/components/ResumeRows'
 import SanityImage from '@/app/components/SanityImage'
-import {getAboutPage, getSite} from '@/lib/content'
+import StackEqualGrid from '@/app/components/StackEqualGrid'
+import type {HowItWorksStep, WorkflowStep} from '@/lib/content'
+import {getAboutPage, getSite, getStackPage} from '@/lib/content'
 import {contentLinkClass} from '@/lib/contentLink'
 import {pageMetadata} from '@/lib/metadata'
 
@@ -17,9 +19,22 @@ export async function generateMetadata() {
   return pageMetadata(site, page.seo, '/about')
 }
 
+function workflowToFlow(steps: WorkflowStep[]): HowItWorksStep[] {
+  return steps.map((step) => ({
+    _key: step._key,
+    title: step.title,
+    body: step.body,
+    iconSlug: '',
+    accent: step.accent,
+  }))
+}
+
 export default async function AboutPage() {
-  const [site, page] = await Promise.all([getSite(), getAboutPage()])
+  const [site, page, stackPage] = await Promise.all([getSite(), getAboutPage(), getStackPage()])
   if (!page.loadError && !page.pageName) notFound()
+
+  const stackHeading = site.stackNavLabel || stackPage.pageName
+  const stackItems = stackPage.loadError ? [] : stackPage.unifiedStack
 
   return (
     <main className="opt1-main">
@@ -59,6 +74,13 @@ export default async function AboutPage() {
       </div>
 
       <div className="about-full-width">
+        {stackItems.length > 0 && stackHeading ? (
+          <section id="stack" className="opt1-section about-stack-section">
+            <h2 className="opt1-section__title">{stackHeading}</h2>
+            <StackEqualGrid items={stackItems} />
+          </section>
+        ) : null}
+
         {page.experienceHeading || page.roles.length > 0 ? (
           <section className="opt1-section">
             {page.experienceHeading ? (
@@ -81,19 +103,15 @@ export default async function AboutPage() {
           </section>
         ) : null}
 
-        {page.stackStripHeading || page.mainStack.length > 0 ? (
+        {!stackPage.loadError && (stackPage.workflowHeading || stackPage.workflowSteps.length > 0) ? (
           <section className="opt1-section">
-            <div className="opt1-section__head">
-              {page.stackStripHeading ? (
-                <h2 className="opt1-section__title">{page.stackStripHeading}</h2>
-              ) : null}
-              {page.stackStripLinkLabel ? (
-                <Link href="/stack" className={contentLinkClass}>
-                  {page.stackStripLinkLabel}
-                </Link>
-              ) : null}
-            </div>
-            <MainStackRow items={page.mainStack} />
+            {stackPage.workflowHeading ? (
+              <h2 className="opt1-section__title">{stackPage.workflowHeading}</h2>
+            ) : null}
+            <FlowDiagram steps={workflowToFlow(stackPage.workflowSteps)} size="md" />
+            {stackPage.workflowSourceNote ? (
+              <p className="opt1-muted">{stackPage.workflowSourceNote}</p>
+            ) : null}
           </section>
         ) : null}
       </div>

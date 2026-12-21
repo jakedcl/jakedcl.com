@@ -1,5 +1,5 @@
 import {redirect} from 'next/navigation'
 
-export default function LegacySkillsPage() {
-  redirect('/stack')
+export default function SkillsPage() {
+  redirect('/about#stack')
 }

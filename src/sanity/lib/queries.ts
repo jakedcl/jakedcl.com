@@ -65,19 +65,16 @@ const sidebarStack = `"sidebarStack": *[_id == "skillsPage"][0].stackItems[secti
 export const siteQuery = defineQuery(`{
   "globals": *[_id == "siteGlobals"][0]{
     bigTitle, name, tagline, footerLinks[]{ _key, label, href }, newTabNote, navAriaLabel,
-    overviewNavLabel, stackNavLabel, mainStackSidebarLabel, contactSidebarLabel, availabilityLine,
+    overviewNavLabel, photosNavLabel, stackNavLabel, mainStackSidebarLabel, contactSidebarLabel, availabilityLine,
     menuOpenLabel, menuCloseLabel,
     notFoundTitle, notFoundBody, notFoundLinkLabel, notFoundHint
   },
   "nav": {
     "projects": *[_id == "projectsPage"][0].pageName,
-    "stack": *[_id == "skillsPage"][0].pageName,
     "about": *[_id == "aboutPage"][0].pageName
   },
   ${sidebarStack},
-  "photosNav": *[_id == "photosPage"][0]{
-    "label": select(showInMenu == true => pageName, null)
-  },
+  "photosNav": *[_id == "photosPage"][0]{ pageName },
   "seo": *[_id == "seoSettings"][0]{
     siteUrl, allowIndexing, hiddenPaths, personSummary, keywords, author, category,
     siteName, "shareImage": shareImage${image}, shareImageAlt,
@@ -196,10 +193,6 @@ export const experiencePageQuery = defineQuery(`*[_id == "experiencePage"][0]{
 
 export const skillsPageQuery = defineQuery(`*[_id == "skillsPage"][0]{
   pageName,
-  summary,
-  mainStackHeading,
-  aroundHeading,
-  aiToolsHeading,
   groups[]{ _key, label, items },
   ${stackItems},
   workflowHeading,
@@ -215,8 +208,6 @@ export const aboutPageQuery = defineQuery(`{
     experienceHeading,
     educationHeading,
     certificationsHeading,
-    stackStripHeading,
-    stackStripLinkLabel,
     ${photos},
     photoColumnLinkLabel,
     photoColumnLinkHref,
@@ -228,8 +219,7 @@ export const aboutPageQuery = defineQuery(`{
     education[]{ _key, title, organization, organizationUrl, period },
     certificationsHeading,
     certifications[]{ _key, name, issuer, date, credentialLinkText, credentialUrl }
-  },
-  "mainStack": *[_id == "skillsPage"][0].stackItems[section == "main"]{ _key, name, iconSlug }
+  }
 }`)
 
 export const photosPageQuery = defineQuery(`*[_id == "photosPage"][0]{
