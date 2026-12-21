@@ -143,7 +143,6 @@ export function PhotoMap({
     const map = leafletMap(canvas.current, {
       minZoom: 1,
       maxZoom: MAX_ZOOM,
-      scrollWheelZoom: false,
       worldCopyJump: true,
     })
     map.attributionControl.setPrefix(false)
