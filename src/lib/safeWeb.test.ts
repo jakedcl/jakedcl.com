@@ -56,6 +56,14 @@ describe('sanityCdnImageSrc', () => {
     expect(out).toContain('w=640')
     expect(out).toContain('q=80')
   })
+
+  it('supports square crop params', () => {
+    const src = 'https://cdn.sanity.io/images/proj/prod/abc123.png'
+    const out = sanityCdnImageSrc(src, 160, 75, {height: 160, fit: 'crop'})
+    expect(out).toContain('w=160')
+    expect(out).toContain('h=160')
+    expect(out).toContain('fit=crop')
+  })
 })
 
 describe('metadataBaseUrl', () => {
