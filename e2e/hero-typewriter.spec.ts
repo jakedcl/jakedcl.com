@@ -10,6 +10,16 @@ async function isHeroLetterRevealed(letter: Locator) {
   })
 }
 
+async function countVisibleHeroCarets(page: import('@playwright/test').Page) {
+  return page.locator('.opt1-hero__title-wrap .hero-caret').evaluateAll((nodes) =>
+    nodes.filter((el) => {
+      const style = getComputedStyle(el)
+      if (style.display === 'none') return false
+      return style.visibility === 'visible'
+    }).length,
+  )
+}
+
 test.describe('homepage hero typewriter', () => {
   test.beforeEach(async ({page}) => {
     await page.emulateMedia({reducedMotion: 'no-preference'})
@@ -75,6 +85,38 @@ test.describe('homepage hero typewriter', () => {
     expect(revealedCount).toBeGreaterThanOrEqual(10)
   })
 
+  test('never shows two carets at once while typing Jake DeCore-Lurker', async ({page}, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', 'timing-sensitive; desktop Chromium only')
+
+    await page.goto('/')
+    const title = page.locator('.opt1-hero__title-wrap h1.intro-name')
+    await expect(title).toBeVisible()
+    await expect(title).not.toHaveClass(/intro-name--ready/)
+
+    const jakeCaret = title.locator('.intro-word').first().locator('.hero-caret')
+    const secondWordCaret = title.locator('.intro-dcl').first().locator('.hero-caret')
+
+    const pollUntilSec = 4.2
+    const start = Date.now()
+    let handoffChecked = false
+
+    while ((Date.now() - start) / 1000 < pollUntilSec) {
+      const elapsed = (Date.now() - start) / 1000
+      const visible = await countVisibleHeroCarets(page)
+      expect(visible).toBeLessThanOrEqual(1)
+
+      if (!handoffChecked && elapsed >= 1.55) {
+        await expect(jakeCaret).toHaveCSS('visibility', 'hidden')
+        await expect(secondWordCaret).toHaveCSS('visibility', 'visible')
+        handoffChecked = true
+      }
+
+      await page.waitForTimeout(75)
+    }
+
+    expect(handoffChecked).toBe(true)
+  })
+
   test('reduced motion shows the full title immediately', async ({page}) => {
     await page.emulateMedia({reducedMotion: 'reduce'})
     await page.goto('/')
@@ -88,6 +130,13 @@ test.describe('homepage hero typewriter', () => {
 
     for (let i = 0; i < count; i++) {
       await expect.poll(() => isHeroLetterRevealed(letters.nth(i))).toBe(true)
+    }
+
+    const carets = page.locator('.opt1-hero__title-wrap .hero-caret')
+    const caretCount = await carets.count()
+    expect(caretCount).toBeGreaterThan(0)
+    for (let i = 0; i < caretCount; i++) {
+      await expect(carets.nth(i)).toBeHidden()
     }
   })
 })
