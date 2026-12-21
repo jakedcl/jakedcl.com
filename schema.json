@@ -1800,6 +1800,13 @@
                 },
                 "optional": true
               },
+              "locationLabel": {
+                "type": "objectAttribute",
+                "value": {
+                  "type": "string"
+                },
+                "optional": true
+              },
               "hideLocation": {
                 "type": "objectAttribute",
                 "value": {

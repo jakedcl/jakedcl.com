@@ -668,6 +668,13 @@ export const photosPageType = defineType({
               description: 'Set or correct the pin here. HEIC imports fill this from the original photo when GPS is available.',
             }),
             defineField({
+              name: 'locationLabel',
+              title: 'Location label',
+              type: 'string',
+              description:
+                'Optional place name on the photo map badge. When empty, the site estimates a town or city from GPS.',
+            }),
+            defineField({
               name: 'hideLocation',
               title: 'Hide pin on the website',
               type: 'boolean',
