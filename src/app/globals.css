@@ -278,7 +278,7 @@ body::before {
   vertical-align: top;
   animation-name: hero-letter-in;
   animation-duration: 0.01s;
-  animation-timing-function: steps(1, end);
+  animation-timing-function: steps(1, start);
   animation-fill-mode: both;
 }
 
