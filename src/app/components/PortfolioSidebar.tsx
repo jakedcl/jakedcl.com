@@ -68,6 +68,7 @@ function SidebarPanel({
   navGlobeIndex,
   onNavGlobeIndex,
   footer,
+  hideBrandTitle,
 }: {
   site: Site
   navItems: SectionNavItem[]
@@ -76,20 +77,27 @@ function SidebarPanel({
   navGlobeIndex: number
   onNavGlobeIndex: (index: number | null) => void
   footer?: ReactNode
+  hideBrandTitle?: boolean
 }) {
   const contactLinks = site.footerLinks
   const navSectionCount = navItems.length
 
   return (
     <>
-      <Link href="/" className="sidebar-brand" onClick={onNavigate}>
+      <Link
+        href="/"
+        className={`sidebar-brand${hideBrandTitle ? ' sidebar-brand--titleless' : ''}`}
+        onClick={onNavigate}
+      >
         <HeaderGlobe
           zap={false}
           zapDelaySeconds={0}
           navSpinIndex={navGlobeIndex}
           navSectionCount={navSectionCount}
         />
-        <span className="sidebar-brand__title font-display">{site.bigTitle}</span>
+        {hideBrandTitle ? null : (
+          <span className="sidebar-brand__title font-display">{site.bigTitle}</span>
+        )}
       </Link>
 
       <nav
@@ -170,6 +178,7 @@ export default function PortfolioSidebar({
   navItems: SectionNavItem[]
 }) {
   const pathname = usePathname()
+  const hideBrandTitle = pathname === '/'
   const active = activeSlug(pathname)
   const [open, setOpen] = useState(false)
   const [hoverNavIndex, setHoverNavIndex] = useState<number | null>(null)
@@ -204,15 +213,19 @@ export default function PortfolioSidebar({
       onNavigate={closeMenu}
       navGlobeIndex={navGlobeIndex}
       onNavGlobeIndex={setHoverNavIndex}
+      hideBrandTitle={hideBrandTitle}
     />
   )
 
   return (
     <>
-      <header className="mobile-topbar">
-        <Link href="/" className="mobile-topbar__brand">
+      <header className={`mobile-topbar${hideBrandTitle ? ' mobile-topbar--titleless' : ''}`}>
+        <Link
+          href="/"
+          className={`mobile-topbar__brand${hideBrandTitle ? ' mobile-topbar__brand--titleless' : ''}`}
+        >
           <HeaderGlobe zap={false} zapDelaySeconds={0} />
-          <span className="font-display">{site.bigTitle}</span>
+          {hideBrandTitle ? null : <span className="font-display">{site.bigTitle}</span>}
         </Link>
         {site.menuOpenLabel ? (
           <button
@@ -246,9 +259,13 @@ export default function PortfolioSidebar({
       >
         {site.menuCloseLabel ? (
           <div className="sidebar-drawer__head">
-            <Link href="/" className="mobile-topbar__brand" onClick={() => setOpen(false)}>
+            <Link
+              href="/"
+              className={`mobile-topbar__brand${hideBrandTitle ? ' mobile-topbar__brand--titleless' : ''}`}
+              onClick={() => setOpen(false)}
+            >
               <HeaderGlobe zap={false} zapDelaySeconds={0} />
-              <span className="font-display">{site.bigTitle}</span>
+              {hideBrandTitle ? null : <span className="font-display">{site.bigTitle}</span>}
             </Link>
             <button
               type="button"

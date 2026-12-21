@@ -13,7 +13,7 @@ Jake DCL portfolio (`jakedcl.com`). Next.js 16 App Router, React 19, Tailwind v4
 
 ## Routes
 
-- `/` — overview (hero headline, intro, CTAs, main stack strip, work-explained project cards). Labels and copy from `homePage` + `siteGlobals`.
+- `/` — overview (hero big title from `siteGlobals`, caption from tagline + `homePage` headline/intro, CTAs, work-explained project cards). Sidebar shows globe only (no repeated big title). Labels from `homePage` + `siteGlobals`.
 - `/work` — mobile project index; wide view opens the first project (list + detail shell).
 - `/work/[slug]` — one page per work item (slug = the item's Page address in Studio). Desktop keeps the project list beside the detail. 404 for an unknown slug or when the Work page name is empty.
 - `/stack` — stack page (icons from `skillsPage` `stackItems` / related fields). Section hidden when its page name is empty in Studio.
