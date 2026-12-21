@@ -43,11 +43,11 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
 
   return (
     <section aria-label={labels.ariaLabel || undefined}>
-      <div className={styles.contactSheet}>
+      <div className={styles.gallery}>
         <div className={styles.toolbar}>
           <button
             type="button"
-            className={`${styles.viewButton} ${styles.sheetButton}`}
+            className={styles.viewButton}
             aria-haspopup="dialog"
             onClick={(event) => openMap(null, event.currentTarget)}
           >
@@ -55,9 +55,9 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
           </button>
         </div>
 
-        <ul className={styles.grid}>
+        <ul className={styles.masonry}>
           {photos.map((photo, index) => (
-            <li key={photo.id} className={styles.frame}>
+            <li key={photo.id} className={styles.masonryItem}>
               <button
                 type="button"
                 className={styles.tile}
@@ -72,7 +72,7 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
                   alt=""
                   width={photo.width ?? 800}
                   height={photo.height ?? 800}
-                  sizes="(min-width: 96rem) 12vw, (min-width: 64rem) 17vw, (min-width: 40rem) 25vw, (min-width: 23rem) 33vw, 50vw"
+                  sizes="(min-width: 64rem) 25vw, (min-width: 40rem) 33vw, 50vw"
                   loading={index < 6 ? 'eager' : 'lazy'}
                   className={styles.tileImage}
                   style={{objectPosition: photoPosition(photo)}}
