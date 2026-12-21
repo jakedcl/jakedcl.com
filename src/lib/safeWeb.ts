@@ -72,6 +72,11 @@ export function metadataBaseUrl(value: string | null | undefined): URL | undefin
   }
 }
 
+export type SanityCdnImageOptions = {
+  height?: number
+  fit?: 'max' | 'min' | 'crop' | 'clip' | 'fill' | 'scale'
+}
+
 /**
  * Resize params for Sanity CDN image URLs. Returns the original src when parsing fails.
  */
@@ -79,14 +84,16 @@ export function sanityCdnImageSrc(
   src: string,
   width: number,
   quality: number | undefined,
+  options?: SanityCdnImageOptions,
 ): string {
   if (typeof src !== 'string' || !src) return src
   if (!src.startsWith('https://cdn.sanity.io/')) return src
   try {
     const url = new URL(src)
     url.searchParams.set('w', String(width))
-    url.searchParams.set('q', String(quality || url.searchParams.get('q') || 75))
-    if (!url.searchParams.has('fit')) url.searchParams.set('fit', 'max')
+    if (options?.height != null) url.searchParams.set('h', String(options.height))
+    url.searchParams.set('q', String(quality ?? url.searchParams.get('q') ?? 75))
+    url.searchParams.set('fit', options?.fit ?? url.searchParams.get('fit') ?? 'max')
     if (!url.searchParams.has('auto')) url.searchParams.set('auto', 'format')
     return url.toString()
   } catch {

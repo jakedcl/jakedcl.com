@@ -13,6 +13,8 @@ import SanityImage from './SanityImage'
 import styles from './PhotosGallery.module.css'
 
 const MAX_ZOOM = 19
+/** 2× retina square thumb for 62px map pins */
+const MAP_PIN_THUMB_PX = 160
 const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
 const ATTRIBUTION_URL = 'https://www.openstreetmap.org/copyright'
 const ATTRIBUTION = `&copy; <a href="${ATTRIBUTION_URL}">OpenStreetMap</a> contributors`
@@ -47,7 +49,10 @@ function photoMarker(photo: GalleryPhoto, count: number) {
   const thumbnail = document.createElement('span')
   thumbnail.className = styles.markerFace
   const image = document.createElement('img')
-  image.src = sanityCdnImageSrc(photo.url, 156, 75)
+  image.src = sanityCdnImageSrc(photo.url, MAP_PIN_THUMB_PX, 75, {
+    height: MAP_PIN_THUMB_PX,
+    fit: 'crop',
+  })
   image.alt = ''
   thumbnail.append(image)
 
