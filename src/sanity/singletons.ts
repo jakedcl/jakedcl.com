@@ -16,7 +16,7 @@ export const SINGLETONS = [
   defineSingleton({documentId: 'homePage', schemaType: 'homePage', title: 'Homepage', icon: HomeIcon}),
   defineSingleton({documentId: 'projectsPage', schemaType: 'projectsPage', title: 'Work page', icon: DocumentTextIcon}),
   defineSingleton({documentId: 'experiencePage', schemaType: 'experiencePage', title: 'Experience', icon: CaseIcon}),
-  defineSingleton({documentId: 'skillsPage', schemaType: 'skillsPage', title: 'Skills', icon: BulbOutlineIcon}),
+  defineSingleton({documentId: 'skillsPage', schemaType: 'skillsPage', title: 'Stack icons', icon: BulbOutlineIcon}),
   defineSingleton({documentId: 'aboutPage', schemaType: 'aboutPage', title: 'About', icon: UserIcon}),
   defineSingleton({documentId: 'photosPage', schemaType: 'photosPage', title: 'Photos', icon: ImagesIcon}),
   defineSingleton({documentId: 'caseStudyPage', schemaType: 'caseStudyPage', title: 'Case study (archive)', icon: StarIcon}),

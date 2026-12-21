@@ -16,9 +16,8 @@ Jake DCL portfolio (`jakedcl.com`). Next.js 16 App Router, React 19, Tailwind v4
 - `/` — overview (full-width hero: typed `siteGlobals.name` + globe, caption from tagline + `homePage` headline/intro, CTAs, work-explained project cards). Sidebar/mobile chrome have no globe or `bigTitle` on `/`. Labels from `homePage` + `siteGlobals`.
 - `/work` — mobile project index; wide view opens the first project (list + detail shell).
 - `/work/[slug]` — one page per work item (slug = the item's Page address in Studio). Desktop keeps the project list beside the detail. 404 for an unknown slug or when the Work page name is empty.
-- `/stack` — stack page (icons from `skillsPage` `stackItems` / related fields). Section hidden when its page name is empty in Studio.
-- `/about` — bio, about photos, experience rows (from `experiencePage` roles), education; no separate Experience nav item.
-- `/experience`, `/skills` — permanent redirects to `/about` and `/stack` (`next.config.ts` plus client fallbacks).
+- `/about` — bio, about photos, unified equal-weight Stack icon grid (`#stack`, from `skillsPage` `stackItems`), experience rows (from `experiencePage` roles), education, optional AI workflow block; no separate Experience nav item.
+- `/experience`, `/skills`, `/stack` — permanent redirects to `/about#stack` (`next.config.ts` plus app-route fallbacks).
 - Permanent redirects in `next.config.ts`: `/projects` → `/work` and `/projects/:slug*` → `/work/:slug*`.
 - Portfolio chrome: sticky sidebar (Overview, Work, Stack, About; optional Photos when **Show in menu** is on). Mobile **Menu** opens the same sidebar as a panel (M1).
 - `/studio` — Sanity Studio.

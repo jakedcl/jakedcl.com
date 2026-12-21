@@ -29,14 +29,17 @@ type SectionLink = {
 const sectionLinks: SectionLink[] = [
   {id: 'homePage', label: 'Home', icon: HomeIcon},
   {id: 'projects', label: 'Work / Projects', icon: DocumentTextIcon, structurePath: 'projects'},
-  {id: 'skillsPage', label: 'Stack', icon: BulbOutlineIcon},
-  {id: 'aboutPage', label: 'About', icon: UserIcon},
   {id: 'photosPage', label: 'Photos', icon: ImagesIcon},
+  {id: 'aboutPage', label: 'About', icon: UserIcon, structurePath: 'about'},
+  {id: 'skillsPage', label: 'Stack icons (on About)', icon: BulbOutlineIcon, structurePath: 'about'},
   {id: 'seoSettings', label: 'Site Settings', icon: SearchIcon},
 ]
 
 function structureHref(basePath: string, item: SectionLink) {
   const root = `${basePath.replace(/\/$/, '')}/structure`
+  if (item.id === 'skillsPage') {
+    return `${root}/about/skillsPage`
+  }
   return item.structurePath ? `${root}/${item.structurePath}` : `${root}/${item.id}`
 }
 

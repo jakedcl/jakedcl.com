@@ -304,14 +304,16 @@ export const stackItemType = defineType({
     }),
     defineField({
       name: 'roleLabel',
-      title: 'Short label',
+      title: 'Short label (legacy)',
       type: 'string',
-      description: 'Optional caption under the name on the Stack page, e.g. Language or Framework.',
+      hidden: true,
+      description: 'No longer shown. Kept so existing documents keep their data.',
     }),
     defineField({
       name: 'section',
-      title: 'Section',
+      title: 'Section (legacy)',
       type: 'string',
+      hidden: true,
       options: {
         list: [
           {title: 'Main stack', value: 'main'},
@@ -320,7 +322,7 @@ export const stackItemType = defineType({
         ],
         layout: 'radio',
       },
-      validation: (rule) => rule.required(),
+      description: 'Hidden on the site. Legacy items still merge main → around → AI until order is set in one list.',
     }),
   ],
   preview: {

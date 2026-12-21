@@ -11,7 +11,7 @@ export default function MainStackRow({items}: {items: StackIconRef[]}) {
     <ul className="main-stack-row">
       {items.map((item) => (
         <li key={item._key ?? item.name}>
-          <Link href="/stack" className={contentLinkClass}>
+          <Link href="/about#stack" className={contentLinkClass}>
             <StackIcon slug={item.iconSlug} name={item.name} size={18} />
             <span>{item.name}</span>
           </Link>

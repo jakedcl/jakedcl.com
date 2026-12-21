@@ -371,15 +371,15 @@ export type SkillsPage = {
   _updatedAt: string;
   _rev: string;
   pageName?: string;
-  summary?: string;
-  mainStackHeading?: string;
-  aroundHeading?: string;
-  aiToolsHeading?: string;
   stackItems?: Array<
     {
       _key: string;
     } & StackItem
   >;
+  summary?: string;
+  mainStackHeading?: string;
+  aroundHeading?: string;
+  aiToolsHeading?: string;
   workflowHeading?: string;
   workflowSteps?: Array<
     {
@@ -524,6 +524,7 @@ export type SiteGlobals = {
   newTabNote?: string;
   navAriaLabel?: string;
   overviewNavLabel?: string;
+  photosNavLabel?: string;
   stackNavLabel?: string;
   mainStackSidebarLabel?: string;
   contactSidebarLabel?: string;
@@ -750,7 +751,7 @@ export type AllSanitySchemaTypes =
 
 // Source: src/sanity/lib/queries.ts
 // Variable: siteQuery
-// Query: {  "globals": *[_id == "siteGlobals"][0]{    bigTitle, name, tagline, footerLinks[]{ _key, label, href }, newTabNote, navAriaLabel,    overviewNavLabel, stackNavLabel, mainStackSidebarLabel, contactSidebarLabel, availabilityLine,    menuOpenLabel, menuCloseLabel,    notFoundTitle, notFoundBody, notFoundLinkLabel, notFoundHint  },  "nav": {    "projects": *[_id == "projectsPage"][0].pageName,    "stack": *[_id == "skillsPage"][0].pageName,    "about": *[_id == "aboutPage"][0].pageName  },  "sidebarStack": *[_id == "skillsPage"][0].stackItems[section == "main"]{ _key, name, iconSlug },  "photosNav": *[_id == "photosPage"][0]{    "label": select(showInMenu == true => pageName, null)  },  "seo": *[_id == "seoSettings"][0]{    siteUrl, allowIndexing, hiddenPaths, personSummary, keywords, author, category,    siteName, "shareImage": shareImage{  alt,  caption,  "url": asset->url,  "width": asset->metadata.dimensions.width,  "height": asset->metadata.dimensions.height,  "hotspot": hotspot{ x, y }}, shareImageAlt,    cardTopLine, cardGreenWord, cardBottomLine,    appName, appShortName, appDescription  },  "homeSeo": *[_id == "homePage"][0].seo{ title, description, shareTitle, shareDescription }}
+// Query: {  "globals": *[_id == "siteGlobals"][0]{    bigTitle, name, tagline, footerLinks[]{ _key, label, href }, newTabNote, navAriaLabel,    overviewNavLabel, photosNavLabel, stackNavLabel, mainStackSidebarLabel, contactSidebarLabel, availabilityLine,    menuOpenLabel, menuCloseLabel,    notFoundTitle, notFoundBody, notFoundLinkLabel, notFoundHint  },  "nav": {    "projects": *[_id == "projectsPage"][0].pageName,    "about": *[_id == "aboutPage"][0].pageName  },  "sidebarStack": *[_id == "skillsPage"][0].stackItems[section == "main"]{ _key, name, iconSlug },  "photosNav": *[_id == "photosPage"][0]{ pageName },  "seo": *[_id == "seoSettings"][0]{    siteUrl, allowIndexing, hiddenPaths, personSummary, keywords, author, category,    siteName, "shareImage": shareImage{  alt,  caption,  "url": asset->url,  "width": asset->metadata.dimensions.width,  "height": asset->metadata.dimensions.height,  "hotspot": hotspot{ x, y }}, shareImageAlt,    cardTopLine, cardGreenWord, cardBottomLine,    appName, appShortName, appDescription  },  "homeSeo": *[_id == "homePage"][0].seo{ title, description, shareTitle, shareDescription }}
 export type SiteQueryResult = {
   globals:
     | {
@@ -761,6 +762,7 @@ export type SiteQueryResult = {
         newTabNote: null;
         navAriaLabel: null;
         overviewNavLabel: null;
+        photosNavLabel: null;
         stackNavLabel: null;
         mainStackSidebarLabel: null;
         contactSidebarLabel: null;
@@ -780,6 +782,7 @@ export type SiteQueryResult = {
         newTabNote: null;
         navAriaLabel: null;
         overviewNavLabel: null;
+        photosNavLabel: null;
         stackNavLabel: null;
         mainStackSidebarLabel: null;
         contactSidebarLabel: null;
@@ -803,6 +806,7 @@ export type SiteQueryResult = {
         newTabNote: string | null;
         navAriaLabel: string | null;
         overviewNavLabel: string | null;
+        photosNavLabel: string | null;
         stackNavLabel: string | null;
         mainStackSidebarLabel: string | null;
         contactSidebarLabel: string | null;
@@ -817,7 +821,6 @@ export type SiteQueryResult = {
     | null;
   nav: {
     projects: null | string;
-    stack: null | string;
     about: null | string;
   };
   sidebarStack: Array<{
@@ -827,10 +830,10 @@ export type SiteQueryResult = {
   }> | null;
   photosNav:
     | {
-        label: null;
+        pageName: null;
       }
     | {
-        label: string | null;
+        pageName: string | null;
       }
     | null;
   seo:
@@ -1539,14 +1542,10 @@ export type ExperiencePageQueryResult =
 
 // Source: src/sanity/lib/queries.ts
 // Variable: skillsPageQuery
-// Query: *[_id == "skillsPage"][0]{  pageName,  summary,  mainStackHeading,  aroundHeading,  aiToolsHeading,  groups[]{ _key, label, items },  stackItems[]{ _key, name, iconSlug, roleLabel, section },  workflowHeading,  workflowSteps[]{ _key, title, body, accent },  workflowSourceNote,  seo{ title, description, shareTitle, shareDescription }}
+// Query: *[_id == "skillsPage"][0]{  pageName,  groups[]{ _key, label, items },  stackItems[]{ _key, name, iconSlug, roleLabel, section },  workflowHeading,  workflowSteps[]{ _key, title, body, accent },  workflowSourceNote,  seo{ title, description, shareTitle, shareDescription }}
 export type SkillsPageQueryResult =
   | {
       pageName: null;
-      summary: null;
-      mainStackHeading: null;
-      aroundHeading: null;
-      aiToolsHeading: null;
       groups: null;
       stackItems: null;
       workflowHeading: null;
@@ -1556,10 +1555,6 @@ export type SkillsPageQueryResult =
     }
   | {
       pageName: null;
-      summary: null;
-      mainStackHeading: null;
-      aroundHeading: null;
-      aiToolsHeading: null;
       groups: null;
       stackItems: null;
       workflowHeading: null;
@@ -1574,28 +1569,6 @@ export type SkillsPageQueryResult =
     }
   | {
       pageName: string | null;
-      summary: null;
-      mainStackHeading: null;
-      aroundHeading: null;
-      aiToolsHeading: null;
-      groups: null;
-      stackItems: null;
-      workflowHeading: null;
-      workflowSteps: null;
-      workflowSourceNote: null;
-      seo: {
-        title: string | null;
-        description: string | null;
-        shareTitle: string | null;
-        shareDescription: string | null;
-      } | null;
-    }
-  | {
-      pageName: null;
-      summary: null;
-      mainStackHeading: string | null;
-      aroundHeading: null;
-      aiToolsHeading: null;
       groups: null;
       stackItems: null;
       workflowHeading: null;
@@ -1610,10 +1583,6 @@ export type SkillsPageQueryResult =
     }
   | {
       pageName: string | null;
-      summary: string | null;
-      mainStackHeading: string | null;
-      aroundHeading: string | null;
-      aiToolsHeading: string | null;
       groups: Array<{
         _key: string;
         label: string | null;
@@ -1645,7 +1614,7 @@ export type SkillsPageQueryResult =
 
 // Source: src/sanity/lib/queries.ts
 // Variable: aboutPageQuery
-// Query: {  "about": *[_id == "aboutPage"][0]{    pageName,    body[]{  _key,  _type,  style,  children[]{ _key, _type, marks, text },  markDefs[]{ _key, _type, href }},    experienceHeading,    educationHeading,    certificationsHeading,    stackStripHeading,    stackStripLinkLabel,    "photos": photos[defined(asset)]{  alt,  caption,  "url": asset->url,  "width": asset->metadata.dimensions.width,  "height": asset->metadata.dimensions.height,  "hotspot": hotspot{ x, y }},    photoColumnLinkLabel,    photoColumnLinkHref,    seo{ title, description, shareTitle, shareDescription }  },  "experience": *[_id == "experiencePage"][0]{    roles[]{ _key, title, organization, organizationUrl, period },    educationHeading,    education[]{ _key, title, organization, organizationUrl, period },    certificationsHeading,    certifications[]{ _key, name, issuer, date, credentialLinkText, credentialUrl }  },  "mainStack": *[_id == "skillsPage"][0].stackItems[section == "main"]{ _key, name, iconSlug }}
+// Query: {  "about": *[_id == "aboutPage"][0]{    pageName,    body[]{  _key,  _type,  style,  children[]{ _key, _type, marks, text },  markDefs[]{ _key, _type, href }},    experienceHeading,    educationHeading,    certificationsHeading,    "photos": photos[defined(asset)]{  alt,  caption,  "url": asset->url,  "width": asset->metadata.dimensions.width,  "height": asset->metadata.dimensions.height,  "hotspot": hotspot{ x, y }},    photoColumnLinkLabel,    photoColumnLinkHref,    seo{ title, description, shareTitle, shareDescription }  },  "experience": *[_id == "experiencePage"][0]{    roles[]{ _key, title, organization, organizationUrl, period },    educationHeading,    education[]{ _key, title, organization, organizationUrl, period },    certificationsHeading,    certifications[]{ _key, name, issuer, date, credentialLinkText, credentialUrl }  }}
 export type AboutPageQueryResult = {
   about:
     | {
@@ -1654,8 +1623,6 @@ export type AboutPageQueryResult = {
         experienceHeading: null;
         educationHeading: null;
         certificationsHeading: null;
-        stackStripHeading: null;
-        stackStripLinkLabel: null;
         photos: null;
         photoColumnLinkLabel: null;
         photoColumnLinkHref: null;
@@ -1667,8 +1634,6 @@ export type AboutPageQueryResult = {
         experienceHeading: null;
         educationHeading: null;
         certificationsHeading: null;
-        stackStripHeading: null;
-        stackStripLinkLabel: null;
         photos: null;
         photoColumnLinkLabel: null;
         photoColumnLinkHref: null;
@@ -1685,8 +1650,6 @@ export type AboutPageQueryResult = {
         experienceHeading: null;
         educationHeading: null;
         certificationsHeading: null;
-        stackStripHeading: null;
-        stackStripLinkLabel: null;
         photos: Array<{
           alt: string | null;
           caption: string | null;
@@ -1713,8 +1676,6 @@ export type AboutPageQueryResult = {
         experienceHeading: null;
         educationHeading: null;
         certificationsHeading: null;
-        stackStripHeading: null;
-        stackStripLinkLabel: null;
         photos: null;
         photoColumnLinkLabel: null;
         photoColumnLinkHref: null;
@@ -1731,8 +1692,6 @@ export type AboutPageQueryResult = {
         experienceHeading: null;
         educationHeading: null;
         certificationsHeading: null;
-        stackStripHeading: null;
-        stackStripLinkLabel: null;
         photos: Array<{
           alt: string | null;
           caption: string | null;
@@ -1759,8 +1718,6 @@ export type AboutPageQueryResult = {
         experienceHeading: null;
         educationHeading: string | null;
         certificationsHeading: string | null;
-        stackStripHeading: null;
-        stackStripLinkLabel: null;
         photos: null;
         photoColumnLinkLabel: null;
         photoColumnLinkHref: null;
@@ -1792,8 +1749,6 @@ export type AboutPageQueryResult = {
         experienceHeading: string | null;
         educationHeading: string | null;
         certificationsHeading: string | null;
-        stackStripHeading: string | null;
-        stackStripLinkLabel: string | null;
         photos: Array<{
           alt: string | null;
           caption: null;
@@ -1857,11 +1812,6 @@ export type AboutPageQueryResult = {
         }> | null;
       }
     | null;
-  mainStack: Array<{
-    _key: string;
-    name: string | null;
-    iconSlug: string | null;
-  }> | null;
 };
 
 // Source: src/sanity/lib/queries.ts
@@ -2055,14 +2005,14 @@ export type PathLookupQueryResult = {
 // Query TypeMap
 declare global {
   interface SanityQueries {
-    '{\n  "globals": *[_id == "siteGlobals"][0]{\n    bigTitle, name, tagline, footerLinks[]{ _key, label, href }, newTabNote, navAriaLabel,\n    overviewNavLabel, stackNavLabel, mainStackSidebarLabel, contactSidebarLabel, availabilityLine,\n    menuOpenLabel, menuCloseLabel,\n    notFoundTitle, notFoundBody, notFoundLinkLabel, notFoundHint\n  },\n  "nav": {\n    "projects": *[_id == "projectsPage"][0].pageName,\n    "stack": *[_id == "skillsPage"][0].pageName,\n    "about": *[_id == "aboutPage"][0].pageName\n  },\n  "sidebarStack": *[_id == "skillsPage"][0].stackItems[section == "main"]{ _key, name, iconSlug },\n  "photosNav": *[_id == "photosPage"][0]{\n    "label": select(showInMenu == true => pageName, null)\n  },\n  "seo": *[_id == "seoSettings"][0]{\n    siteUrl, allowIndexing, hiddenPaths, personSummary, keywords, author, category,\n    siteName, "shareImage": shareImage{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n}, shareImageAlt,\n    cardTopLine, cardGreenWord, cardBottomLine,\n    appName, appShortName, appDescription\n  },\n  "homeSeo": *[_id == "homePage"][0].seo{ title, description, shareTitle, shareDescription }\n}': SiteQueryResult;
+    '{\n  "globals": *[_id == "siteGlobals"][0]{\n    bigTitle, name, tagline, footerLinks[]{ _key, label, href }, newTabNote, navAriaLabel,\n    overviewNavLabel, photosNavLabel, stackNavLabel, mainStackSidebarLabel, contactSidebarLabel, availabilityLine,\n    menuOpenLabel, menuCloseLabel,\n    notFoundTitle, notFoundBody, notFoundLinkLabel, notFoundHint\n  },\n  "nav": {\n    "projects": *[_id == "projectsPage"][0].pageName,\n    "about": *[_id == "aboutPage"][0].pageName\n  },\n  "sidebarStack": *[_id == "skillsPage"][0].stackItems[section == "main"]{ _key, name, iconSlug },\n  "photosNav": *[_id == "photosPage"][0]{ pageName },\n  "seo": *[_id == "seoSettings"][0]{\n    siteUrl, allowIndexing, hiddenPaths, personSummary, keywords, author, category,\n    siteName, "shareImage": shareImage{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n}, shareImageAlt,\n    cardTopLine, cardGreenWord, cardBottomLine,\n    appName, appShortName, appDescription\n  },\n  "homeSeo": *[_id == "homePage"][0].seo{ title, description, shareTitle, shareDescription }\n}': SiteQueryResult;
     '*[_id == "homePage"][0]{\n  headline, intro, bio[]{\n  _key,\n  _type,\n  style,\n  children[]{ _key, _type, marks, text },\n  markDefs[]{ _key, _type, href }\n}, emailMeLabel, seeWorkLabel, githubLabel,\n  contactForm{\n    modalTitle, nameLabel, emailLabel, messageLabel,\n    sendLabel, successMessage, errorMessage, closeLabel\n  },\n  mainStackHeading, stackPageLinkLabel, workExplainedHeading, allProjectsLinkLabel,\n  "mainStack": *[_id == "skillsPage"][0].stackItems[section == "main"]{ _key, name, iconSlug },\n  "featured": *[_type == "project" && featured == true && defined(slug.current)] | order(orderRank asc){\n    _id,\n    name,\n    "slug": slug.current,\n    description,\n    featuredPitch,\n    link,\n    githubUrl,\n    "photos": photos[defined(asset)]{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n},\n    howItWorks[]{ _key, title, body, iconSlug, accent }\n  }\n}': HomeQueryResult;
     '{\n  "page": *[_id == "projectsPage"][0]{\n    pageName,\n    visitSiteLabel,\n    sourceLabel,\n    projectCountLabel,\n    builtWithHeading,\n    howItWorksHeading,\n    detailsLinkLabel,\n    traitFilterAllLabel,\n    traitFilterBusinessLabel,\n    traitFilterMapsLabel,\n    traitFilterCreativeLabel,\n    traitFilterClientWorkLabel,\n    traitClientBadgeLabel,\n    traitFilterAriaLabel,\n    traitFilterEmptyMessage,\n    seo{ title, description, shareTitle, shareDescription }\n  },\n  "projects": *[_type == "project"] | order(orderRank asc){\n    _id,\n    name,\n    "slug": slug.current,\n    description,\n    link,\n    githubUrl,\n    trait, isClientWork, traitNote,\n    "photos": photos[defined(asset)]{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n}\n  }\n}': ProjectsPageQueryResult;
     '{\n  "page": *[_id == "projectsPage"][0]{\n    pageName,\n    visitSiteLabel,\n    sourceLabel,\n    galleryAriaLabel,\n    openPhotoLabel,\n    previousPhotoLabel,\n    nextPhotoLabel,\n    closePhotoLabel,\n    projectCountLabel,\n    builtWithHeading,\n    howItWorksHeading,\n    detailsLinkLabel,\n    traitFilterAllLabel,\n    traitFilterBusinessLabel,\n    traitFilterMapsLabel,\n    traitFilterCreativeLabel,\n    traitFilterClientWorkLabel,\n    traitClientBadgeLabel,\n    traitFilterAriaLabel,\n    traitFilterEmptyMessage\n  },\n  "stackCatalog": *[_id == "skillsPage"][0].stackItems[]{ _key, name, iconSlug },\n  "project": *[_type == "project" && slug.current == $slug][0]{\n    _id,\n    name,\n    "slug": slug.current,\n    description,\n    link,\n    githubUrl,\n    trait, isClientWork, traitNote,\n    techStack,\n    builtWith,\n    howItWorks[]{ _key, title, body, iconSlug, accent },\n    "photos": photos[defined(asset)]{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n},\n    details[]{\n  _key,\n  _type,\n  style,\n  listItem,\n  level,\n  children[]{ _key, _type, marks, text },\n  markDefs[]{ _key, _type, href }\n},\n    demo{\n  enabled,\n  kind,\n  heading,\n  body,\n  ctaLabel,\n  ctaUrl,\n  "clipUrl": clip.asset->url,\n  "clipMime": clip.asset->mimeType,\n  poster{ alt, caption, "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height },\n  embedUrl,\n  embedHeight,\n  embedTitle,\n  embedInteractLabel,\n  widget,\n  dataUrl,\n  stopId,\n  caption,\n  fallbackImage{ alt, caption, "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height },\n  loadingLabel,\n  errorLabel,\n  emptyLabel\n},\n    seo{ title, description, shareTitle, shareDescription }\n  }\n}': ProjectPageQueryResult;
     '*[_type == "project" && defined(slug.current)] | order(orderRank asc).slug.current': ProjectSlugsQueryResult;
     '*[_id == "experiencePage"][0]{\n  pageName,\n  roles[]{ _key, title, organization, organizationUrl, period, bullets, hideBehindSeeMore },\n  seeMoreLabel,\n  seeLessLabel,\n  educationHeading,\n  education[]{ _key, title, organization, organizationUrl, period, bullets },\n  certificationsHeading,\n  certifications[]{ _key, name, issuer, date, credentialLinkText, credentialUrl },\n  seo{ title, description, shareTitle, shareDescription }\n}': ExperiencePageQueryResult;
-    '*[_id == "skillsPage"][0]{\n  pageName,\n  summary,\n  mainStackHeading,\n  aroundHeading,\n  aiToolsHeading,\n  groups[]{ _key, label, items },\n  stackItems[]{ _key, name, iconSlug, roleLabel, section },\n  workflowHeading,\n  workflowSteps[]{ _key, title, body, accent },\n  workflowSourceNote,\n  seo{ title, description, shareTitle, shareDescription }\n}': SkillsPageQueryResult;
-    '{\n  "about": *[_id == "aboutPage"][0]{\n    pageName,\n    body[]{\n  _key,\n  _type,\n  style,\n  children[]{ _key, _type, marks, text },\n  markDefs[]{ _key, _type, href }\n},\n    experienceHeading,\n    educationHeading,\n    certificationsHeading,\n    stackStripHeading,\n    stackStripLinkLabel,\n    "photos": photos[defined(asset)]{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n},\n    photoColumnLinkLabel,\n    photoColumnLinkHref,\n    seo{ title, description, shareTitle, shareDescription }\n  },\n  "experience": *[_id == "experiencePage"][0]{\n    roles[]{ _key, title, organization, organizationUrl, period },\n    educationHeading,\n    education[]{ _key, title, organization, organizationUrl, period },\n    certificationsHeading,\n    certifications[]{ _key, name, issuer, date, credentialLinkText, credentialUrl }\n  },\n  "mainStack": *[_id == "skillsPage"][0].stackItems[section == "main"]{ _key, name, iconSlug }\n}': AboutPageQueryResult;
+    '*[_id == "skillsPage"][0]{\n  pageName,\n  groups[]{ _key, label, items },\n  stackItems[]{ _key, name, iconSlug, roleLabel, section },\n  workflowHeading,\n  workflowSteps[]{ _key, title, body, accent },\n  workflowSourceNote,\n  seo{ title, description, shareTitle, shareDescription }\n}': SkillsPageQueryResult;
+    '{\n  "about": *[_id == "aboutPage"][0]{\n    pageName,\n    body[]{\n  _key,\n  _type,\n  style,\n  children[]{ _key, _type, marks, text },\n  markDefs[]{ _key, _type, href }\n},\n    experienceHeading,\n    educationHeading,\n    certificationsHeading,\n    "photos": photos[defined(asset)]{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n},\n    photoColumnLinkLabel,\n    photoColumnLinkHref,\n    seo{ title, description, shareTitle, shareDescription }\n  },\n  "experience": *[_id == "experiencePage"][0]{\n    roles[]{ _key, title, organization, organizationUrl, period },\n    educationHeading,\n    education[]{ _key, title, organization, organizationUrl, period },\n    certificationsHeading,\n    certifications[]{ _key, name, issuer, date, credentialLinkText, credentialUrl }\n  }\n}': AboutPageQueryResult;
     '*[_id == "photosPage"][0]{\n  pageName,\n  intro,\n  photos[defined(asset)]{\n    ...{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n},\n    _key,\n    locationLabel,\n    "location": select(hideLocation == true => null, coalesce(location, asset->metadata.location)){lat, lng}\n  },\n  galleryAriaLabel,\n  openPhotoLabel,\n  previousPhotoLabel,\n  nextPhotoLabel,\n  closePhotoLabel,\n  seo{ title, description, shareTitle, shareDescription }\n}': PhotosPageQueryResult;
     '{\n  "rules": *[_id == "redirects"][0].rules[]{ from, to, permanent }\n}': PathLookupQueryResult;
   }

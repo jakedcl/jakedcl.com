@@ -11,6 +11,7 @@ import {
   sanitizeHref,
 } from '@/lib/safeWeb'
 import {type SectionSlug, SECTION_SLUGS} from '@/lib/routes'
+import {resolveUnifiedStackItems} from '@/lib/stackPageItems'
 import {sanityFetch} from '@/sanity/lib/fetch'
 import {
   aboutPageQuery,
@@ -354,7 +355,7 @@ const EMPTY_SITE: Site = {
   notFoundHint: '',
   photosNavLabel: '',
   sidebarMainStack: [],
-  nav: {work: '', stack: '', about: ''},
+  nav: {work: '', about: ''},
   siteUrl: '',
   allowIndexing: false,
   hiddenPaths: [],
@@ -378,11 +379,10 @@ type RawSite = {
   globals?: (Raw<Omit<Site, 'footerLinks' | 'sidebarMainStack'>> & {footerLinks?: Array<Raw<Link>> | null}) | null
   nav?: Raw<{
     projects?: string | null
-    stack?: string | null
     about?: string | null
   }> | null
   sidebarStack?: Parameters<typeof stackItemsFrom>[0]
-  photosNav?: Raw<{label?: string | null}> | null
+  photosNav?: Raw<{pageName?: string | null}> | null
   seo?: (Raw<Omit<Site, 'shareImage' | 'hiddenPaths' | 'keywords'>> & {
     shareImage?: RawImage
     hiddenPaths?: Array<string | null> | null
@@ -404,12 +404,7 @@ export async function getSite(): Promise<Site> {
   const navRaw = raw?.nav
   for (const slug of SECTION_SLUGS) {
     const queryKey = slug === 'work' ? 'projects' : slug
-    const pageLabel = text(navRaw?.[queryKey as keyof typeof navRaw])
-    if (slug === 'stack') {
-      nav.stack = text(g.stackNavLabel) || pageLabel
-    } else {
-      nav[slug] = pageLabel
-    }
+    nav[slug] = text(navRaw?.[queryKey as keyof typeof navRaw])
   }
   return {
     loadError: false,
@@ -431,7 +426,7 @@ export async function getSite(): Promise<Site> {
     notFoundBody: text(g.notFoundBody),
     notFoundLinkLabel: text(g.notFoundLinkLabel),
     notFoundHint: text(g.notFoundHint),
-    photosNavLabel: text(raw?.photosNav?.label),
+    photosNavLabel: text(g.photosNavLabel) || text(raw?.photosNav?.pageName),
     nav,
     siteUrl: siteUrlFrom(s.siteUrl),
     allowIndexing: s.allowIndexing === true,
@@ -891,13 +886,7 @@ export type StackPage = {
   loadError: boolean
   pageName: string
   seo: Seo
-  summary: string
-  mainStackHeading: string
-  aroundHeading: string
-  aiToolsHeading: string
-  mainStack: StackIconRef[]
-  aroundStack: StackIconRef[]
-  aiTools: StackIconRef[]
+  unifiedStack: StackIconRef[]
   workflowHeading: string
   workflowSteps: WorkflowStep[]
   workflowSourceNote: string
@@ -909,13 +898,7 @@ export async function getStackPage(): Promise<StackPage> {
     loadError: true,
     pageName: '',
     seo: EMPTY_SEO,
-    summary: '',
-    mainStackHeading: '',
-    aroundHeading: '',
-    aiToolsHeading: '',
-    mainStack: [],
-    aroundStack: [],
-    aiTools: [],
+    unifiedStack: [],
     workflowHeading: '',
     workflowSteps: [],
     workflowSourceNote: '',
@@ -925,19 +908,12 @@ export async function getStackPage(): Promise<StackPage> {
     const raw = await sanityFetch<{
       pageName?: string | null
       seo?: Raw<Seo> | null
-      summary?: string | null
-      mainStackHeading?: string | null
-      aroundHeading?: string | null
-      aiToolsHeading?: string | null
       groups?: Array<{_key?: string; label?: string | null; items?: Array<string | null> | null}> | null
       stackItems?: Array<{_key?: string; name?: string | null; iconSlug?: string | null; roleLabel?: string | null; section?: string | null}> | null
       workflowHeading?: string | null
       workflowSteps?: Array<{_key?: string; title?: string | null; body?: string | null; accent?: string | null}> | null
       workflowSourceNote?: string | null
     } | null>(skillsPageQuery)
-    const all = raw?.stackItems ?? []
-    const bySection = (section: string) =>
-      stackItemsFrom(all.filter((item) => text(item.section) === section))
     const workflowSteps: WorkflowStep[] = []
     for (const step of raw?.workflowSteps ?? []) {
       const title = text(step.title)
@@ -949,13 +925,7 @@ export async function getStackPage(): Promise<StackPage> {
       loadError: false,
       pageName: text(raw?.pageName),
       seo: seoFrom(raw?.seo),
-      summary: text(raw?.summary),
-      mainStackHeading: text(raw?.mainStackHeading),
-      aroundHeading: text(raw?.aroundHeading),
-      aiToolsHeading: text(raw?.aiToolsHeading),
-      mainStack: bySection('main'),
-      aroundStack: bySection('around'),
-      aiTools: bySection('ai'),
+      unifiedStack: resolveUnifiedStackItems(raw?.stackItems),
       workflowHeading: text(raw?.workflowHeading),
       workflowSteps,
       workflowSourceNote: text(raw?.workflowSourceNote),
@@ -985,15 +955,12 @@ export type AboutPage = {
   experienceHeading: string
   educationHeading: string
   certificationsHeading: string
-  stackStripHeading: string
-  stackStripLinkLabel: string
   photoColumnLinkLabel: string
   photoColumnLinkHref: string
   photos: Image[]
   roles: AboutResumeRole[]
   education: AboutResumeRole[]
   certifications: Certification[]
-  mainStack: StackIconRef[]
 }
 
 export async function getAboutPage(): Promise<AboutPage> {
@@ -1005,15 +972,12 @@ export async function getAboutPage(): Promise<AboutPage> {
     experienceHeading: '',
     educationHeading: '',
     certificationsHeading: '',
-    stackStripHeading: '',
-    stackStripLinkLabel: '',
     photoColumnLinkLabel: '',
     photoColumnLinkHref: '',
     photos: [],
     roles: [],
     education: [],
     certifications: [],
-    mainStack: [],
   }
   try {
     const raw = await sanityFetch<{
@@ -1024,8 +988,6 @@ export async function getAboutPage(): Promise<AboutPage> {
         experienceHeading?: string | null
         educationHeading?: string | null
         certificationsHeading?: string | null
-        stackStripHeading?: string | null
-        stackStripLinkLabel?: string | null
         photoColumnLinkLabel?: string | null
         photoColumnLinkHref?: string | null
         photos?: RawImage[] | null
@@ -1043,7 +1005,6 @@ export async function getAboutPage(): Promise<AboutPage> {
         certificationsHeading?: string | null
         certifications?: Array<Raw<{_key: string; name: string; issuer: string; date: string; credentialLinkText: string; credentialUrl: string}>> | null
       } | null
-      mainStack?: Parameters<typeof stackItemsFrom>[0]
     }>(aboutPageQuery)
     const about = raw.about ?? {}
     const experience = raw.experience ?? {}
@@ -1092,8 +1053,6 @@ export async function getAboutPage(): Promise<AboutPage> {
       educationHeading: text(about.educationHeading) || text(experience.educationHeading),
       certificationsHeading:
         text(about.certificationsHeading) || text(experience.certificationsHeading),
-      stackStripHeading: text(about.stackStripHeading),
-      stackStripLinkLabel: text(about.stackStripLinkLabel),
       photoColumnLinkLabel: (() => {
         const label = text(about.photoColumnLinkLabel)
         const href = sanitizeHref(about.photoColumnLinkHref)
@@ -1108,7 +1067,6 @@ export async function getAboutPage(): Promise<AboutPage> {
       roles: resumeRoles,
       education,
       certifications,
-      mainStack: stackItemsFrom(raw.mainStack),
     }
   } catch {
     return empty

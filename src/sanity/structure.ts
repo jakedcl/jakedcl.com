@@ -1,10 +1,11 @@
 import {ProjectsIcon} from '@sanity/icons/Projects'
+import {UserIcon} from '@sanity/icons/User'
 import {orderableDocumentListDeskItem} from '@sanity/orderable-document-list'
 import type {StructureResolver} from 'sanity/structure'
 
 /**
- * Studio sidebar: one item per site page, in the same order as the site menu.
- * Each item opens its own document, so every page shows only its own fields.
+ * Studio sidebar: matches the live menu (Overview, Work, Photos, About).
+ * Stack icons and Experience data are nested under About.
  */
 export const structure: StructureResolver = (S, context) =>
   S.list()
@@ -32,10 +33,20 @@ export const structure: StructureResolver = (S, context) =>
               }),
             ]),
         ),
-      S.listItem().singleton('experiencePage'),
-      S.listItem().singleton('skillsPage'),
-      S.listItem().singleton('aboutPage'),
       S.listItem().singleton('photosPage'),
+      S.listItem()
+        .title('About')
+        .id('about')
+        .icon(UserIcon)
+        .child(
+          S.list()
+            .title('About')
+            .items([
+              S.listItem().singleton('aboutPage'),
+              S.listItem().singleton('skillsPage').title('Stack icons'),
+              S.listItem().singleton('experiencePage').title('Experience (resume data)'),
+            ]),
+        ),
       S.divider(),
       S.listItem().singleton('seoSettings'),
       S.listItem().singleton('redirects'),

@@ -33,12 +33,22 @@ const nextConfig: NextConfig = {
       },
       {
         source: '/skills',
-        destination: '/stack',
+        destination: '/about#stack',
         permanent: true,
       },
       {
         source: '/skills/:path*',
-        destination: '/stack',
+        destination: '/about#stack',
+        permanent: true,
+      },
+      {
+        source: '/stack',
+        destination: '/about#stack',
+        permanent: true,
+      },
+      {
+        source: '/stack/:path*',
+        destination: '/about#stack',
         permanent: true,
       },
       {
