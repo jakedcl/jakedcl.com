@@ -1710,21 +1710,23 @@ body::before {
   line-height: 1;
 }
 
-.sidebar-brand--titleless {
-  padding-bottom: 0.75rem;
+.sidebar-bar-nav--home-top {
+  margin-top: 0;
 }
 
-.sidebar-brand--titleless + .sidebar-bar-nav {
-  margin-top: 0.15rem;
-}
-
-.mobile-topbar--titleless {
+.mobile-topbar--home {
+  justify-content: flex-end;
   padding-block: 0.75rem;
 }
 
-.mobile-topbar__brand--titleless {
-  min-height: 2.75rem;
-  padding-inline: 0.15rem;
+.sidebar-drawer__head--home {
+  justify-content: flex-end;
+}
+
+@media (min-width: 48rem) {
+  .portfolio-sidebar--home .portfolio-sidebar__inner {
+    padding-top: 1.25rem;
+  }
 }
 
 .sidebar-bar-nav {
@@ -1964,17 +1966,42 @@ body.sidebar-menu-open .mobile-topbar > .mobile-menu-btn {
 }
 
 .opt1-hero__title-wrap {
-  max-width: 36rem;
+  width: 100%;
+  max-width: none;
 }
 
 .opt1-hero__title-wrap .intro-name {
-  font-size: clamp(2rem, 4.8vw, 3rem);
-  --intro-globe: 1.35em;
-  padding-right: calc(var(--intro-globe) + 0.65rem);
+  width: 100%;
+  max-width: none;
+  font-size: clamp(1.75rem, 4.2vw, 2.85rem);
+  --intro-globe: 1.28em;
+  padding-right: calc(var(--intro-globe) + 0.35rem);
+  box-sizing: border-box;
+  flex-wrap: wrap;
+  row-gap: 0.1em;
 }
 
 .opt1-hero__title-wrap .intro-name--compact {
-  font-size: clamp(1.85rem, 4.2vw, 2.85rem);
+  font-size: clamp(1.55rem, 3.8vw, 2.45rem);
+}
+
+.opt1-hero__title-wrap .hero-letter {
+  animation-duration: 0.12s;
+}
+
+.opt1-hero__title-wrap .intro-name--ready .hero-letter {
+  max-width: none;
+}
+
+@media (max-width: 47.99rem) {
+  .opt1-hero__title-wrap .intro-name {
+    font-size: clamp(1.5rem, 7.2vw, 2.15rem);
+    --intro-globe: 1.22em;
+  }
+
+  .opt1-hero__title-wrap .intro-name--compact {
+    font-size: clamp(1.4rem, 6.5vw, 1.95rem);
+  }
 }
 
 .opt1-hero__lede {

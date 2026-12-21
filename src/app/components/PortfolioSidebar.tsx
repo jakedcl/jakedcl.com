@@ -68,7 +68,7 @@ function SidebarPanel({
   navGlobeIndex,
   onNavGlobeIndex,
   footer,
-  hideBrandTitle,
+  hideHomeBrand,
 }: {
   site: Site
   navItems: SectionNavItem[]
@@ -77,31 +77,28 @@ function SidebarPanel({
   navGlobeIndex: number
   onNavGlobeIndex: (index: number | null) => void
   footer?: ReactNode
-  hideBrandTitle?: boolean
+  /** Homepage: no globe or title in the sidebar (hero owns the brand). */
+  hideHomeBrand?: boolean
 }) {
   const contactLinks = site.footerLinks
   const navSectionCount = navItems.length
 
   return (
     <>
-      <Link
-        href="/"
-        className={`sidebar-brand${hideBrandTitle ? ' sidebar-brand--titleless' : ''}`}
-        onClick={onNavigate}
-      >
-        <HeaderGlobe
-          zap={false}
-          zapDelaySeconds={0}
-          navSpinIndex={navGlobeIndex}
-          navSectionCount={navSectionCount}
-        />
-        {hideBrandTitle ? null : (
+      {hideHomeBrand ? null : (
+        <Link href="/" className="sidebar-brand" onClick={onNavigate}>
+          <HeaderGlobe
+            zap={false}
+            zapDelaySeconds={0}
+            navSpinIndex={navGlobeIndex}
+            navSectionCount={navSectionCount}
+          />
           <span className="sidebar-brand__title font-display">{site.bigTitle}</span>
-        )}
-      </Link>
+        </Link>
+      )}
 
       <nav
-        className="sidebar-bar-nav"
+        className={`sidebar-bar-nav${hideHomeBrand ? ' sidebar-bar-nav--home-top' : ''}`}
         aria-label={site.navAriaLabel}
         onPointerLeave={() => onNavGlobeIndex(null)}
         onBlur={(e) => {
@@ -178,7 +175,7 @@ export default function PortfolioSidebar({
   navItems: SectionNavItem[]
 }) {
   const pathname = usePathname()
-  const hideBrandTitle = pathname === '/'
+  const hideHomeBrand = pathname === '/'
   const active = activeSlug(pathname)
   const [open, setOpen] = useState(false)
   const [hoverNavIndex, setHoverNavIndex] = useState<number | null>(null)
@@ -213,20 +210,19 @@ export default function PortfolioSidebar({
       onNavigate={closeMenu}
       navGlobeIndex={navGlobeIndex}
       onNavGlobeIndex={setHoverNavIndex}
-      hideBrandTitle={hideBrandTitle}
+      hideHomeBrand={hideHomeBrand}
     />
   )
 
   return (
     <>
-      <header className={`mobile-topbar${hideBrandTitle ? ' mobile-topbar--titleless' : ''}`}>
-        <Link
-          href="/"
-          className={`mobile-topbar__brand${hideBrandTitle ? ' mobile-topbar__brand--titleless' : ''}`}
-        >
-          <HeaderGlobe zap={false} zapDelaySeconds={0} />
-          {hideBrandTitle ? null : <span className="font-display">{site.bigTitle}</span>}
-        </Link>
+      <header className={`mobile-topbar${hideHomeBrand ? ' mobile-topbar--home' : ''}`}>
+        {hideHomeBrand ? null : (
+          <Link href="/" className="mobile-topbar__brand">
+            <HeaderGlobe zap={false} zapDelaySeconds={0} />
+            <span className="font-display">{site.bigTitle}</span>
+          </Link>
+        )}
         {site.menuOpenLabel ? (
           <button
             type="button"
@@ -241,7 +237,10 @@ export default function PortfolioSidebar({
         ) : null}
       </header>
 
-      <aside className="portfolio-sidebar" aria-label={site.navAriaLabel}>
+      <aside
+        className={`portfolio-sidebar${hideHomeBrand ? ' portfolio-sidebar--home' : ''}`}
+        aria-label={site.navAriaLabel}
+      >
         <div className="portfolio-sidebar__inner">{panel}</div>
       </aside>
 
@@ -258,15 +257,15 @@ export default function PortfolioSidebar({
         aria-label={site.navAriaLabel}
       >
         {site.menuCloseLabel ? (
-          <div className="sidebar-drawer__head">
-            <Link
-              href="/"
-              className={`mobile-topbar__brand${hideBrandTitle ? ' mobile-topbar__brand--titleless' : ''}`}
-              onClick={() => setOpen(false)}
-            >
-              <HeaderGlobe zap={false} zapDelaySeconds={0} />
-              {hideBrandTitle ? null : <span className="font-display">{site.bigTitle}</span>}
-            </Link>
+          <div
+            className={`sidebar-drawer__head${hideHomeBrand ? ' sidebar-drawer__head--home' : ''}`}
+          >
+            {hideHomeBrand ? null : (
+              <Link href="/" className="mobile-topbar__brand" onClick={() => setOpen(false)}>
+                <HeaderGlobe zap={false} zapDelaySeconds={0} />
+                <span className="font-display">{site.bigTitle}</span>
+              </Link>
+            )}
             <button
               type="button"
               className="mobile-menu-btn"

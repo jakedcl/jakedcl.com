@@ -2,8 +2,32 @@
 
 import {useEffect, useState} from 'react'
 
-import IntroName from '@/app/components/IntroName'
+import IntroName, {introTypingDoneMs} from '@/app/components/IntroName'
 import {introTitleCompact} from '@/lib/sections'
+
+function prefersReducedMotion() {
+  return (
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
+}
+
+function HomeHeroTitleInner({title}: {title: string}) {
+  const [ready, setReady] = useState(prefersReducedMotion)
+
+  useEffect(() => {
+    if (ready) return
+    const ms = introTypingDoneMs(title)
+    const timer = window.setTimeout(() => setReady(true), ms)
+    return () => window.clearTimeout(timer)
+  }, [title, ready])
+
+  return (
+    <div className="opt1-hero__title-wrap">
+      <IntroName title={title} compact={introTitleCompact(title)} ready={ready} />
+    </div>
+  )
+}
 
 /** Big title typewriter on the homepage hero. */
 export default function HomeHeroTitle({title}: {title: string}) {
@@ -19,13 +43,5 @@ export default function HomeHeroTitle({title}: {title: string}) {
 
   if (!title) return null
 
-  return (
-    <div className="opt1-hero__title-wrap">
-      <IntroName
-        key={replayKey}
-        title={title}
-        compact={introTitleCompact(title)}
-      />
-    </div>
-  )
+  return <HomeHeroTitleInner key={replayKey} title={title} />
 }

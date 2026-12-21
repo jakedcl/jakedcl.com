@@ -39,21 +39,22 @@ export const siteGlobalsType = defineType({
       title: 'Big title',
       type: 'string',
       description:
-        'The big typed-out name, e.g. JAKE DCL. Homepage: large hero heading. Other pages: next to the globe in the sidebar. Also the big words on the generated link-preview card.',
+        'The big typed-out brand, e.g. JAKE DCL — in the sidebar and mobile header on pages other than Overview. Also the big words on the generated link-preview card.',
       validation: (rule) => rule.required(),
     }),
     defineField({
       name: 'name',
       title: 'Your name',
       type: 'string',
-      description: 'Your full name for Google and structured data (not shown as a separate line in the hero).',
+      description:
+        'Full name on the homepage hero (typed-out h1 with globe). Also your name for Google and structured data.',
       validation: (rule) => rule.required(),
     }),
     defineField({
       name: 'tagline',
       title: 'Tagline',
       type: 'string',
-      description: 'Short status line woven into the homepage hero caption under the big title.',
+      description: 'Short status line woven into the homepage hero caption under your name.',
       validation: (rule) => rule.max(60).warning('Long taglines wrap on phones.'),
     }),
     defineField({

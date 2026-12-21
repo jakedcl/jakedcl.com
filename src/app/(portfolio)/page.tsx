@@ -6,7 +6,14 @@ import HomeHeroTitle from '@/app/components/HomeHeroTitle'
 import Opt1SignalCtaLink from '@/app/components/Opt1SignalCtaLink'
 import WorkExplainedCard from '@/app/components/WorkExplainedCard'
 import HomeContactCta from '@/app/components/HomeContactCta'
-import {getHome, getProjectsPage, getSite, homeHeroLede, type Site} from '@/lib/content'
+import {
+  getHome,
+  getProjectsPage,
+  getSite,
+  homeHeroLede,
+  homeHeroName,
+  type Site,
+} from '@/lib/content'
 import {contentLinkClass} from '@/lib/contentLink'
 import {serializeJsonLd} from '@/lib/safeWeb'
 
@@ -27,8 +34,10 @@ export default async function HomePage() {
     intro: home.intro,
   })
 
+  const heroName = homeHeroName(site.name)
+
   const showHero =
-    site.bigTitle ||
+    heroName ||
     heroLede ||
     home.emailMeLabel ||
     home.seeWorkLabel ||
@@ -45,7 +54,7 @@ export default async function HomePage() {
 
       {showHero ? (
         <header className="opt1-hero">
-          {site.bigTitle ? <HomeHeroTitle title={site.bigTitle} /> : null}
+          {heroName ? <HomeHeroTitle title={heroName} /> : null}
           {heroLede ? <p className="opt1-hero__lede">{heroLede}</p> : null}
           {home.emailMeLabel || home.seeWorkLabel || home.githubLabel ? (
             <div className="opt1-hero__actions">
