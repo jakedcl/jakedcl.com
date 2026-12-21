@@ -110,15 +110,15 @@
 .tile:focus-visible,
 .viewButton:focus-visible,
 .radarButton:focus-visible,
-.marker {
-  overflow: hidden;
-  border: none;
-  background: transparent;
-}
-
 .marker:focus-visible {
   outline: 3px solid var(--signal-blue);
   outline-offset: 2px;
+}
+
+.marker:global(.leaflet-div-icon) {
+  overflow: visible;
+  border: none;
+  background: transparent;
 }
 
 .mapDialog {
