@@ -167,6 +167,30 @@
   bottom: env(safe-area-inset-bottom);
 }
 
+.mapCanvas :global(.leaflet-pane.leaflet-photo-heatmap-pane),
+.mapCanvas :global(.leaflet-pane.leaflet-photo-heatmap-pane canvas) {
+  pointer-events: none;
+}
+
+.mapCornerControls {
+  position: absolute;
+  z-index: 1050;
+  top: calc(max(0.75rem, env(safe-area-inset-top)) + 3.35rem);
+  right: max(0.75rem, env(safe-area-inset-right));
+  display: flex;
+  gap: 0.5rem;
+}
+
+.heatmapToggle {
+  min-height: 2.25rem;
+  padding: 0.3rem 0.7rem;
+  box-shadow: 0 2px 12px #0003;
+}
+
+.heatmapToggleOn {
+  background: var(--signal-yellow);
+}
+
 .mapPlaceholder {
   display: grid;
   place-items: center;

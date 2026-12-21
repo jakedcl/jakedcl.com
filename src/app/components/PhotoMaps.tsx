@@ -7,6 +7,11 @@ import {useEffect, useRef, useState} from 'react'
 import Supercluster from 'supercluster'
 
 import type {GalleryPhoto} from '@/lib/content'
+import {
+  attachPhotoMapHeatmap,
+  loadPhotoMapHeatmapData,
+  type PhotoMapHeatmapHandle,
+} from '@/lib/photoMapHeatmap'
 import type {PhotoLocation} from '@/lib/photoLocation'
 import {sanityCdnImageSrc} from '@/lib/safeWeb'
 import SanityImage from './SanityImage'
@@ -128,10 +133,21 @@ export function PhotoMap({
   const groupOpener = useRef<HTMLElement | null>(null)
   const [group, setGroup] = useState<number[]>([])
   const [tilesState, setTilesState] = useState<'loading' | 'ready' | 'error'>('loading')
+  const [heatmapOn, setHeatmapOn] = useState(true)
+  const heatmapOnRef = useRef(heatmapOn)
+  const heatmapRef = useRef<PhotoMapHeatmapHandle | null>(null)
+
+  useEffect(() => {
+    heatmapOnRef.current = heatmapOn
+  }, [heatmapOn])
 
   useEffect(() => {
     if (group.length > 0) groupHeading.current?.focus()
   }, [group])
+
+  useEffect(() => {
+    heatmapRef.current?.setEnabled(heatmapOn)
+  }, [heatmapOn])
 
   useEffect(() => {
     if (!canvas.current) return
@@ -160,6 +176,15 @@ export function PhotoMap({
       if (!tileLoaded) setTilesState('error')
     })
     tiles.addTo(map)
+
+    let heatmapCancelled = false
+    loadPhotoMapHeatmapData()
+      .then(([cells, tracks]) => {
+        if (heatmapCancelled) return
+        heatmapRef.current = attachPhotoMapHeatmap(map, cells, tracks)
+        heatmapRef.current.setEnabled(heatmapOnRef.current)
+      })
+      .catch(() => {})
 
     const clusters = new Supercluster<{photoIndex: number}, Record<never, never>>({radius: 72, extent: 256, maxZoom: MAX_ZOOM})
     clusters.load(located.map(({index, location}) => {
@@ -227,6 +252,9 @@ export function PhotoMap({
     observer.observe(canvas.current)
 
     return () => {
+      heatmapCancelled = true
+      heatmapRef.current?.destroy()
+      heatmapRef.current = null
       observer.disconnect()
       map.remove()
     }
@@ -234,6 +262,16 @@ export function PhotoMap({
 
   return (
     <div className={styles.mapPanel}>
+      <div className={styles.mapCornerControls}>
+        <button
+          type="button"
+          className={`${styles.viewButton} ${styles.heatmapToggle} ${heatmapOn ? styles.heatmapToggleOn : ''}`}
+          aria-pressed={heatmapOn}
+          onClick={() => setHeatmapOn((on) => !on)}
+        >
+          Heatmap
+        </button>
+      </div>
       <div ref={canvas} className={styles.mapCanvas} role="region" aria-label="Photo locations" />
       {tilesState !== 'ready' && (
         <p className={styles.mapStatus} role="status">
