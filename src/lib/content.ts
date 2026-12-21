@@ -1,6 +1,7 @@
 import type {PortableTextBlock} from 'next-sanity'
 
 import {contactFormLabelsFrom, type ContactFormLabels} from '@/lib/contactFormDefaults'
+import {photoLocationFrom, type PhotoLocation} from '@/lib/photoLocation'
 import {projectDemoFrom, type ProjectDemo} from '@/lib/projectDemo'
 import {resolveProjectTech, stripTrailingBuiltWithDetails} from '@/lib/projectTech'
 import {
@@ -23,7 +24,7 @@ import {
   siteQuery,
   skillsPageQuery,
 } from '@/sanity/lib/queries'
-import type {PathLookupQueryResult, ProjectSlugsQueryResult} from '@/sanity/sanity.types'
+import type {PathLookupQueryResult, PhotosPageQueryResult, ProjectSlugsQueryResult} from '@/sanity/sanity.types'
 
 /*
  * Every word on the site comes from Studio through these loaders. Values are
@@ -1094,12 +1095,14 @@ export type PhotosPageLabels = {
   closePhotoLabel: string
 }
 
+export type GalleryPhoto = Image & {id: string; location?: PhotoLocation}
+
 export type PhotosPage = {
   loadError: boolean
   pageName: string
   intro: string
   seo: Seo
-  photos: Image[]
+  photos: GalleryPhoto[]
   labels: PhotosPageLabels
 }
 
@@ -1113,23 +1116,21 @@ const EMPTY_PHOTOS_LABELS: PhotosPageLabels = {
 
 export async function getPhotosPage(): Promise<PhotosPage> {
   try {
-    const raw = await sanityFetch<{
-      pageName?: string | null
-      intro?: string | null
-      photos?: RawImage[] | null
-      galleryAriaLabel?: string | null
-      openPhotoLabel?: string | null
-      previousPhotoLabel?: string | null
-      nextPhotoLabel?: string | null
-      closePhotoLabel?: string | null
-      seo?: Raw<Seo> | null
-    } | null>(photosPageQuery)
+    const raw = await sanityFetch<PhotosPageQueryResult>(photosPageQuery)
     return {
       loadError: false,
       pageName: text(raw?.pageName),
       intro: text(raw?.intro),
       seo: seoFrom(raw?.seo),
-      photos: imagesFrom(raw?.photos),
+      photos: (raw?.photos ?? []).flatMap((item, index) => {
+        const image = imageFrom(item)
+        if (!image) return []
+        return [{
+          ...image,
+          id: item._key ?? `${image.url}-${index}`,
+          location: photoLocationFrom(item.location?.lat, item.location?.lng),
+        }]
+      }),
       labels: {
         galleryAriaLabel: text(raw?.galleryAriaLabel),
         openPhotoLabel: text(raw?.openPhotoLabel),

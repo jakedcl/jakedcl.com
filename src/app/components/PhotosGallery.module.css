@@ -1,0 +1,237 @@
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.75rem;
+}
+
+.viewButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--ink);
+  background: var(--cream);
+  color: var(--ink);
+  cursor: pointer;
+  font: 600 0.75rem var(--font-mono);
+}
+
+.viewButton:hover {
+  background: var(--signal-yellow);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.3rem, 0.8vw, 0.7rem);
+}
+
+@media (min-width: 38rem) {
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (min-width: 64rem) {
+  .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (min-width: 90rem) {
+  .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+.tile {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--ink) 15%, transparent);
+  background: color-mix(in srgb, var(--cream) 88%, var(--ink));
+  cursor: zoom-in;
+}
+
+.tileImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tile:hover .tileImage {
+  filter: brightness(1.08);
+}
+
+.tile:focus-visible,
+.viewButton:focus-visible,
+.radarButton:focus-visible,
+.marker:focus-visible {
+  outline: 3px solid var(--signal-blue);
+  outline-offset: 2px;
+}
+
+.mapPanel {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--ink);
+}
+
+.mapCanvas,
+.mapPlaceholder {
+  height: clamp(22rem, 68dvh, 54rem);
+  background: color-mix(in srgb, var(--cream) 90%, var(--signal-green));
+}
+
+.mapPlaceholder {
+  display: grid;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
+}
+
+.mapStatus {
+  position: absolute;
+  z-index: 1000;
+  top: 0.6rem;
+  left: 50%;
+  translate: -50%;
+  padding: 0.4rem 0.65rem;
+  background: var(--cream);
+  pointer-events: none;
+}
+
+.markerFace {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 2px solid var(--cream);
+  border-radius: 0.6rem;
+  background: var(--ink);
+  box-shadow: 0 2px 10px #0007;
+}
+
+.markerFace img {
+  width: 100%;
+  height: 100%;
+  border-radius: 0.45rem;
+  object-fit: cover;
+}
+
+.markerFace::after {
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 8px;
+  height: 8px;
+  translate: -50%;
+  rotate: 45deg;
+  background: var(--cream);
+  content: '';
+  z-index: -1;
+}
+
+.markerCount {
+  position: absolute;
+  bottom: 3px;
+  left: 3px;
+  min-width: 1.15rem;
+  padding: 0.08rem 0.25rem;
+  border-radius: 0.2rem;
+  background: var(--ink);
+  color: var(--cream);
+  font: 700 0.7rem var(--font-mono);
+  text-align: center;
+}
+
+.clusterTray {
+  position: absolute;
+  z-index: 1001;
+  bottom: 1.5rem;
+  left: 0.6rem;
+  right: 0.6rem;
+  max-width: 28rem;
+  max-height: 55%;
+  overflow: auto;
+  padding: 0.65rem;
+  border: 1px solid var(--ink);
+  background: var(--cream);
+}
+
+.clusterHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.clusterGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(3.5rem, 1fr));
+  gap: 0.35rem;
+}
+
+.clusterGrid button {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  cursor: zoom-in;
+}
+
+.radar {
+  position: relative;
+  isolation: isolate;
+  width: clamp(8rem, 20vw, 11rem);
+  height: clamp(3rem, 13dvh, 7rem);
+  overflow: hidden;
+  border: 1px solid #fffc;
+  border-radius: 0.45rem;
+  background: #e7e4d9;
+}
+
+.radarCanvas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.miniPin {
+  border: 2px solid white;
+  border-radius: 50%;
+  background: var(--signal-red);
+  box-shadow: 0 0 0 4px #ffffff9e, 0 1px 8px #0008;
+}
+
+.radarButton {
+  position: absolute;
+  z-index: 500;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.25rem;
+  width: 100%;
+  padding: 0.25rem;
+  color: var(--cream);
+  font: 600 0.65rem var(--font-mono);
+  cursor: pointer;
+}
+
+.radarButton span {
+  padding: 0.15rem 0.25rem;
+  border-radius: 0.2rem;
+  background: var(--ink);
+}
+
+.radarButton:focus-visible {
+  outline-offset: -3px;
+}
+
+.radarCredit {
+  position: absolute;
+  z-index: 501;
+  right: 0;
+  bottom: 0;
+  max-width: 100%;
+  padding: 0 0.2rem;
+  background: #fffffff0;
+  color: #17202a;
+  font: 10px/1.25 sans-serif;
+}

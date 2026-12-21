@@ -299,6 +299,8 @@ export type PhotosPage = {
     crop?: SanityImageCrop;
     alt?: string;
     caption?: string;
+    location?: Geopoint;
+    hideLocation?: boolean;
     _type: "image";
     _key: string;
   }>;
@@ -308,6 +310,13 @@ export type PhotosPage = {
   nextPhotoLabel?: string;
   closePhotoLabel?: string;
   seo?: PageSeo;
+};
+
+export type Geopoint = {
+  _type: "geopoint";
+  lat?: number;
+  lng?: number;
+  alt?: number;
 };
 
 export type AboutPage = {
@@ -695,13 +704,6 @@ export type SanityImageAsset = {
   source?: SanityAssetSourceData;
 };
 
-export type Geopoint = {
-  _type: "geopoint";
-  lat?: number;
-  lng?: number;
-  alt?: number;
-};
-
 export type AllSanitySchemaTypes =
   | SanityImageAssetReference
   | Settings
@@ -718,6 +720,7 @@ export type AllSanitySchemaTypes =
   | ProjectDemo
   | Slug
   | PhotosPage
+  | Geopoint
   | AboutPage
   | SkillsPage
   | ExperiencePage
@@ -742,8 +745,7 @@ export type AllSanitySchemaTypes =
   | SanityImageMetadata
   | SanityFileAsset
   | SanityAssetSourceData
-  | SanityImageAsset
-  | Geopoint;
+  | SanityImageAsset;
 
 // Source: src/sanity/lib/queries.ts
 // Variable: siteQuery
@@ -1863,7 +1865,7 @@ export type AboutPageQueryResult = {
 
 // Source: src/sanity/lib/queries.ts
 // Variable: photosPageQuery
-// Query: *[_id == "photosPage"][0]{  pageName,  intro,  "photos": photos[defined(asset)]{  alt,  caption,  "url": asset->url,  "width": asset->metadata.dimensions.width,  "height": asset->metadata.dimensions.height,  "hotspot": hotspot{ x, y }},  galleryAriaLabel,  openPhotoLabel,  previousPhotoLabel,  nextPhotoLabel,  closePhotoLabel,  seo{ title, description, shareTitle, shareDescription }}
+// Query: *[_id == "photosPage"][0]{  pageName,  intro,  photos[defined(asset)]{    ...{  alt,  caption,  "url": asset->url,  "width": asset->metadata.dimensions.width,  "height": asset->metadata.dimensions.height,  "hotspot": hotspot{ x, y }},    _key,    "location": select(hideLocation == true => null, coalesce(location, asset->metadata.location)){lat, lng}  },  galleryAriaLabel,  openPhotoLabel,  previousPhotoLabel,  nextPhotoLabel,  closePhotoLabel,  seo{ title, description, shareTitle, shareDescription }}
 export type PhotosPageQueryResult =
   | {
       pageName: null;
@@ -1888,6 +1890,11 @@ export type PhotosPageQueryResult =
         hotspot: {
           x: number | null;
           y: number | null;
+        } | null;
+        _key: string;
+        location: {
+          lat: number | null;
+          lng: number | null;
         } | null;
       }> | null;
       galleryAriaLabel: null;
@@ -1931,6 +1938,11 @@ export type PhotosPageQueryResult =
           x: number | null;
           y: number | null;
         } | null;
+        _key: string;
+        location: {
+          lat: number | null;
+          lng: number | null;
+        } | null;
       }> | null;
       galleryAriaLabel: null;
       openPhotoLabel: null;
@@ -2005,6 +2017,11 @@ export type PhotosPageQueryResult =
           x: number | null;
           y: number | null;
         } | null;
+        _key: string;
+        location: null | {
+          lat: number | null;
+          lng: number | null;
+        };
       }> | null;
       galleryAriaLabel: string | null;
       openPhotoLabel: string | null;
@@ -2042,7 +2059,7 @@ declare global {
     '*[_id == "experiencePage"][0]{\n  pageName,\n  roles[]{ _key, title, organization, organizationUrl, period, bullets, hideBehindSeeMore },\n  seeMoreLabel,\n  seeLessLabel,\n  educationHeading,\n  education[]{ _key, title, organization, organizationUrl, period, bullets },\n  certificationsHeading,\n  certifications[]{ _key, name, issuer, date, credentialLinkText, credentialUrl },\n  seo{ title, description, shareTitle, shareDescription }\n}': ExperiencePageQueryResult;
     '*[_id == "skillsPage"][0]{\n  pageName,\n  summary,\n  mainStackHeading,\n  aroundHeading,\n  aiToolsHeading,\n  groups[]{ _key, label, items },\n  stackItems[]{ _key, name, iconSlug, roleLabel, section },\n  workflowHeading,\n  workflowSteps[]{ _key, title, body, accent },\n  workflowSourceNote,\n  seo{ title, description, shareTitle, shareDescription }\n}': SkillsPageQueryResult;
     '{\n  "about": *[_id == "aboutPage"][0]{\n    pageName,\n    body[]{\n  _key,\n  _type,\n  style,\n  children[]{ _key, _type, marks, text },\n  markDefs[]{ _key, _type, href }\n},\n    experienceHeading,\n    educationHeading,\n    certificationsHeading,\n    stackStripHeading,\n    stackStripLinkLabel,\n    "photos": photos[defined(asset)]{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n},\n    photoColumnLinkLabel,\n    photoColumnLinkHref,\n    seo{ title, description, shareTitle, shareDescription }\n  },\n  "experience": *[_id == "experiencePage"][0]{\n    roles[]{ _key, title, organization, organizationUrl, period },\n    educationHeading,\n    education[]{ _key, title, organization, organizationUrl, period },\n    certificationsHeading,\n    certifications[]{ _key, name, issuer, date, credentialLinkText, credentialUrl }\n  },\n  "mainStack": *[_id == "skillsPage"][0].stackItems[section == "main"]{ _key, name, iconSlug }\n}': AboutPageQueryResult;
-    '*[_id == "photosPage"][0]{\n  pageName,\n  intro,\n  "photos": photos[defined(asset)]{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n},\n  galleryAriaLabel,\n  openPhotoLabel,\n  previousPhotoLabel,\n  nextPhotoLabel,\n  closePhotoLabel,\n  seo{ title, description, shareTitle, shareDescription }\n}': PhotosPageQueryResult;
+    '*[_id == "photosPage"][0]{\n  pageName,\n  intro,\n  photos[defined(asset)]{\n    ...{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n},\n    _key,\n    "location": select(hideLocation == true => null, coalesce(location, asset->metadata.location)){lat, lng}\n  },\n  galleryAriaLabel,\n  openPhotoLabel,\n  previousPhotoLabel,\n  nextPhotoLabel,\n  closePhotoLabel,\n  seo{ title, description, shareTitle, shareDescription }\n}': PhotosPageQueryResult;
     '{\n  "rules": *[_id == "redirects"][0].rules[]{ from, to, permanent }\n}': PathLookupQueryResult;
   }
 }
