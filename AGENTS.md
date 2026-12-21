@@ -19,10 +19,10 @@ Jake DCL portfolio (`jakedcl.com`). Next.js 16 App Router, React 19, Tailwind v4
 - `/about` — bio, about photos, unified equal-weight Stack icon grid (`#stack`, from `skillsPage` `stackItems`), experience rows (from `experiencePage` roles), education, optional AI workflow block; no separate Experience nav item.
 - `/experience`, `/skills`, `/stack` — permanent redirects to `/about#stack` (`next.config.ts` plus app-route fallbacks).
 - Permanent redirects in `next.config.ts`: `/projects` → `/work` and `/projects/:slug*` → `/work/:slug*`.
-- Portfolio chrome: sticky sidebar (Overview, Work, Stack, About; optional Photos when **Show in menu** is on). Mobile **Menu** opens the same sidebar as a panel (M1).
+- Portfolio chrome: sticky sidebar (Overview, Work, Photos, About). Mobile **Menu** opens the same sidebar as a panel (M1).
 - `/studio` — Sanity Studio.
 - `/lab` — static design experiments in `public/lab/` (index + `pieces/*.html`), served by a rewrite in `next.config.ts`. Not in the menu or sitemap, `noindex`, `lab` is a reserved path. Their text lives in code (exception below). They read the globe from `/lab/lib/globe-config.js`, a route that serves `src/lib/globe/config.json`. `public/lab/email/globe-128.png` is a snapshot for the email signature piece and does not follow recolors.
-- `/photos` — photo gallery from Studio (`photosPage`). Not in the menu or sitemap when **Show in menu** is off (default); page metadata uses `noindex,nofollow`; `photos` is a reserved path. 404 when the gallery has no images.
+- `/photos` — photo gallery from Studio (`photosPage`). In the main menu (Photos nav label from `siteGlobals` / Photos page name). Page metadata uses `noindex,nofollow`; `photos` is a reserved path. 404 when the gallery has no images.
 - Anything else goes to `src/app/[...path]/page.tsx`: the rules in Studio > Redirects (exact path, or `/old/*` → `/new/*`), else 404. Redirects cannot take over a real page path (`RESERVED_FIRST_SEGMENTS` in `src/lib/routes.ts`; Studio blocks them).
 
 ## Content (do not mix sources)
@@ -31,13 +31,13 @@ Jake edits only in Studio. **No copy, SEO text, URLs, or redirects in code, and 
 
 | Studio item | Document | Powers |
 | --- | --- | --- |
-| Site-wide | `siteGlobals` | Big title, name, tagline, footer links (running footer strip + sidebar contact), overview nav label, optional stack nav label (overrides `skillsPage` page name for sidebar + `/stack` title), availability line, sidebar main-stack heading, mobile menu open/close labels, screen-reader texts, 404 page |
+| Site-wide | `siteGlobals` | Big title, name, tagline, footer links (running footer strip + sidebar contact), overview nav label, photos nav label, stack section heading on About (`stackNavLabel`, overrides `skillsPage` page name), availability line, sidebar main-stack heading, mobile menu open/close labels, screen-reader texts, 404 page |
 | Homepage | `homePage` | Headline, intro, contact / see-work / GitHub hero buttons, main-stack + work-explained section labels/links, home SEO. Work-explained cards = featured projects with `howItWorks` (homepage pitch + short description when set) |
 | Work | `projectsPage` + `project` docs | Page name/SEO, project-count label, trait-filter labels, built-with / how-it-works / details link labels; work items add `trait`, `isClientWork`, optional `traitNote`, `techStack` (Stack list keys from `skillsPage` stack items), legacy `builtWith` tags when `techStack` is empty, and `howItWorks` diagram steps, plus slug, description, links, photos, rich-text `details`, SEO. Order = drag-and-drop (`orderRank`). Item facts only from `docs/PROJECT_BRIEFS.md`. |
-| Stack | `skillsPage` | Page name, summary, `stackItems` (main), `aroundStack`, `aiTools`, AI workflow diagram + quote, SEO. Legacy `groups` kept in Studio but not shown on `/stack`. |
-| About | `aboutPage` | Page name, bio content, photo column (`photos`, optional link label + address under the grid), experience/education section headings, stack strip labels, SEO. Experience rows come from published `experiencePage` roles (that singleton stays editable; `/experience` redirects here). |
+| Stack icons | `skillsPage` | Page name (Stack section heading fallback), unified `stackItems` (equal grid on `/about#stack`; legacy `section` values merge automatically), AI workflow diagram + quote, SEO. Legacy `groups` and old page headings kept in Studio but not shown. |
+| About | `aboutPage` | Page name, bio content, photo column (`photos`, optional link label + address under the grid), experience/education section headings, SEO. Experience rows come from published `experiencePage` roles (that singleton stays editable; `/experience` redirects here). |
 | Experience | `experiencePage` | Roles list (title, organization, period, bullets). No nav item; content surfaces on About. |
-| Photos | `photosPage` | Optional intro, photo uploads, grid, location map, lightbox labels, SEO; **Show in menu** adds the nav button (default off) |
+| Photos | `photosPage` | Page name (nav fallback), optional intro, photo uploads, grid, location map, lightbox labels, SEO |
 | Search & sharing | `seoSettings` | Site address/name, keywords, author, share image, generated card text, app/manifest text (the old favicon field is hidden; icons are drawn from the globe config), indexing + hidden paths |
 | Redirects | `redirects` | Redirect rules (from, to, permanent) |
 
