@@ -90,8 +90,8 @@ body::before {
 }
 
 /* The Big title types out in place on one line at its final size.
-   IntroName sets --intro-rule-delay to just after the last letter (1.73s for JAKE DCL)
-   and --intro-caret-clock (2.4s for JAKE DCL); the ink rule then draws in from the left.
+   IntroName sets --intro-rule-delay to just after the last letter (1.73s for JAKE DCL);
+   each .hero-caret sets --intro-caret-life-delay/duration from letterDelays. Ink rule draws left.
    Base styles are the final state so reduced motion shows it at once. */
 .intro-name {
   --intro-rule-delay: 1.73s;
@@ -293,34 +293,12 @@ body::before {
   }
 }
 
-/* One clock for both carets (2.4s for JAKE DCL). JAKE's cursor rests through the hitch
-   before E, then hands off when D is struck. DCL's cursor stays a beat after L. */
-@keyframes hero-caret-jake-life {
-  0%,
-  9% {
-    visibility: hidden;
-  }
-  10%,
-  60% {
+/* Per-word lifetime from IntroName (--intro-caret-life-*). Visible for the duration, hidden after. */
+@keyframes hero-caret-life {
+  from {
     visibility: visible;
   }
-  61%,
-  100% {
-    visibility: hidden;
-  }
-}
-
-@keyframes hero-caret-dcl-life {
-  0%,
-  60% {
-    visibility: hidden;
-  }
-  61%,
-  85% {
-    visibility: visible;
-  }
-  86%,
-  100% {
+  to {
     visibility: hidden;
   }
 }
@@ -333,18 +311,11 @@ body::before {
   background: var(--signal-red);
   vertical-align: top;
   transform: translateY(0.08em);
-}
-
-.hero-caret-jake {
+  visibility: hidden;
   animation:
-    hero-caret-blink 0.76s steps(1, end) infinite,
-    hero-caret-jake-life var(--intro-caret-clock, 2.4s) linear both;
-}
-
-.hero-caret-dcl {
-  animation:
-    hero-caret-blink 0.76s steps(1, end) infinite,
-    hero-caret-dcl-life var(--intro-caret-clock, 2.4s) linear both;
+    hero-caret-blink 0.76s steps(1, end) var(--intro-caret-life-delay, 0s) infinite,
+    hero-caret-life var(--intro-caret-life-duration, 0.01s) steps(1, end)
+      var(--intro-caret-life-delay, 0s) forwards;
 }
 
 /* Shared full-screen photo lightbox (project work items + /photos). */
