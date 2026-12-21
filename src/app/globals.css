@@ -1710,6 +1710,25 @@ body::before {
   line-height: 1;
 }
 
+.sidebar-bar-nav--home-top {
+  margin-top: 0;
+}
+
+.mobile-topbar--home {
+  justify-content: flex-end;
+  padding-block: 0.75rem;
+}
+
+.sidebar-drawer__head--home {
+  justify-content: flex-end;
+}
+
+@media (min-width: 48rem) {
+  .portfolio-sidebar--home .portfolio-sidebar__inner {
+    padding-top: 1.25rem;
+  }
+}
+
 .sidebar-bar-nav {
   perspective: 720px;
   display: grid;
@@ -1946,8 +1965,47 @@ body.sidebar-menu-open .mobile-topbar > .mobile-menu-btn {
   max-width: 32rem;
 }
 
+.opt1-hero__title-wrap {
+  width: 100%;
+  max-width: none;
+}
+
+.opt1-hero__title-wrap .intro-name {
+  width: 100%;
+  max-width: none;
+  font-size: clamp(1.75rem, 4.2vw, 2.85rem);
+  --intro-globe: 1.28em;
+  padding-right: calc(var(--intro-globe) + 0.35rem);
+  box-sizing: border-box;
+  flex-wrap: wrap;
+  row-gap: 0.1em;
+}
+
+.opt1-hero__title-wrap .intro-name--compact {
+  font-size: clamp(1.55rem, 3.8vw, 2.45rem);
+}
+
+.opt1-hero__title-wrap .hero-letter {
+  animation-duration: 0.12s;
+}
+
+.opt1-hero__title-wrap .intro-name--ready .hero-letter {
+  max-width: none;
+}
+
+@media (max-width: 47.99rem) {
+  .opt1-hero__title-wrap .intro-name {
+    font-size: clamp(1.5rem, 7.2vw, 2.15rem);
+    --intro-globe: 1.22em;
+  }
+
+  .opt1-hero__title-wrap .intro-name--compact {
+    font-size: clamp(1.4rem, 6.5vw, 1.95rem);
+  }
+}
+
 .opt1-hero__lede {
-  margin-top: 0.75rem;
+  margin-top: 0.85rem;
   max-width: 32rem;
   font-size: 1.05rem;
   line-height: 1.55;

@@ -38,21 +38,23 @@ export const siteGlobalsType = defineType({
       name: 'bigTitle',
       title: 'Big title',
       type: 'string',
-      description: 'The big typed-out title at the top of every page, e.g. JAKE DCL. Also the big words on the generated link-preview card.',
+      description:
+        'The big typed-out brand, e.g. JAKE DCL — in the sidebar and mobile header on pages other than Overview. Also the big words on the generated link-preview card.',
       validation: (rule) => rule.required(),
     }),
     defineField({
       name: 'name',
       title: 'Your name',
       type: 'string',
-      description: 'Shown under the big title on the homepage. Also your name for Google.',
+      description:
+        'Full name on the homepage hero (typed-out h1 with globe). Also your name for Google and structured data.',
       validation: (rule) => rule.required(),
     }),
     defineField({
       name: 'tagline',
       title: 'Tagline',
       type: 'string',
-      description: 'The small line under your name on the homepage.',
+      description: 'Short status line woven into the homepage hero caption under your name.',
       validation: (rule) => rule.max(60).warning('Long taglines wrap on phones.'),
     }),
     defineField({
@@ -164,7 +166,7 @@ export const homePageType = defineType({
       title: 'Headline',
       type: 'string',
       fieldset: 'hero',
-      description: 'Large title at the top of the Overview page.',
+      description: 'Lead sentence in the homepage hero caption (shown under the big title from Site-wide).',
     }),
     defineField({
       name: 'intro',
@@ -172,7 +174,7 @@ export const homePageType = defineType({
       type: 'text',
       rows: 3,
       fieldset: 'hero',
-      description: 'Short line under the headline.',
+      description: 'Rest of the homepage hero caption, combined with Headline and Site-wide tagline.',
     }),
     defineField({
       name: 'emailMeLabel',
@@ -664,6 +666,13 @@ export const photosPageType = defineType({
               title: 'Map location',
               type: 'geopoint',
               description: 'Set or correct the pin here. HEIC imports fill this from the original photo when GPS is available.',
+            }),
+            defineField({
+              name: 'locationLabel',
+              title: 'Location label',
+              type: 'string',
+              description:
+                'Optional place name on the photo map badge. When empty, the site estimates a town or city from GPS.',
             }),
             defineField({
               name: 'hideLocation',
