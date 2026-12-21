@@ -8,6 +8,11 @@ import Supercluster from 'supercluster'
 
 import type {GalleryPhoto} from '@/lib/content'
 import type {PhotoLocation} from '@/lib/photoLocation'
+import {
+  PHOTO_LOCATION_FALLBACK,
+  reverseGeocodePlaceLabel,
+  roundCoordinateKey,
+} from '@/lib/reverseGeocode'
 import {sanityCdnImageSrc} from '@/lib/safeWeb'
 import SanityImage from './SanityImage'
 import styles from './PhotosGallery.module.css'
@@ -73,7 +78,27 @@ function photoMarker(photo: GalleryPhoto, count: number) {
 
 export function PhotoMiniMap({location, onOpen}: {location: PhotoLocation; onOpen: () => void}) {
   const canvas = useRef<HTMLDivElement>(null)
-  const {lat, lng} = location
+  const {lat, lng, label: manualLabel} = location
+  const manual = manualLabel?.trim() ?? ''
+  const coordKey = roundCoordinateKey(lat, lng)
+  const [resolved, setResolved] = useState<{key: string; label: string | null} | null>(null)
+
+  useEffect(() => {
+    if (manual) return
+
+    let cancelled = false
+    void reverseGeocodePlaceLabel(lat, lng).then((place) => {
+      if (!cancelled) setResolved({key: coordKey, label: place})
+    })
+
+    return () => {
+      cancelled = true
+    }
+  }, [manual, lat, lng, coordKey])
+
+  const geocodedLabel =
+    !manual && resolved?.key === coordKey ? resolved.label : null
+  const badgeText = manual || geocodedLabel || PHOTO_LOCATION_FALLBACK
 
   useEffect(() => {
     if (!canvas.current) return
@@ -109,7 +134,7 @@ export function PhotoMiniMap({location, onOpen}: {location: PhotoLocation; onOpe
     <div className={styles.radar}>
       <div ref={canvas} className={styles.radarCanvas} aria-hidden="true" />
       <button type="button" className={styles.radarButton} onClick={onOpen}>
-        <span>Photo location</span>
+        <span>{badgeText}</span>
         <span aria-hidden>↗</span>
       </button>
       <a href={ATTRIBUTION_URL} target="_blank" rel="noreferrer" className={styles.radarCredit}>

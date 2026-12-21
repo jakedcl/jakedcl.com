@@ -1156,7 +1156,7 @@ export async function getPhotosPage(): Promise<PhotosPage> {
         return [{
           ...image,
           id: item._key ?? `${image.url}-${index}`,
-          location: photoLocationFrom(item.location?.lat, item.location?.lng),
+          location: photoLocationFrom(item.location?.lat, item.location?.lng, item.locationLabel),
         }]
       }),
       labels: {

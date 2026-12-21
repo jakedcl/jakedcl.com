@@ -238,6 +238,7 @@ export const photosPageQuery = defineQuery(`*[_id == "photosPage"][0]{
   photos[defined(asset)]{
     ...${image},
     _key,
+    locationLabel,
     "location": select(hideLocation == true => null, coalesce(location, asset->metadata.location)){lat, lng}
   },
   galleryAriaLabel,
