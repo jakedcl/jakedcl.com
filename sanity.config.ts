@@ -4,10 +4,12 @@
  * Sanity Studio, mounted at /studio by src/app/studio/[[...tool]]/page.tsx.
  */
 
+import {HomeIcon} from '@sanity/icons/Home'
 import {visionTool} from '@sanity/vision'
 import {defineConfig} from 'sanity'
 import {structureTool} from 'sanity/structure'
 
+import {StudioHub} from './src/sanity/components/StudioHub'
 import {apiVersion, dataset, projectId} from './src/sanity/env'
 import {schema} from './src/sanity/schemaTypes'
 import {LOCKED_TYPES, SINGLETONS} from './src/sanity/singletons'
@@ -18,6 +20,7 @@ export default defineConfig({
   title: 'jakedcl.com',
   projectId,
   dataset,
+  tools: (prev) => [{name: 'hub', title: 'Hub', icon: HomeIcon, component: StudioHub}, ...prev],
   releases: {enabled: false},
   scheduledDrafts: {enabled: false},
   tasks: {enabled: false},

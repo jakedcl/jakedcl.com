@@ -4,13 +4,21 @@ import {useRef, useState} from 'react'
 import {insert, PatchEvent, setIfMissing, type ArrayOfObjectsInputProps, useClient} from 'sanity'
 
 import {apiVersion} from '@/sanity/env'
-import {preparePhotoUpload} from '@/sanity/lib/preparePhotoUpload'
+import {formatCompressionSummary} from '@/sanity/lib/formatBytes'
+import {photoItemsFromFileList} from '@/sanity/lib/photoFileCollect'
+import {
+  createInitialPhotoUploadProgress,
+  fetchExistingPhotoFilenames,
+  runPhotoBatchUpload,
+  type PhotoBatchFailure,
+  type PhotoGalleryImageItem,
+} from '@/sanity/lib/photoBatchUpload'
 
 export default function PhotoBatchInput(props: ArrayOfObjectsInputProps) {
   const client = useClient({apiVersion})
   const input = useRef<HTMLInputElement>(null)
-  const [progress, setProgress] = useState('')
-  const [failures, setFailures] = useState<string[]>([])
+  const [progress, setProgress] = useState(createInitialPhotoUploadProgress())
+  const [failures, setFailures] = useState<PhotoBatchFailure[]>([])
   const [busy, setBusy] = useState(false)
 
   async function uploadPhotos(files: File[]) {
@@ -18,34 +26,44 @@ export default function PhotoBatchInput(props: ArrayOfObjectsInputProps) {
 
     setBusy(true)
     setFailures([])
-    let uploaded = 0
+    setProgress(createInitialPhotoUploadProgress())
 
-    for (const [index, file] of files.entries()) {
-      setProgress(`Uploading photo ${index + 1} of ${files.length}…`)
-      try {
-        const {upload, location} = await preparePhotoUpload(file)
-        const asset = await client.assets.upload('image', upload, {
-          filename: upload.name,
-          extract: ['blurhash', 'thumbhash', 'lqip', 'palette', 'location'],
-        })
-        props.onChange(PatchEvent.from([
-          setIfMissing([]),
-          insert([{
-            _type: 'image',
-            _key: crypto.randomUUID(),
-            asset: {_type: 'reference', _ref: asset._id},
-            ...(location ? {location: {_type: 'geopoint', ...location}} : {}),
-          }], 'after', [-1]),
-        ]))
-        uploaded++
-      } catch {
-        setFailures((previous) => [...previous, file.name])
-      }
-    }
+    const existingFilenames = await fetchExistingPhotoFilenames(client)
+    const items = photoItemsFromFileList(files, false)
 
-    setProgress(uploaded ? `Added ${uploaded} of ${files.length} photos. Publish when ready.` : '')
+    const result = await runPhotoBatchUpload({
+      client,
+      items,
+      existingFilenames,
+      patchDocument: false,
+      onGalleryItems: (batch: PhotoGalleryImageItem[]) => {
+        props.onChange(
+          PatchEvent.from([
+            setIfMissing([]),
+            insert(
+              batch.map((item) => ({
+                _type: 'image' as const,
+                _key: item._key,
+                asset: item.asset,
+                ...(item.location ? {location: item.location} : {}),
+              })),
+              'after',
+              [-1],
+            ),
+          ]),
+        )
+      },
+      onProgress: setProgress,
+    })
+
+    setFailures(result.failures)
     setBusy(false)
   }
+
+  const savings =
+    progress.originalBytes > 0
+      ? formatCompressionSummary(progress.originalBytes, progress.outputBytes)
+      : null
 
   return (
     <>
@@ -56,7 +74,7 @@ export default function PhotoBatchInput(props: ArrayOfObjectsInputProps) {
             type="file"
             hidden
             multiple
-            accept="image/*,.heic,.heif"
+            accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.heic,.heif"
             onChange={(event) => {
               const files = Array.from(event.currentTarget.files ?? [])
               event.currentTarget.value = ''
@@ -71,10 +89,20 @@ export default function PhotoBatchInput(props: ArrayOfObjectsInputProps) {
           >
             Upload photos
           </button>
-          {progress && <p className="mt-2 text-sm" role="status">{progress}</p>}
+          {busy && progress.message ? (
+            <p className="mt-2 text-sm" role="status">
+              {progress.message}
+            </p>
+          ) : null}
+          {!busy && progress.phase === 'done' && progress.message ? (
+            <p className="mt-2 text-sm" role="status">
+              {progress.message}
+              {savings ? ` · ${savings}` : ''}
+            </p>
+          ) : null}
           {failures.length > 0 && (
             <p className="mt-2 text-sm" role="alert">
-              Could not upload {failures.join(', ')}. Try selecting those files again.
+              Could not upload {failures.map((row) => row.baseName).join(', ')}. Try selecting those files again.
             </p>
           )}
         </div>
