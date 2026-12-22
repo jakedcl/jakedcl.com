@@ -23,7 +23,7 @@ export const revalidate = 60
 export default async function HomePage() {
   const [site, home] = await Promise.all([getSite(), getHome()])
 
-  const heroLede = homeHeroLede(site.tagline, site.shortBio)
+  const heroLede = homeHeroLede(site.shortBio)
   const githubHref = githubProfileHref(site.footerLinks)
 
   const heroName = homeHeroName(site.name)

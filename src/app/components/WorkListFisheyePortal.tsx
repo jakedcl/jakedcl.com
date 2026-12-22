@@ -15,18 +15,32 @@ type Props = {
 }
 
 /**
+ * Height the list needs for its own content. Not `offsetHeight`: the list stretches to fill the
+ * slot, so feeding that back into the slot size would lock in whatever height came first.
+ */
+function contentHeight(list: Element | null | undefined): number {
+  const last = list?.lastElementChild
+  if (!list || !last) return 0
+  const paddingBottom = parseFloat(getComputedStyle(list).paddingBottom) || 0
+  return Math.ceil(
+    last.getBoundingClientRect().bottom - list.getBoundingClientRect().top + paddingBottom,
+  )
+}
+
+/**
  * Renders the Work project list outside `.portfolio-fisheye-filter-target` while
  * keeping layout space in `.work-shell`, so pointer fisheye displacement does
  * not open gaps at the list's left edge during click ripples.
  */
 export default function WorkListFisheyePortal({children, spacerClassName}: Props) {
   const anchorRef = useRef<HTMLDivElement>(null)
+  const slotRef = useRef<HTMLDivElement>(null)
   const [mount, setMount] = useState<HTMLElement | null>(null)
   const [box, setBox] = useState<{
     top: number
     left: number
     width: number
-    height: number
+    minHeight: number
   } | null>(null)
   const boxRef = useRef<typeof box>(null)
 
@@ -47,14 +61,12 @@ export default function WorkListFisheyePortal({children, spacerClassName}: Props
   const sync = useCallback(() => {
     const anchor = anchorRef.current
     const surface = document.querySelector<HTMLElement>('.portfolio-fisheye-surface')
-    const list = document.querySelector<HTMLElement>(
-      '.work-list-fisheye-slot .work-project-list',
-    )
     if (!anchor || !surface) return
 
-    if (list && list.offsetHeight > 0) {
-      anchor.style.minHeight = `${list.offsetHeight}px`
-    }
+    // Until the slot has its real width, the text wraps at 1px and its height means nothing.
+    // The ResizeObserver calls back once the width is applied.
+    const listHeight = boxRef.current ? contentHeight(slotRef.current?.firstElementChild) : 0
+    if (listHeight > 0) anchor.style.minHeight = `${listHeight}px`
 
     const anchorRect = anchor.getBoundingClientRect()
     if (anchorRect.width <= 0 && anchorRect.height <= 0) {
@@ -67,13 +79,12 @@ export default function WorkListFisheyePortal({children, spacerClassName}: Props
 
     const shell = anchor.closest('.work-shell')
     const shellHeight = shell?.getBoundingClientRect().height ?? 0
-    const slotHeight = Math.max(anchorRect.height, list?.offsetHeight ?? 0, shellHeight)
     const surfaceRect = surface.getBoundingClientRect()
     const next = {
       top: anchorRect.top - surfaceRect.top + surface.scrollTop,
       left: anchorRect.left - surfaceRect.left + surface.scrollLeft,
       width: anchorRect.width,
-      height: slotHeight,
+      minHeight: Math.max(anchorRect.height, shellHeight),
     }
     const prev = boxRef.current
     if (
@@ -81,7 +92,7 @@ export default function WorkListFisheyePortal({children, spacerClassName}: Props
       prev.top === next.top &&
       prev.left === next.left &&
       prev.width === next.width &&
-      prev.height === next.height
+      prev.minHeight === next.minHeight
     ) {
       return
     }
@@ -102,8 +113,9 @@ export default function WorkListFisheyePortal({children, spacerClassName}: Props
     if (shell) ro.observe(shell)
     const detail = shell?.querySelector('.work-detail')
     if (detail) ro.observe(detail)
-    const list = document.querySelector('.work-list-fisheye-slot .work-project-list')
+    const list = slotRef.current?.firstElementChild
     if (list) ro.observe(list)
+    if (list?.lastElementChild) ro.observe(list.lastElementChild)
     return () => {
       window.removeEventListener('resize', onLayout)
       window.removeEventListener('scroll', onLayout, true)
@@ -117,6 +129,7 @@ export default function WorkListFisheyePortal({children, spacerClassName}: Props
       {mount
         ? createPortal(
             <div
+              ref={slotRef}
               className="work-list-fisheye-slot"
               style={
                 box
@@ -124,7 +137,7 @@ export default function WorkListFisheyePortal({children, spacerClassName}: Props
                       top: box.top,
                       left: box.left,
                       width: box.width,
-                      height: box.height,
+                      minHeight: box.minHeight,
                     }
                   : {visibility: 'hidden', top: 0, left: 0, width: 1, height: 1}
               }

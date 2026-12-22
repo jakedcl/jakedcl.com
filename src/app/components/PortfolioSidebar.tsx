@@ -11,6 +11,7 @@ import NewTabNote from '@/app/components/NewTabNote'
 import type {Link as ContentLink, Site} from '@/lib/content'
 import {contentLinkClass} from '@/lib/contentLink'
 import {type NavMenuSlug, navBarAccentCssVar, type SectionNavItem} from '@/lib/sections'
+import {publicPathname} from '@/lib/routes'
 
 function MobileCloseIcon() {
   return (
@@ -155,7 +156,7 @@ export default function PortfolioSidebar({
   site: Site
   navItems: SectionNavItem[]
 }) {
-  const pathname = usePathname()
+  const pathname = publicPathname(usePathname())
   const hideHomeBrand = pathname === '/'
   const active = activeSlug(pathname)
   const {open, setOpen, dialogId} = useMobileMenu()
@@ -176,10 +177,14 @@ export default function PortfolioSidebar({
     document.addEventListener('keydown', onKey)
     document.body.classList.add('sidebar-menu-open')
     return () => {
+      // The closed drawer is inert and drops focus, so hand it back to the button that opened it.
+      document
+        .querySelector<HTMLElement>(`button[aria-controls="${dialogId}"]`)
+        ?.focus({preventScroll: true})
       document.removeEventListener('keydown', onKey)
       document.body.classList.remove('sidebar-menu-open')
     }
-  }, [open, setOpen])
+  }, [open, setOpen, dialogId])
 
   const closeMenu = () => setOpen(false)
   const panel = (
@@ -223,7 +228,7 @@ export default function PortfolioSidebar({
         className={`sidebar-drawer${open ? ' sidebar-drawer--open' : ''}`}
         role="dialog"
         aria-modal={open}
-        aria-hidden={!open}
+        inert={!open}
         aria-label={site.navAriaLabel}
       >
         {site.menuCloseLabel ? (

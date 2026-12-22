@@ -155,12 +155,9 @@ export function homeHeroName(name: string): string {
   return trimmed || HOME_HERO_NAME_FALLBACK
 }
 
-/** The homepage paragraph: what Jake does, then his short bio. */
-export function homeHeroLede(title: string, shortBio: string): string {
-  const left = title.trim()
-  const right = shortBio.trim()
-  if (!left || !right) return left || right
-  return `${left}${/[.!?…]$/.test(left) ? ' ' : '. '}${right}`
+/** The homepage paragraph: the short bio only. Empty means no paragraph. */
+export function homeHeroLede(shortBio: string): string {
+  return shortBio.trim()
 }
 
 function linksFrom(value: Array<Raw<Link>> | null | undefined): Link[] {
