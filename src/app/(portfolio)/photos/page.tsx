@@ -1,12 +1,12 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
+import LoadError, {PAGE_LOAD_ERROR} from '@/app/components/LoadError'
 import PhotosGallery from '@/app/components/PhotosGallery'
-import SectionPageShell from '@/app/components/SectionPageShell'
 import { getPhotosPage, getSite } from '@/lib/content'
 import { PHOTOS_LABELS as labels } from '@/lib/labels'
 import { autoSeo, pageMetadata } from '@/lib/metadata'
-import { portfolioBody, portfolioSpaceNudge } from '@/lib/portfolioUi'
+import { portfolioBody } from '@/lib/portfolioUi'
 
 export const revalidate = 60
 
@@ -22,9 +22,15 @@ export default async function PhotosPage() {
   const [site, page] = await Promise.all([getSite(), getPhotosPage()])
   if (!page.loadError && page.photos.length === 0) notFound()
 
+  const loadError = site.loadError || page.loadError
   return (
-    <SectionPageShell loadError={site.loadError || page.loadError}>
-      {page.intro ? <p className={`${portfolioBody} ${portfolioSpaceNudge}`}>{page.intro}</p> : null}
+    <main>
+      {loadError || page.intro ? (
+        <div className="photos-intro">
+          {loadError ? <LoadError>{PAGE_LOAD_ERROR}</LoadError> : null}
+          {page.intro ? <p className={portfolioBody}>{page.intro}</p> : null}
+        </div>
+      ) : null}
       <PhotosGallery
         photos={page.photos}
         labels={{
@@ -35,6 +41,6 @@ export default async function PhotosPage() {
           closeLabel: labels.closePhotoLabel,
         }}
       />
-    </SectionPageShell>
+    </main>
   )
 }

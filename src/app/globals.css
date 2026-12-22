@@ -1091,16 +1091,6 @@ body::before {
   }
 }
 
-.portfolio-space-page {
-  margin-top: 2rem;
-}
-
-@media (min-width: 640px) {
-  .portfolio-space-page {
-    margin-top: 2.5rem;
-  }
-}
-
 .portfolio-space-role {
   margin-top: 0.75rem;
 }
@@ -2046,8 +2036,12 @@ body.sidebar-menu-open {
 }
 
 @media (max-width: 47.99rem) {
-  .opt1-hero__actions > .opt1-hero__github-cta {
-    flex-basis: 100%;
+  .opt1-hero__actions {
+    gap: 0.65rem;
+  }
+
+  .opt1-hero__actions > .opt1-btn {
+    min-height: 2.75rem;
   }
 }
 
@@ -3025,48 +3019,131 @@ body.sidebar-menu-open {
   scroll-margin-top: 5.5rem;
 }
 
-.about-stack-section .stack-page-grid {
+.photos-intro {
+  max-width: 45rem;
+  padding: 1rem 1.25rem;
+}
+
+@media (min-width: 900px) {
+  .photos-intro {
+    padding: 1.25rem 2.5rem;
+  }
+}
+
+.stack-page-grid-wrap {
+  container-type: inline-size;
   margin-top: 0.85rem;
+  border-top: 3px solid var(--ink);
+  padding-top: 0.5rem;
 }
 
 .stack-page-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem 1rem;
+  grid-template-columns: repeat(var(--stack-columns), minmax(0, 1fr));
+  row-gap: 0.25rem;
   list-style: none;
   padding: 0;
-  margin: 1.75rem 0 0;
-  border-top: 3px solid var(--ink);
-}
-
-@media (min-width: 640px) {
-  .stack-page-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1rem;
-  }
-}
-
-@media (min-width: 1280px) {
-  .stack-page-grid {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
+  margin: 0;
 }
 
 .stack-page-grid li {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-start;
-  gap: 0.5rem;
-  min-height: 5.25rem;
-  padding: 1rem 0.5rem 1rem 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 2.75rem;
+}
+
+.stack-page-grid .stack-icon {
+  width: min(1.5rem, 78%);
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.stack-page-grid__reveal {
+  position: absolute;
+  inset: 0;
+}
+
+.stack-page-grid__reveal:hover,
+.stack-page-grid__reveal:focus {
+  background: color-mix(in srgb, var(--signal-yellow) 45%, transparent);
+}
+
+.stack-page-grid__reveal:focus-visible {
+  outline: 2px solid var(--signal-blue);
+  outline-offset: -2px;
+}
+
+.stack-page-grid .stack-icon {
+  position: relative;
+  pointer-events: none;
 }
 
 .stack-page-grid b {
-  font-size: 0.92rem;
+  position: absolute;
+  z-index: 2;
+  bottom: calc(100% + 0.2rem);
+  left: calc(var(--stack-x) * 100%);
+  translate: calc(var(--stack-x) * -100%);
+  visibility: hidden;
+  padding: 0.25rem 0.5rem;
+  background: var(--ink);
+  color: var(--cream);
+  font-size: 0.8rem;
   font-weight: 600;
   line-height: 1.25;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.stack-page-grid__reveal:hover ~ b,
+.stack-page-grid__reveal:focus ~ b {
+  visibility: visible;
+}
+
+/* Only one name at a time when one icon has focus and another is hovered. */
+.stack-page-grid:has(.stack-page-grid__reveal:hover) .stack-page-grid__reveal:focus:not(:hover) ~ b {
+  visibility: hidden;
+}
+
+/* Smallest phones: use a little of the page padding so 12 columns stay tappable. */
+@media (max-width: 22.5rem) {
+  .stack-page-grid {
+    margin-inline: -0.6rem;
+  }
+}
+
+/* Room for every name: labels always show, so the reveal buttons (and their tab stops) go.
+   Pixels: the root font size grows with the window, and rem here would follow it. */
+@container (min-width: 800px) {
+  .stack-page-grid {
+    row-gap: 0.5rem;
+  }
+
+  .stack-page-grid li {
+    align-content: start;
+    justify-items: center;
+    gap: 0.4rem;
+    height: auto;
+    padding: 0.4rem 0.1rem;
+  }
+
+  .stack-page-grid__reveal {
+    display: none;
+  }
+
+  .stack-page-grid b {
+    position: static;
+    translate: none;
+    visibility: visible;
+    padding: 0;
+    background: none;
+    color: inherit;
+    font-size: max(11px, 0.6rem);
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal;
+  }
 }
 
 .stack-icon {

@@ -66,7 +66,7 @@ export default async function HomePage() {
                 <Opt1SignalCtaLink
                   href={githubHref}
                   variant="outline"
-                  className="opt1-btn--with-leading-icon opt1-hero__github-cta"
+                  className="opt1-btn--with-leading-icon"
                   newTabNote={site.newTabNote}
                 >
                   <GithubMark />
