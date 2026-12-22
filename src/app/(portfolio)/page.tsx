@@ -8,31 +8,23 @@ import WorkExplainedCard from '@/app/components/WorkExplainedCard'
 import HomeContactCta from '@/app/components/HomeContactCta'
 import {
   getHome,
-  getProjectsPage,
   getSite,
+  githubProfileHref,
   homeHeroLede,
   homeHeroName,
   type Site,
 } from '@/lib/content'
 import {contentLinkClass} from '@/lib/contentLink'
+import {WORK_LABELS} from '@/lib/labels'
 import {serializeJsonLd} from '@/lib/safeWeb'
 
 export const revalidate = 60
 
 export default async function HomePage() {
-  const [site, home, workPage] = await Promise.all([getSite(), getHome(), getProjectsPage()])
+  const [site, home] = await Promise.all([getSite(), getHome()])
 
-  const workLabels = {
-    detailsLinkLabel: workPage.detailsLinkLabel,
-    visitSiteLabel: workPage.visitSiteLabel,
-    sourceLabel: workPage.sourceLabel,
-  }
-
-  const heroLede = homeHeroLede({
-    tagline: site.tagline,
-    headline: home.headline,
-    intro: home.intro,
-  })
+  const heroLede = homeHeroLede(site.tagline, site.shortBio)
+  const githubHref = githubProfileHref(site.footerLinks)
 
   const heroName = homeHeroName(site.name)
 
@@ -41,7 +33,7 @@ export default async function HomePage() {
     heroLede ||
     home.emailMeLabel ||
     home.seeWorkLabel ||
-    home.githubLabel
+    githubHref
 
   return (
     <main className="opt1-main">
@@ -56,7 +48,7 @@ export default async function HomePage() {
         <header className="opt1-hero">
           {heroName ? <HomeHeroTitle title={heroName} menuLabel={site.menuOpenLabel} /> : null}
           {heroLede ? <p className="opt1-hero__lede">{heroLede}</p> : null}
-          {home.emailMeLabel || home.seeWorkLabel || home.githubLabel ? (
+          {home.emailMeLabel || home.seeWorkLabel || githubHref ? (
             <div className="opt1-hero__actions">
               {home.emailMeLabel ? (
                 <HomeContactCta
@@ -70,9 +62,9 @@ export default async function HomePage() {
                   {home.seeWorkLabel}
                 </Opt1SignalCtaLink>
               ) : null}
-              {home.githubLabel ? (
+              {githubHref ? (
                 <Opt1SignalCtaLink
-                  href="https://github.com/jakedcl"
+                  href={githubHref}
                   variant="outline"
                   className="opt1-btn--with-leading-icon opt1-hero__github-cta"
                   newTabNote={site.newTabNote}
@@ -105,7 +97,7 @@ export default async function HomePage() {
               <WorkExplainedCard
                 key={project._id}
                 project={project}
-                labels={workLabels}
+                labels={WORK_LABELS}
                 newTabNote={site.newTabNote}
               />
             ))}
@@ -128,7 +120,7 @@ function structuredData(site: Site) {
     ...(site.name ? {name: site.name} : {}),
     ...(email ? {email: email.href.slice('mailto:'.length)} : {}),
     ...(telephone ? {telephone: telephone.href.slice('tel:'.length)} : {}),
-    ...(site.personSummary ? {description: site.personSummary} : {}),
+    ...(site.shortBio ? {description: site.shortBio} : {}),
     ...(sameAs.length > 0 ? {sameAs} : {}),
   }
 }

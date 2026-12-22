@@ -21,7 +21,7 @@ export const projectDemoType = defineType({
   fields: [
     defineField({
       name: 'enabled',
-      title: 'Show demo on work page',
+      title: 'Show a demo on the project page',
       type: 'boolean',
       initialValue: false,
     }),
@@ -53,13 +53,13 @@ export const projectDemoType = defineType({
     }),
     defineField({
       name: 'ctaLabel',
-      title: 'CTA button label',
+      title: 'Button text',
       type: 'string',
       hidden: ({parent}) => parent?.enabled !== true,
     }),
     defineField({
       name: 'ctaUrl',
-      title: 'CTA button URL',
+      title: 'Button link',
       type: 'url',
       validation: (rule) => rule.uri({scheme: ['http', 'https']}),
       hidden: ({parent}) => parent?.enabled !== true,
@@ -108,13 +108,6 @@ export const projectDemoType = defineType({
       hidden: ({parent}) => parent?.enabled !== true || !kindIs(parent, 'iframe'),
     }),
     defineField({
-      name: 'embedInteractLabel',
-      title: 'Mobile tap-to-interact label',
-      type: 'string',
-      description: 'Shown over the iframe on touch devices so scrolling is not trapped.',
-      hidden: ({parent}) => parent?.enabled !== true || !kindIs(parent, 'iframe'),
-    }),
-    defineField({
       name: 'widget',
       title: 'Widget',
       type: 'string',
@@ -155,23 +148,9 @@ export const projectDemoType = defineType({
       description: 'Shown when the demo cannot load.',
       hidden: ({parent}) => parent?.enabled !== true,
     }),
-    defineField({
-      name: 'loadingLabel',
-      title: 'Loading label',
-      type: 'string',
-      hidden: ({parent}) => parent?.enabled !== true,
-    }),
-    defineField({
-      name: 'errorLabel',
-      title: 'Error label',
-      type: 'string',
-      hidden: ({parent}) => parent?.enabled !== true,
-    }),
-    defineField({
-      name: 'emptyLabel',
-      title: 'Empty state label',
-      type: 'string',
-      hidden: ({parent}) => parent?.enabled !== true,
-    }),
+    // Now fixed text in src/lib/projectDemo.ts. Hidden, so the old text is kept.
+    ...['embedInteractLabel', 'loadingLabel', 'errorLabel', 'emptyLabel'].map((name) =>
+      defineField({name, type: 'string', hidden: true, readOnly: true}),
+    ),
   ],
 })

@@ -2,13 +2,11 @@ import {type SchemaTypeDefinition} from 'sanity'
 
 import {legacySettingsType} from './legacySettings'
 import {objectTypes} from './objects'
+import {aboutPageType, caseStudyPageType, experiencePageType, projectsPageType} from './archive'
 import {
-  aboutPageType,
-  caseStudyPageType,
-  experiencePageType,
   homePageType,
+  myInfoType,
   photosPageType,
-  projectsPageType,
   seoSettingsType,
   siteGlobalsType,
   skillsPageType,
@@ -20,6 +18,7 @@ export const schema: {types: SchemaTypeDefinition[]} = {
   types: [
     ...objectTypes,
     redirectRuleType,
+    myInfoType,
     siteGlobalsType,
     homePageType,
     projectsPageType,

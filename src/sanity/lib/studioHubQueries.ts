@@ -1,4 +1,5 @@
 export const studioHubQuery = `{
+  "hasMyInfo": defined(*[_id == "myInfo"][0]._id),
   "hasPhotosDraft": defined(*[_id == "drafts.photosPage"][0]._id),
   "photos": *[_id == "photosPage"][0]{
     "total": count(photos[defined(asset)]),
@@ -13,6 +14,7 @@ export const studioHubQuery = `{
 }`
 
 export type StudioHubQueryResult = {
+  hasMyInfo: boolean
   hasPhotosDraft: boolean
   photos: {
     total: number

@@ -75,14 +75,8 @@ export type SeoSettings = {
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
-  siteUrl?: string;
-  allowIndexing?: boolean;
-  hiddenPaths?: Array<string>;
-  personSummary?: string;
-  keywords?: Array<string>;
-  author?: string;
-  category?: string;
-  siteName?: string;
+  cardTopLine?: string;
+  cardGreenWord?: string;
   shareImage?: {
     asset?: SanityImageAssetReference;
     media?: unknown;
@@ -90,10 +84,25 @@ export type SeoSettings = {
     crop?: SanityImageCrop;
     _type: "image";
   };
-  shareImageAlt?: string;
-  cardTopLine?: string;
-  cardGreenWord?: string;
+  pages?: {
+    home?: SearchText;
+    work?: SearchText;
+    photos?: SearchText;
+    about?: SearchText;
+  };
+  siteUrl?: string;
+  allowIndexing?: boolean;
+  hiddenPaths?: Array<string>;
+  keywords?: Array<string>;
   cardBottomLine?: string;
+  author?: string;
+  category?: string;
+  siteName?: string;
+  shareImageAlt?: string;
+  appName?: string;
+  appShortName?: string;
+  appDescription?: string;
+  personSummary?: string;
   favicon?: {
     asset?: SanityImageAssetReference;
     media?: unknown;
@@ -101,9 +110,12 @@ export type SeoSettings = {
     crop?: SanityImageCrop;
     _type: "image";
   };
-  appName?: string;
-  appShortName?: string;
-  appDescription?: string;
+};
+
+export type SearchText = {
+  _type: "searchText";
+  title?: string;
+  description?: string;
 };
 
 export type ProjectReference = {
@@ -216,6 +228,7 @@ export type Project = {
     _key: string;
   }>;
   demo?: ProjectDemo;
+  search?: SearchText;
   seo?: PageSeo;
   orderRank?: string;
 };
@@ -259,7 +272,6 @@ export type ProjectDemo = {
   embedUrl?: string;
   embedHeight?: number;
   embedTitle?: string;
-  embedInteractLabel?: string;
   widget?: "statenArrivals";
   dataUrl?: string;
   stopId?: string;
@@ -272,6 +284,7 @@ export type ProjectDemo = {
     alt?: string;
     _type: "image";
   };
+  embedInteractLabel?: string;
   loadingLabel?: string;
   errorLabel?: string;
   emptyLabel?: string;
@@ -289,8 +302,6 @@ export type PhotosPage = {
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
-  pageName?: string;
-  showInMenu?: boolean;
   intro?: string;
   photos?: Array<{
     asset?: SanityImageAssetReference;
@@ -305,11 +316,13 @@ export type PhotosPage = {
     _type: "image";
     _key: string;
   }>;
+  pageName?: string;
   galleryAriaLabel?: string;
   openPhotoLabel?: string;
   previousPhotoLabel?: string;
   nextPhotoLabel?: string;
   closePhotoLabel?: string;
+  showInMenu?: boolean;
   seo?: PageSeo;
 };
 
@@ -370,16 +383,11 @@ export type SkillsPage = {
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
-  pageName?: string;
   stackItems?: Array<
     {
       _key: string;
     } & StackItem
   >;
-  summary?: string;
-  mainStackHeading?: string;
-  aroundHeading?: string;
-  aiToolsHeading?: string;
   workflowHeading?: string;
   workflowSteps?: Array<
     {
@@ -387,12 +395,17 @@ export type SkillsPage = {
     } & WorkflowStep
   >;
   workflowSourceNote?: string;
+  pageName?: string;
+  mainStackHeading?: string;
+  aroundHeading?: string;
+  aiToolsHeading?: string;
+  summary?: string;
+  seo?: PageSeo;
   groups?: Array<
     {
       _key: string;
     } & SkillGroup
   >;
-  seo?: PageSeo;
 };
 
 export type ExperiencePage = {
@@ -459,16 +472,18 @@ export type HomePage = {
   _createdAt: string;
   _updatedAt: string;
   _rev: string;
-  headline?: string;
-  intro?: string;
   emailMeLabel?: string;
-  contactForm?: ContactForm;
   seeWorkLabel?: string;
   githubLabel?: string;
-  mainStackHeading?: string;
-  stackPageLinkLabel?: string;
   workExplainedHeading?: string;
   allProjectsLinkLabel?: string;
+  headline?: string;
+  mainStackHeading?: string;
+  stackPageLinkLabel?: string;
+  featureLabel?: string;
+  intro?: string;
+  contactForm?: ContactForm;
+  seo?: PageSeo;
   bio?: Array<{
     children?: Array<{
       marks?: Array<string>;
@@ -476,8 +491,8 @@ export type HomePage = {
       _type: "span";
       _key: string;
     }>;
-    style?: "normal";
-    listItem?: never;
+    style?: "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+    listItem?: "bullet" | "number";
     markDefs?: Array<{
       href?: string;
       _type: "link";
@@ -487,8 +502,6 @@ export type HomePage = {
     _type: "block";
     _key: string;
   }>;
-  featureLabel?: string;
-  seo?: PageSeo;
 };
 
 export type ContactForm = {
@@ -510,13 +523,14 @@ export type SiteGlobals = {
   _updatedAt: string;
   _rev: string;
   bigTitle?: string;
+  menu?: {
+    overview?: string;
+    work?: string;
+    photos?: string;
+    about?: string;
+  };
   name?: string;
   tagline?: string;
-  footerLinks?: Array<
-    {
-      _key: string;
-    } & SiteLink
-  >;
   notFoundTitle?: string;
   notFoundBody?: string;
   notFoundLinkLabel?: string;
@@ -531,6 +545,69 @@ export type SiteGlobals = {
   availabilityLine?: string;
   menuOpenLabel?: string;
   menuCloseLabel?: string;
+  footerLinks?: Array<
+    {
+      _key: string;
+    } & SiteLink
+  >;
+};
+
+export type MyInfo = {
+  _id: string;
+  _type: "myInfo";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  name?: string;
+  title?: string;
+  shortBio?: string;
+  links?: Array<
+    {
+      _key: string;
+    } & SiteLink
+  >;
+  longBio?: Array<{
+    children?: Array<{
+      marks?: Array<string>;
+      text?: string;
+      _type: "span";
+      _key: string;
+    }>;
+    style?: "normal";
+    listItem?: never;
+    markDefs?: Array<{
+      href?: string;
+      _type: "link";
+      _key: string;
+    }>;
+    level?: number;
+    _type: "block";
+    _key: string;
+  }>;
+  photos?: Array<{
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    _type: "image";
+    _key: string;
+  }>;
+  roles?: Array<
+    {
+      _key: string;
+    } & ExperienceRole
+  >;
+  education?: Array<
+    {
+      _key: string;
+    } & EducationEntry
+  >;
+  certifications?: Array<
+    {
+      _key: string;
+    } & Certification
+  >;
 };
 
 export type RedirectRule = {
@@ -713,6 +790,7 @@ export type AllSanitySchemaTypes =
   | SanityImageHotspot
   | Redirects
   | SeoSettings
+  | SearchText
   | ProjectReference
   | CaseStudyPage
   | LabeledLink
@@ -730,6 +808,7 @@ export type AllSanitySchemaTypes =
   | HomePage
   | ContactForm
   | SiteGlobals
+  | MyInfo
   | RedirectRule
   | CaseStudyStep
   | CaseStudyFact
@@ -751,119 +830,137 @@ export type AllSanitySchemaTypes =
 
 // Source: src/sanity/lib/queries.ts
 // Variable: siteQuery
-// Query: {  "globals": *[_id == "siteGlobals"][0]{    bigTitle, name, tagline, footerLinks[]{ _key, label, href }, newTabNote, navAriaLabel,    overviewNavLabel, photosNavLabel, stackNavLabel, mainStackSidebarLabel, contactSidebarLabel, availabilityLine,    menuOpenLabel, menuCloseLabel,    notFoundTitle, notFoundBody, notFoundLinkLabel, notFoundHint  },  "nav": {    "projects": *[_id == "projectsPage"][0].pageName,    "about": *[_id == "aboutPage"][0].pageName  },  "sidebarStack": *[_id == "skillsPage"][0].stackItems[section == "main"]{ _key, name, iconSlug },  "photosNav": *[_id == "photosPage"][0]{ pageName },  "seo": *[_id == "seoSettings"][0]{    siteUrl, allowIndexing, hiddenPaths, personSummary, keywords, author, category,    siteName, "shareImage": shareImage{  alt,  caption,  "url": asset->url,  "width": asset->metadata.dimensions.width,  "height": asset->metadata.dimensions.height,  "hotspot": hotspot{ x, y }}, shareImageAlt,    cardTopLine, cardGreenWord, cardBottomLine,    appName, appShortName, appDescription  },  "homeSeo": *[_id == "homePage"][0].seo{ title, description, shareTitle, shareDescription }}
+// Query: {  "me": coalesce(*[_id == "myInfo"][0]{name, title, shortBio, links[]{ _key, label, href }}, {...*[_id == "siteGlobals"][0]{ name, "title": tagline, "links": footerLinks[]{ _key, label, href } },    ...*[_id == "homePage"][0]{ "shortBio": array::join([headline, intro][defined(@) && @ != ""], ". ") }}),  "bigTitle": *[_id == "siteGlobals"][0].bigTitle,  "menu": coalesce(*[_id == "siteGlobals"][0].menu{ overview, work, photos, about }, {    "overview": *[_id == "siteGlobals"][0].overviewNavLabel,    "work": *[_id == "projectsPage"][0].pageName,    "photos": coalesce(*[_id == "siteGlobals"][0].photosNavLabel, *[_id == "photosPage"][0].pageName),    "about": *[_id == "aboutPage"][0].pageName  }),  "seo": *[_id == "seoSettings"][0]{    siteUrl, allowIndexing, hiddenPaths, keywords,    "shareImage": shareImage{  alt,  caption,  "url": asset->url,  "width": asset->metadata.dimensions.width,  "height": asset->metadata.dimensions.height,  "hotspot": hotspot{ x, y }},    cardTopLine, cardGreenWord,    "pages": pages{      home{ title, description },      work{ title, description },      photos{ title, description },      about{ title, description }    }  }}
 export type SiteQueryResult = {
-  globals:
+  me:
+    | {}
     | {
-        bigTitle: null;
         name: null;
-        tagline: null;
-        footerLinks: null;
-        newTabNote: null;
-        navAriaLabel: null;
-        overviewNavLabel: null;
-        photosNavLabel: null;
-        stackNavLabel: null;
-        mainStackSidebarLabel: null;
-        contactSidebarLabel: null;
-        availabilityLine: null;
-        menuOpenLabel: null;
-        menuCloseLabel: null;
-        notFoundTitle: null;
-        notFoundBody: null;
-        notFoundLinkLabel: null;
-        notFoundHint: null;
+        title: null;
+        shortBio: null;
+        links: null;
       }
     | {
-        bigTitle: null;
-        name: string | null;
-        tagline: null;
-        footerLinks: null;
-        newTabNote: null;
-        navAriaLabel: null;
-        overviewNavLabel: null;
-        photosNavLabel: null;
-        stackNavLabel: null;
-        mainStackSidebarLabel: null;
-        contactSidebarLabel: null;
-        availabilityLine: null;
-        menuOpenLabel: null;
-        menuCloseLabel: null;
-        notFoundTitle: null;
-        notFoundBody: null;
-        notFoundLinkLabel: null;
-        notFoundHint: null;
+        name: null;
+        title: string | null;
+        shortBio: null;
+        links: null;
       }
     | {
-        bigTitle: string | null;
+        name: null;
+        title: null;
+        links: null;
+        shortBio: never;
+      }
+    | {
+        name: null;
+        title: null;
+        links: null;
+        shortBio: string | null;
+      }
+    | {
+        name: null;
+        title: null;
+        links: null;
+      }
+    | {
         name: string | null;
-        tagline: string | null;
-        footerLinks: Array<{
+        title: null;
+        shortBio: null;
+        links: null;
+      }
+    | {
+        name: string | null;
+        title: null;
+        links: null;
+        shortBio: never;
+      }
+    | {
+        name: string | null;
+        title: null;
+        links: null;
+        shortBio: string | null;
+      }
+    | {
+        name: string | null;
+        title: null;
+        links: null;
+      }
+    | {
+        name: string | null;
+        title: string | null;
+        links: Array<{
           _key: string;
           label: string | null;
           href: string | null;
         }> | null;
-        newTabNote: string | null;
-        navAriaLabel: string | null;
-        overviewNavLabel: string | null;
-        photosNavLabel: string | null;
-        stackNavLabel: string | null;
-        mainStackSidebarLabel: string | null;
-        contactSidebarLabel: string | null;
-        availabilityLine: string | null;
-        menuOpenLabel: string | null;
-        menuCloseLabel: string | null;
-        notFoundTitle: string | null;
-        notFoundBody: string | null;
-        notFoundLinkLabel: string | null;
-        notFoundHint: string | null;
-      }
-    | null;
-  nav: {
-    projects: null | string;
-    about: null | string;
-  };
-  sidebarStack: Array<{
-    _key: string;
-    name: string | null;
-    iconSlug: string | null;
-  }> | null;
-  photosNav:
-    | {
-        pageName: null;
+        shortBio: never;
       }
     | {
-        pageName: string | null;
+        name: string | null;
+        title: string | null;
+        links: Array<{
+          _key: string;
+          label: string | null;
+          href: string | null;
+        }> | null;
+        shortBio: string | null;
       }
-    | null;
+    | {
+        name: string | null;
+        title: string | null;
+        shortBio: string | null;
+        links: Array<{
+          _key: string;
+          label: string | null;
+          href: string | null;
+        }> | null;
+      }
+    | {
+        name: string | null;
+        title: string | null;
+        links: Array<{
+          _key: string;
+          label: string | null;
+          href: string | null;
+        }> | null;
+      }
+    | {
+        shortBio: never;
+      }
+    | {
+        shortBio: string | null;
+      };
+  bigTitle: null | string;
+  menu:
+    | {
+        overview: null | string;
+        work: null | string;
+        photos: string | null;
+        about: null | string;
+      }
+    | {
+        overview: string | null;
+        work: string | null;
+        photos: string | null;
+        about: string | null;
+      };
   seo:
     | {
         siteUrl: null;
         allowIndexing: null;
         hiddenPaths: null;
-        personSummary: null;
         keywords: null;
-        author: null;
-        category: null;
-        siteName: null;
         shareImage: null;
-        shareImageAlt: null;
         cardTopLine: null;
         cardGreenWord: null;
-        cardBottomLine: null;
-        appName: null;
-        appShortName: null;
-        appDescription: null;
+        pages: null;
       }
     | {
         siteUrl: string | null;
         allowIndexing: boolean | null;
         hiddenPaths: Array<string> | null;
-        personSummary: string | null;
         keywords: Array<string> | null;
-        author: string | null;
-        category: string | null;
-        siteName: string | null;
         shareImage: {
           alt: null;
           caption: null;
@@ -875,336 +972,58 @@ export type SiteQueryResult = {
             y: number | null;
           } | null;
         } | null;
-        shareImageAlt: string | null;
         cardTopLine: string | null;
         cardGreenWord: string | null;
-        cardBottomLine: string | null;
-        appName: string | null;
-        appShortName: string | null;
-        appDescription: string | null;
+        pages: {
+          home: {
+            title: string | null;
+            description: string | null;
+          } | null;
+          work: {
+            title: string | null;
+            description: string | null;
+          } | null;
+          photos: {
+            title: string | null;
+            description: string | null;
+          } | null;
+          about: {
+            title: string | null;
+            description: string | null;
+          } | null;
+        } | null;
       }
     | null;
-  homeSeo: {
-    title: string | null;
-    description: string | null;
-    shareTitle: string | null;
-    shareDescription: string | null;
-  } | null;
 };
 
 // Source: src/sanity/lib/queries.ts
 // Variable: homeQuery
-// Query: *[_id == "homePage"][0]{  headline, intro, bio[]{  _key,  _type,  style,  children[]{ _key, _type, marks, text },  markDefs[]{ _key, _type, href }}, emailMeLabel, seeWorkLabel, githubLabel,  contactForm{    modalTitle, nameLabel, emailLabel, messageLabel,    sendLabel, successMessage, errorMessage, closeLabel  },  mainStackHeading, stackPageLinkLabel, workExplainedHeading, allProjectsLinkLabel,  "mainStack": *[_id == "skillsPage"][0].stackItems[section == "main"]{ _key, name, iconSlug },  "featured": *[_type == "project" && featured == true && defined(slug.current)] | order(orderRank asc){    _id,    name,    "slug": slug.current,    description,    featuredPitch,    link,    githubUrl,    "photos": photos[defined(asset)]{  alt,  caption,  "url": asset->url,  "width": asset->metadata.dimensions.width,  "height": asset->metadata.dimensions.height,  "hotspot": hotspot{ x, y }},    howItWorks[]{ _key, title, body, iconSlug, accent }  }}
-export type HomeQueryResult =
-  | {
-      headline: null;
-      intro: null;
-      bio: null;
-      emailMeLabel: null;
-      seeWorkLabel: null;
-      githubLabel: null;
-      contactForm: null;
-      mainStackHeading: null;
-      stackPageLinkLabel: null;
-      workExplainedHeading: null;
-      allProjectsLinkLabel: null;
-      mainStack: Array<{
-        _key: string;
-        name: string | null;
-        iconSlug: string | null;
-      }> | null;
-      featured: Array<{
-        _id: string;
-        name: string | null;
-        slug: string;
-        description: string | null;
-        featuredPitch: string | null;
-        link: string | null;
-        githubUrl: string | null;
-        photos: Array<{
-          alt: string | null;
-          caption: string | null;
-          url: string | null;
-          width: number | null;
-          height: number | null;
-          hotspot: {
-            x: number | null;
-            y: number | null;
-          } | null;
-        }> | null;
-        howItWorks: Array<{
-          _key: string;
-          title: string | null;
-          body: string | null;
-          iconSlug: string | null;
-          accent: "blue" | "green" | "red" | "yellow" | null;
-        }> | null;
-      }>;
-    }
-  | {
-      headline: null;
-      intro: null;
-      bio: null;
-      emailMeLabel: null;
-      seeWorkLabel: null;
-      githubLabel: null;
-      contactForm: null;
-      mainStackHeading: string | null;
-      stackPageLinkLabel: null;
-      workExplainedHeading: null;
-      allProjectsLinkLabel: null;
-      mainStack: Array<{
-        _key: string;
-        name: string | null;
-        iconSlug: string | null;
-      }> | null;
-      featured: Array<{
-        _id: string;
-        name: string | null;
-        slug: string;
-        description: string | null;
-        featuredPitch: string | null;
-        link: string | null;
-        githubUrl: string | null;
-        photos: Array<{
-          alt: string | null;
-          caption: string | null;
-          url: string | null;
-          width: number | null;
-          height: number | null;
-          hotspot: {
-            x: number | null;
-            y: number | null;
-          } | null;
-        }> | null;
-        howItWorks: Array<{
-          _key: string;
-          title: string | null;
-          body: string | null;
-          iconSlug: string | null;
-          accent: "blue" | "green" | "red" | "yellow" | null;
-        }> | null;
-      }>;
-    }
-  | {
-      headline: null;
-      intro: string | null;
-      bio: null;
-      emailMeLabel: null;
-      seeWorkLabel: null;
-      githubLabel: null;
-      contactForm: null;
-      mainStackHeading: null;
-      stackPageLinkLabel: null;
-      workExplainedHeading: null;
-      allProjectsLinkLabel: null;
-      mainStack: Array<{
-        _key: string;
-        name: string | null;
-        iconSlug: string | null;
-      }> | null;
-      featured: Array<{
-        _id: string;
-        name: string | null;
-        slug: string;
-        description: string | null;
-        featuredPitch: string | null;
-        link: string | null;
-        githubUrl: string | null;
-        photos: Array<{
-          alt: string | null;
-          caption: string | null;
-          url: string | null;
-          width: number | null;
-          height: number | null;
-          hotspot: {
-            x: number | null;
-            y: number | null;
-          } | null;
-        }> | null;
-        howItWorks: Array<{
-          _key: string;
-          title: string | null;
-          body: string | null;
-          iconSlug: string | null;
-          accent: "blue" | "green" | "red" | "yellow" | null;
-        }> | null;
-      }>;
-    }
-  | {
-      headline: string | null;
-      intro: string | null;
-      bio: Array<{
-        _key: string;
-        _type: "block";
-        style: "normal" | null;
-        children: Array<{
-          _key: string;
-          _type: "span";
-          marks: Array<string> | null;
-          text: string | null;
-        }> | null;
-        markDefs: Array<{
-          _key: string;
-          _type: "link";
-          href: string | null;
-        }> | null;
-      }> | null;
-      emailMeLabel: string | null;
-      seeWorkLabel: string | null;
-      githubLabel: string | null;
-      contactForm: {
-        modalTitle: string | null;
-        nameLabel: string | null;
-        emailLabel: string | null;
-        messageLabel: string | null;
-        sendLabel: string | null;
-        successMessage: string | null;
-        errorMessage: string | null;
-        closeLabel: string | null;
-      } | null;
-      mainStackHeading: string | null;
-      stackPageLinkLabel: string | null;
-      workExplainedHeading: string | null;
-      allProjectsLinkLabel: string | null;
-      mainStack: Array<{
-        _key: string;
-        name: string | null;
-        iconSlug: string | null;
-      }> | null;
-      featured: Array<{
-        _id: string;
-        name: string | null;
-        slug: string;
-        description: string | null;
-        featuredPitch: string | null;
-        link: string | null;
-        githubUrl: string | null;
-        photos: Array<{
-          alt: string | null;
-          caption: string | null;
-          url: string | null;
-          width: number | null;
-          height: number | null;
-          hotspot: {
-            x: number | null;
-            y: number | null;
-          } | null;
-        }> | null;
-        howItWorks: Array<{
-          _key: string;
-          title: string | null;
-          body: string | null;
-          iconSlug: string | null;
-          accent: "blue" | "green" | "red" | "yellow" | null;
-        }> | null;
-      }>;
-    }
-  | null;
-
-// Source: src/sanity/lib/queries.ts
-// Variable: projectsPageQuery
-// Query: {  "page": *[_id == "projectsPage"][0]{    pageName,    visitSiteLabel,    sourceLabel,    projectCountLabel,    builtWithHeading,    howItWorksHeading,    detailsLinkLabel,    traitFilterAllLabel,    traitFilterBusinessLabel,    traitFilterMapsLabel,    traitFilterCreativeLabel,    traitFilterClientWorkLabel,    traitClientBadgeLabel,    traitFilterAriaLabel,    traitFilterEmptyMessage,    seo{ title, description, shareTitle, shareDescription }  },  "projects": *[_type == "project"] | order(orderRank asc){    _id,    name,    "slug": slug.current,    description,    link,    githubUrl,    trait, isClientWork, traitNote,    "photos": photos[defined(asset)]{  alt,  caption,  "url": asset->url,  "width": asset->metadata.dimensions.width,  "height": asset->metadata.dimensions.height,  "hotspot": hotspot{ x, y }}  }}
-export type ProjectsPageQueryResult = {
+// Query: {  "page": *[_id == "homePage"][0]{ emailMeLabel, seeWorkLabel, githubLabel, workExplainedHeading, allProjectsLinkLabel },  "featured": *[_type == "project" && featured == true && defined(slug.current)] | order(orderRank asc){    _id,    name,    "slug": slug.current,    description,    featuredPitch,    link,    githubUrl,    "photos": photos[defined(asset)]{  alt,  caption,  "url": asset->url,  "width": asset->metadata.dimensions.width,  "height": asset->metadata.dimensions.height,  "hotspot": hotspot{ x, y }},    howItWorks[]{ _key, title, body, iconSlug, accent }  }}
+export type HomeQueryResult = {
   page:
     | {
-        pageName: null;
-        visitSiteLabel: null;
-        sourceLabel: null;
-        projectCountLabel: null;
-        builtWithHeading: null;
-        howItWorksHeading: null;
-        detailsLinkLabel: null;
-        traitFilterAllLabel: null;
-        traitFilterBusinessLabel: null;
-        traitFilterMapsLabel: null;
-        traitFilterCreativeLabel: null;
-        traitFilterClientWorkLabel: null;
-        traitClientBadgeLabel: null;
-        traitFilterAriaLabel: null;
-        traitFilterEmptyMessage: null;
-        seo: null;
+        emailMeLabel: null;
+        seeWorkLabel: null;
+        githubLabel: null;
+        workExplainedHeading: null;
+        allProjectsLinkLabel: null;
       }
     | {
-        pageName: null;
-        visitSiteLabel: null;
-        sourceLabel: null;
-        projectCountLabel: null;
-        builtWithHeading: null;
-        howItWorksHeading: null;
-        detailsLinkLabel: null;
-        traitFilterAllLabel: null;
-        traitFilterBusinessLabel: null;
-        traitFilterMapsLabel: null;
-        traitFilterCreativeLabel: null;
-        traitFilterClientWorkLabel: null;
-        traitClientBadgeLabel: null;
-        traitFilterAriaLabel: null;
-        traitFilterEmptyMessage: null;
-        seo: {
-          title: string | null;
-          description: string | null;
-          shareTitle: string | null;
-          shareDescription: string | null;
-        } | null;
-      }
-    | {
-        pageName: string | null;
-        visitSiteLabel: null;
-        sourceLabel: null;
-        projectCountLabel: null;
-        builtWithHeading: null;
-        howItWorksHeading: null;
-        detailsLinkLabel: null;
-        traitFilterAllLabel: null;
-        traitFilterBusinessLabel: null;
-        traitFilterMapsLabel: null;
-        traitFilterCreativeLabel: null;
-        traitFilterClientWorkLabel: null;
-        traitClientBadgeLabel: null;
-        traitFilterAriaLabel: null;
-        traitFilterEmptyMessage: null;
-        seo: {
-          title: string | null;
-          description: string | null;
-          shareTitle: string | null;
-          shareDescription: string | null;
-        } | null;
-      }
-    | {
-        pageName: string | null;
-        visitSiteLabel: string | null;
-        sourceLabel: string | null;
-        projectCountLabel: string | null;
-        builtWithHeading: string | null;
-        howItWorksHeading: string | null;
-        detailsLinkLabel: string | null;
-        traitFilterAllLabel: string | null;
-        traitFilterBusinessLabel: string | null;
-        traitFilterMapsLabel: string | null;
-        traitFilterCreativeLabel: string | null;
-        traitFilterClientWorkLabel: string | null;
-        traitClientBadgeLabel: string | null;
-        traitFilterAriaLabel: string | null;
-        traitFilterEmptyMessage: string | null;
-        seo: {
-          title: string | null;
-          description: string | null;
-          shareTitle: string | null;
-          shareDescription: string | null;
-        } | null;
+        emailMeLabel: string | null;
+        seeWorkLabel: string | null;
+        githubLabel: string | null;
+        workExplainedHeading: string | null;
+        allProjectsLinkLabel: string | null;
       }
     | null;
-  projects: Array<{
+  featured: Array<{
     _id: string;
     name: string | null;
-    slug: string | null;
+    slug: string;
     description: string | null;
+    featuredPitch: string | null;
     link: string | null;
     githubUrl: string | null;
-    trait: "business" | "creative" | "maps" | null;
-    isClientWork: boolean | null;
-    traitNote: string | null;
     photos: Array<{
       alt: string | null;
       caption: string | null;
@@ -1216,125 +1035,46 @@ export type ProjectsPageQueryResult = {
         y: number | null;
       } | null;
     }> | null;
+    howItWorks: Array<{
+      _key: string;
+      title: string | null;
+      body: string | null;
+      iconSlug: string | null;
+      accent: "blue" | "green" | "red" | "yellow" | null;
+    }> | null;
   }>;
 };
 
 // Source: src/sanity/lib/queries.ts
+// Variable: projectsPageQuery
+// Query: *[_type == "project"] | order(orderRank asc){  _id,  name,  "slug": slug.current,  description,  link,  githubUrl,  trait, isClientWork, traitNote,  "photos": photos[defined(asset)]{  alt,  caption,  "url": asset->url,  "width": asset->metadata.dimensions.width,  "height": asset->metadata.dimensions.height,  "hotspot": hotspot{ x, y }}}
+export type ProjectsPageQueryResult = Array<{
+  _id: string;
+  name: string | null;
+  slug: string | null;
+  description: string | null;
+  link: string | null;
+  githubUrl: string | null;
+  trait: "business" | "creative" | "maps" | null;
+  isClientWork: boolean | null;
+  traitNote: string | null;
+  photos: Array<{
+    alt: string | null;
+    caption: string | null;
+    url: string | null;
+    width: number | null;
+    height: number | null;
+    hotspot: {
+      x: number | null;
+      y: number | null;
+    } | null;
+  }> | null;
+}>;
+
+// Source: src/sanity/lib/queries.ts
 // Variable: projectPageQuery
-// Query: {  "page": *[_id == "projectsPage"][0]{    pageName,    visitSiteLabel,    sourceLabel,    galleryAriaLabel,    openPhotoLabel,    previousPhotoLabel,    nextPhotoLabel,    closePhotoLabel,    projectCountLabel,    builtWithHeading,    howItWorksHeading,    detailsLinkLabel,    traitFilterAllLabel,    traitFilterBusinessLabel,    traitFilterMapsLabel,    traitFilterCreativeLabel,    traitFilterClientWorkLabel,    traitClientBadgeLabel,    traitFilterAriaLabel,    traitFilterEmptyMessage  },  "stackCatalog": *[_id == "skillsPage"][0].stackItems[]{ _key, name, iconSlug },  "project": *[_type == "project" && slug.current == $slug][0]{    _id,    name,    "slug": slug.current,    description,    link,    githubUrl,    trait, isClientWork, traitNote,    techStack,    builtWith,    howItWorks[]{ _key, title, body, iconSlug, accent },    "photos": photos[defined(asset)]{  alt,  caption,  "url": asset->url,  "width": asset->metadata.dimensions.width,  "height": asset->metadata.dimensions.height,  "hotspot": hotspot{ x, y }},    details[]{  _key,  _type,  style,  listItem,  level,  children[]{ _key, _type, marks, text },  markDefs[]{ _key, _type, href }},    demo{  enabled,  kind,  heading,  body,  ctaLabel,  ctaUrl,  "clipUrl": clip.asset->url,  "clipMime": clip.asset->mimeType,  poster{ alt, caption, "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height },  embedUrl,  embedHeight,  embedTitle,  embedInteractLabel,  widget,  dataUrl,  stopId,  caption,  fallbackImage{ alt, caption, "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height },  loadingLabel,  errorLabel,  emptyLabel},    seo{ title, description, shareTitle, shareDescription }  }}
+// Query: {  "stackCatalog": *[_id == "skillsPage"][0].stackItems[]{ _key, name, iconSlug },  "project": *[_type == "project" && slug.current == $slug][0]{    _id,    name,    "slug": slug.current,    description,    link,    githubUrl,    trait, isClientWork, traitNote,    techStack,    builtWith,    howItWorks[]{ _key, title, body, iconSlug, accent },    "photos": photos[defined(asset)]{  alt,  caption,  "url": asset->url,  "width": asset->metadata.dimensions.width,  "height": asset->metadata.dimensions.height,  "hotspot": hotspot{ x, y }},    details[]{  _key,  _type,  style,  listItem,  level,  children[]{ _key, _type, marks, text },  markDefs[]{ _key, _type, href }},    demo{  enabled,  kind,  heading,  body,  ctaLabel,  ctaUrl,  "clipUrl": clip.asset->url,  "clipMime": clip.asset->mimeType,  poster{ alt, caption, "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height },  embedUrl,  embedHeight,  embedTitle,  widget,  dataUrl,  stopId,  caption,  fallbackImage{ alt, caption, "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height }},    search{ title, description }  }}
 export type ProjectPageQueryResult = {
-  page:
-    | {
-        pageName: null;
-        visitSiteLabel: null;
-        sourceLabel: null;
-        galleryAriaLabel: null;
-        openPhotoLabel: null;
-        previousPhotoLabel: null;
-        nextPhotoLabel: null;
-        closePhotoLabel: null;
-        projectCountLabel: null;
-        builtWithHeading: null;
-        howItWorksHeading: null;
-        detailsLinkLabel: null;
-        traitFilterAllLabel: null;
-        traitFilterBusinessLabel: null;
-        traitFilterMapsLabel: null;
-        traitFilterCreativeLabel: null;
-        traitFilterClientWorkLabel: null;
-        traitClientBadgeLabel: null;
-        traitFilterAriaLabel: null;
-        traitFilterEmptyMessage: null;
-      }
-    | {
-        pageName: string | null;
-        visitSiteLabel: null;
-        sourceLabel: null;
-        galleryAriaLabel: null;
-        openPhotoLabel: null;
-        previousPhotoLabel: null;
-        nextPhotoLabel: null;
-        closePhotoLabel: null;
-        projectCountLabel: null;
-        builtWithHeading: null;
-        howItWorksHeading: null;
-        detailsLinkLabel: null;
-        traitFilterAllLabel: null;
-        traitFilterBusinessLabel: null;
-        traitFilterMapsLabel: null;
-        traitFilterCreativeLabel: null;
-        traitFilterClientWorkLabel: null;
-        traitClientBadgeLabel: null;
-        traitFilterAriaLabel: null;
-        traitFilterEmptyMessage: null;
-      }
-    | {
-        pageName: null;
-        visitSiteLabel: null;
-        sourceLabel: null;
-        galleryAriaLabel: string | null;
-        openPhotoLabel: null;
-        previousPhotoLabel: null;
-        nextPhotoLabel: null;
-        closePhotoLabel: null;
-        projectCountLabel: null;
-        builtWithHeading: null;
-        howItWorksHeading: null;
-        detailsLinkLabel: null;
-        traitFilterAllLabel: null;
-        traitFilterBusinessLabel: null;
-        traitFilterMapsLabel: null;
-        traitFilterCreativeLabel: null;
-        traitFilterClientWorkLabel: null;
-        traitClientBadgeLabel: null;
-        traitFilterAriaLabel: null;
-        traitFilterEmptyMessage: null;
-      }
-    | {
-        pageName: string | null;
-        visitSiteLabel: null;
-        sourceLabel: null;
-        galleryAriaLabel: string | null;
-        openPhotoLabel: string | null;
-        previousPhotoLabel: string | null;
-        nextPhotoLabel: string | null;
-        closePhotoLabel: string | null;
-        projectCountLabel: null;
-        builtWithHeading: null;
-        howItWorksHeading: null;
-        detailsLinkLabel: null;
-        traitFilterAllLabel: null;
-        traitFilterBusinessLabel: null;
-        traitFilterMapsLabel: null;
-        traitFilterCreativeLabel: null;
-        traitFilterClientWorkLabel: null;
-        traitClientBadgeLabel: null;
-        traitFilterAriaLabel: null;
-        traitFilterEmptyMessage: null;
-      }
-    | {
-        pageName: string | null;
-        visitSiteLabel: string | null;
-        sourceLabel: string | null;
-        galleryAriaLabel: string | null;
-        openPhotoLabel: string | null;
-        previousPhotoLabel: string | null;
-        nextPhotoLabel: string | null;
-        closePhotoLabel: string | null;
-        projectCountLabel: string | null;
-        builtWithHeading: string | null;
-        howItWorksHeading: string | null;
-        detailsLinkLabel: string | null;
-        traitFilterAllLabel: string | null;
-        traitFilterBusinessLabel: string | null;
-        traitFilterMapsLabel: string | null;
-        traitFilterCreativeLabel: string | null;
-        traitFilterClientWorkLabel: string | null;
-        traitClientBadgeLabel: string | null;
-        traitFilterAriaLabel: string | null;
-        traitFilterEmptyMessage: string | null;
-      }
-    | null;
   stackCatalog: Array<{
     _key: string;
     name: string | null;
@@ -1407,7 +1147,6 @@ export type ProjectPageQueryResult = {
       embedUrl: string | null;
       embedHeight: number | null;
       embedTitle: string | null;
-      embedInteractLabel: string | null;
       widget: "statenArrivals" | null;
       dataUrl: string | null;
       stopId: string | null;
@@ -1419,15 +1158,10 @@ export type ProjectPageQueryResult = {
         width: number | null;
         height: number | null;
       } | null;
-      loadingLabel: string | null;
-      errorLabel: string | null;
-      emptyLabel: string | null;
     } | null;
-    seo: {
+    search: {
       title: string | null;
       description: string | null;
-      shareTitle: string | null;
-      shareDescription: string | null;
     } | null;
   } | null;
 };
@@ -1438,161 +1172,20 @@ export type ProjectPageQueryResult = {
 export type ProjectSlugsQueryResult = Array<string>;
 
 // Source: src/sanity/lib/queries.ts
-// Variable: experiencePageQuery
-// Query: *[_id == "experiencePage"][0]{  pageName,  roles[]{ _key, title, organization, organizationUrl, period, bullets, hideBehindSeeMore },  seeMoreLabel,  seeLessLabel,  educationHeading,  education[]{ _key, title, organization, organizationUrl, period, bullets },  certificationsHeading,  certifications[]{ _key, name, issuer, date, credentialLinkText, credentialUrl },  seo{ title, description, shareTitle, shareDescription }}
-export type ExperiencePageQueryResult =
-  | {
-      pageName: null;
-      roles: null;
-      seeMoreLabel: null;
-      seeLessLabel: null;
-      educationHeading: null;
-      education: null;
-      certificationsHeading: null;
-      certifications: null;
-      seo: null;
-    }
-  | {
-      pageName: null;
-      roles: null;
-      seeMoreLabel: null;
-      seeLessLabel: null;
-      educationHeading: null;
-      education: null;
-      certificationsHeading: null;
-      certifications: null;
-      seo: {
-        title: string | null;
-        description: string | null;
-        shareTitle: string | null;
-        shareDescription: string | null;
-      } | null;
-    }
-  | {
-      pageName: string | null;
-      roles: null;
-      seeMoreLabel: null;
-      seeLessLabel: null;
-      educationHeading: null;
-      education: null;
-      certificationsHeading: null;
-      certifications: null;
-      seo: {
-        title: string | null;
-        description: string | null;
-        shareTitle: string | null;
-        shareDescription: string | null;
-      } | null;
-    }
-  | {
-      pageName: string | null;
-      roles: null;
-      seeMoreLabel: null;
-      seeLessLabel: null;
-      educationHeading: string | null;
-      education: null;
-      certificationsHeading: string | null;
-      certifications: null;
-      seo: {
-        title: string | null;
-        description: string | null;
-        shareTitle: string | null;
-        shareDescription: string | null;
-      } | null;
-    }
-  | {
-      pageName: string | null;
-      roles: Array<{
-        _key: string;
-        title: string | null;
-        organization: string | null;
-        organizationUrl: string | null;
-        period: string | null;
-        bullets: Array<string> | null;
-        hideBehindSeeMore: boolean | null;
-      }> | null;
-      seeMoreLabel: string | null;
-      seeLessLabel: string | null;
-      educationHeading: string | null;
-      education: Array<{
-        _key: string;
-        title: string | null;
-        organization: string | null;
-        organizationUrl: string | null;
-        period: string | null;
-        bullets: Array<string> | null;
-      }> | null;
-      certificationsHeading: string | null;
-      certifications: Array<{
-        _key: string;
-        name: string | null;
-        issuer: string | null;
-        date: string | null;
-        credentialLinkText: string | null;
-        credentialUrl: string | null;
-      }> | null;
-      seo: {
-        title: string | null;
-        description: string | null;
-        shareTitle: string | null;
-        shareDescription: string | null;
-      } | null;
-    }
-  | null;
-
-// Source: src/sanity/lib/queries.ts
 // Variable: skillsPageQuery
-// Query: *[_id == "skillsPage"][0]{  pageName,  groups[]{ _key, label, items },  stackItems[]{ _key, name, iconSlug, roleLabel, section },  workflowHeading,  workflowSteps[]{ _key, title, body, accent },  workflowSourceNote,  seo{ title, description, shareTitle, shareDescription }}
+// Query: *[_id == "skillsPage"][0]{  stackItems[]{ _key, name, iconSlug, section },  workflowHeading,  workflowSteps[]{ _key, title, body, accent },  workflowSourceNote}
 export type SkillsPageQueryResult =
   | {
-      pageName: null;
-      groups: null;
       stackItems: null;
       workflowHeading: null;
       workflowSteps: null;
       workflowSourceNote: null;
-      seo: null;
     }
   | {
-      pageName: null;
-      groups: null;
-      stackItems: null;
-      workflowHeading: null;
-      workflowSteps: null;
-      workflowSourceNote: null;
-      seo: {
-        title: string | null;
-        description: string | null;
-        shareTitle: string | null;
-        shareDescription: string | null;
-      } | null;
-    }
-  | {
-      pageName: string | null;
-      groups: null;
-      stackItems: null;
-      workflowHeading: null;
-      workflowSteps: null;
-      workflowSourceNote: null;
-      seo: {
-        title: string | null;
-        description: string | null;
-        shareTitle: string | null;
-        shareDescription: string | null;
-      } | null;
-    }
-  | {
-      pageName: string | null;
-      groups: Array<{
-        _key: string;
-        label: string | null;
-        items: Array<string> | null;
-      }> | null;
       stackItems: Array<{
         _key: string;
         name: string | null;
         iconSlug: string | null;
-        roleLabel: string | null;
         section: "ai" | "around" | "main" | null;
       }> | null;
       workflowHeading: string | null;
@@ -1603,234 +1196,474 @@ export type SkillsPageQueryResult =
         accent: "blue" | "green" | "red" | "yellow" | null;
       }> | null;
       workflowSourceNote: string | null;
-      seo: {
-        title: string | null;
-        description: string | null;
-        shareTitle: string | null;
-        shareDescription: string | null;
-      } | null;
     }
   | null;
 
 // Source: src/sanity/lib/queries.ts
 // Variable: aboutPageQuery
-// Query: {  "about": *[_id == "aboutPage"][0]{    pageName,    body[]{  _key,  _type,  style,  children[]{ _key, _type, marks, text },  markDefs[]{ _key, _type, href }},    experienceHeading,    educationHeading,    certificationsHeading,    "photos": photos[defined(asset)]{  alt,  caption,  "url": asset->url,  "width": asset->metadata.dimensions.width,  "height": asset->metadata.dimensions.height,  "hotspot": hotspot{ x, y }},    photoColumnLinkLabel,    photoColumnLinkHref,    seo{ title, description, shareTitle, shareDescription }  },  "experience": *[_id == "experiencePage"][0]{    roles[]{ _key, title, organization, organizationUrl, period },    educationHeading,    education[]{ _key, title, organization, organizationUrl, period },    certificationsHeading,    certifications[]{ _key, name, issuer, date, credentialLinkText, credentialUrl }  }}
-export type AboutPageQueryResult = {
-  about:
-    | {
-        pageName: null;
-        body: null;
-        experienceHeading: null;
-        educationHeading: null;
-        certificationsHeading: null;
-        photos: null;
-        photoColumnLinkLabel: null;
-        photoColumnLinkHref: null;
-        seo: null;
-      }
-    | {
-        pageName: null;
-        body: null;
-        experienceHeading: null;
-        educationHeading: null;
-        certificationsHeading: null;
-        photos: null;
-        photoColumnLinkLabel: null;
-        photoColumnLinkHref: null;
-        seo: {
-          title: string | null;
-          description: string | null;
-          shareTitle: string | null;
-          shareDescription: string | null;
+// Query: coalesce(*[_id == "myInfo"][0]{"body": longBio[]{  _key,  _type,  style,  children[]{ _key, _type, marks, text },  markDefs[]{ _key, _type, href }}, "photos": photos[defined(asset)]{  alt,  caption,  "url": asset->url,  "width": asset->metadata.dimensions.width,  "height": asset->metadata.dimensions.height,  "hotspot": hotspot{ x, y }}, roles[]{ _key, title, organization, organizationUrl, period },    education[]{ _key, title, organization, organizationUrl, period },    certifications[]{ _key, name, issuer, date, credentialLinkText, credentialUrl }}, {...*[_id == "aboutPage"][0]{ body[]{  _key,  _type,  style,  children[]{ _key, _type, marks, text },  markDefs[]{ _key, _type, href }}, "photos": photos[defined(asset)]{  alt,  caption,  "url": asset->url,  "width": asset->metadata.dimensions.width,  "height": asset->metadata.dimensions.height,  "hotspot": hotspot{ x, y }} }, ...*[_id == "experiencePage"][0]{ roles[]{ _key, title, organization, organizationUrl, period },    education[]{ _key, title, organization, organizationUrl, period },    certifications[]{ _key, name, issuer, date, credentialLinkText, credentialUrl } }})
+export type AboutPageQueryResult =
+  | {}
+  | {
+      body: null;
+      photos: null;
+      roles: null;
+      education: null;
+      certifications: null;
+    }
+  | {
+      body: null;
+      photos: null;
+      roles: null;
+      education: null;
+      certifications: null;
+    }
+  | {
+      body: null;
+      photos: Array<{
+        alt: string | null;
+        caption: null;
+        url: string | null;
+        width: number | null;
+        height: number | null;
+        hotspot: {
+          x: number | null;
+          y: number | null;
         } | null;
-      }
-    | {
-        pageName: null;
-        body: null;
-        experienceHeading: null;
-        educationHeading: null;
-        certificationsHeading: null;
-        photos: Array<{
-          alt: string | null;
-          caption: string | null;
-          url: string | null;
-          width: number | null;
-          height: number | null;
-          hotspot: {
-            x: number | null;
-            y: number | null;
-          } | null;
-        }> | null;
-        photoColumnLinkLabel: null;
-        photoColumnLinkHref: null;
-        seo: {
-          title: string | null;
-          description: string | null;
-          shareTitle: string | null;
-          shareDescription: string | null;
+      }> | null;
+      roles: null;
+      education: null;
+      certifications: null;
+    }
+  | {
+      body: null;
+      photos: Array<{
+        alt: string | null;
+        caption: null;
+        url: string | null;
+        width: number | null;
+        height: number | null;
+        hotspot: {
+          x: number | null;
+          y: number | null;
         } | null;
-      }
-    | {
-        pageName: string | null;
-        body: null;
-        experienceHeading: null;
-        educationHeading: null;
-        certificationsHeading: null;
-        photos: null;
-        photoColumnLinkLabel: null;
-        photoColumnLinkHref: null;
-        seo: {
-          title: string | null;
-          description: string | null;
-          shareTitle: string | null;
-          shareDescription: string | null;
+      }> | null;
+      roles: null;
+      education: null;
+      certifications: null;
+    }
+  | {
+      body: null;
+      photos: Array<{
+        alt: string | null;
+        caption: string | null;
+        url: string | null;
+        width: number | null;
+        height: number | null;
+        hotspot: {
+          x: number | null;
+          y: number | null;
         } | null;
-      }
-    | {
-        pageName: string | null;
-        body: null;
-        experienceHeading: null;
-        educationHeading: null;
-        certificationsHeading: null;
-        photos: Array<{
-          alt: string | null;
-          caption: string | null;
-          url: string | null;
-          width: number | null;
-          height: number | null;
-          hotspot: {
-            x: number | null;
-            y: number | null;
-          } | null;
-        }> | null;
-        photoColumnLinkLabel: null;
-        photoColumnLinkHref: null;
-        seo: {
-          title: string | null;
-          description: string | null;
-          shareTitle: string | null;
-          shareDescription: string | null;
+      }> | null;
+      roles: null;
+      education: null;
+      certifications: null;
+    }
+  | {
+      body: null;
+      photos: Array<{
+        alt: string | null;
+        caption: string | null;
+        url: string | null;
+        width: number | null;
+        height: number | null;
+        hotspot: {
+          x: number | null;
+          y: number | null;
         } | null;
-      }
-    | {
-        pageName: string | null;
-        body: null;
-        experienceHeading: null;
-        educationHeading: string | null;
-        certificationsHeading: string | null;
-        photos: null;
-        photoColumnLinkLabel: null;
-        photoColumnLinkHref: null;
-        seo: {
-          title: string | null;
-          description: string | null;
-          shareTitle: string | null;
-          shareDescription: string | null;
+      }> | null;
+      roles: null;
+      education: null;
+      certifications: null;
+    }
+  | {
+      body: null;
+      photos: null;
+      roles: Array<{
+        _key: string;
+        title: string | null;
+        organization: string | null;
+        organizationUrl: string | null;
+        period: string | null;
+      }> | null;
+      education: Array<{
+        _key: string;
+        title: string | null;
+        organization: string | null;
+        organizationUrl: string | null;
+        period: string | null;
+      }> | null;
+      certifications: Array<{
+        _key: string;
+        name: string | null;
+        issuer: string | null;
+        date: string | null;
+        credentialLinkText: string | null;
+        credentialUrl: string | null;
+      }> | null;
+    }
+  | {
+      body: null;
+      photos: null;
+      roles: Array<{
+        _key: string;
+        title: string | null;
+        organization: string | null;
+        organizationUrl: string | null;
+        period: string | null;
+      }> | null;
+      education: Array<{
+        _key: string;
+        title: string | null;
+        organization: string | null;
+        organizationUrl: string | null;
+        period: string | null;
+      }> | null;
+      certifications: Array<{
+        _key: string;
+        name: string | null;
+        issuer: string | null;
+        date: string | null;
+        credentialLinkText: string | null;
+        credentialUrl: string | null;
+      }> | null;
+    }
+  | {
+      body: null;
+      photos: Array<{
+        alt: string | null;
+        caption: null;
+        url: string | null;
+        width: number | null;
+        height: number | null;
+        hotspot: {
+          x: number | null;
+          y: number | null;
         } | null;
-      }
-    | {
-        pageName: string | null;
-        body: Array<{
+      }> | null;
+      roles: Array<{
+        _key: string;
+        title: string | null;
+        organization: string | null;
+        organizationUrl: string | null;
+        period: string | null;
+      }> | null;
+      education: Array<{
+        _key: string;
+        title: string | null;
+        organization: string | null;
+        organizationUrl: string | null;
+        period: string | null;
+      }> | null;
+      certifications: Array<{
+        _key: string;
+        name: string | null;
+        issuer: string | null;
+        date: string | null;
+        credentialLinkText: string | null;
+        credentialUrl: string | null;
+      }> | null;
+    }
+  | {
+      body: null;
+      photos: Array<{
+        alt: string | null;
+        caption: string | null;
+        url: string | null;
+        width: number | null;
+        height: number | null;
+        hotspot: {
+          x: number | null;
+          y: number | null;
+        } | null;
+      }> | null;
+      roles: Array<{
+        _key: string;
+        title: string | null;
+        organization: string | null;
+        organizationUrl: string | null;
+        period: string | null;
+      }> | null;
+      education: Array<{
+        _key: string;
+        title: string | null;
+        organization: string | null;
+        organizationUrl: string | null;
+        period: string | null;
+      }> | null;
+      certifications: Array<{
+        _key: string;
+        name: string | null;
+        issuer: string | null;
+        date: string | null;
+        credentialLinkText: string | null;
+        credentialUrl: string | null;
+      }> | null;
+    }
+  | {
+      body: null;
+      photos: null;
+    }
+  | {
+      body: null;
+      photos: Array<{
+        alt: string | null;
+        caption: null;
+        url: string | null;
+        width: number | null;
+        height: number | null;
+        hotspot: {
+          x: number | null;
+          y: number | null;
+        } | null;
+      }> | null;
+    }
+  | {
+      body: null;
+      photos: Array<{
+        alt: string | null;
+        caption: string | null;
+        url: string | null;
+        width: number | null;
+        height: number | null;
+        hotspot: {
+          x: number | null;
+          y: number | null;
+        } | null;
+      }> | null;
+    }
+  | {
+      body: Array<{
+        _key: string;
+        _type: "block";
+        style: "normal" | null;
+        children: Array<{
           _key: string;
-          _type: "block";
-          style: "normal" | null;
-          children: Array<{
-            _key: string;
-            _type: "span";
-            marks: Array<string> | null;
-            text: string | null;
-          }> | null;
-          markDefs: Array<{
-            _key: string;
-            _type: "link";
-            href: string | null;
-          }> | null;
+          _type: "span";
+          marks: Array<string> | null;
+          text: string | null;
         }> | null;
-        experienceHeading: string | null;
-        educationHeading: string | null;
-        certificationsHeading: string | null;
-        photos: Array<{
-          alt: string | null;
-          caption: null;
-          url: string | null;
-          width: number | null;
-          height: number | null;
-          hotspot: {
-            x: number | null;
-            y: number | null;
-          } | null;
+        markDefs: Array<{
+          _key: string;
+          _type: "link";
+          href: string | null;
         }> | null;
-        photoColumnLinkLabel: string | null;
-        photoColumnLinkHref: string | null;
-        seo: {
-          title: string | null;
-          description: string | null;
-          shareTitle: string | null;
-          shareDescription: string | null;
+      }> | null;
+      photos: Array<{
+        alt: string | null;
+        caption: null;
+        url: string | null;
+        width: number | null;
+        height: number | null;
+        hotspot: {
+          x: number | null;
+          y: number | null;
         } | null;
-      }
-    | null;
-  experience:
-    | {
-        roles: null;
-        educationHeading: null;
-        education: null;
-        certificationsHeading: null;
-        certifications: null;
-      }
-    | {
-        roles: null;
-        educationHeading: string | null;
-        education: null;
-        certificationsHeading: string | null;
-        certifications: null;
-      }
-    | {
-        roles: Array<{
+      }> | null;
+      roles: null;
+      education: null;
+      certifications: null;
+    }
+  | {
+      body: Array<{
+        _key: string;
+        _type: "block";
+        style: "normal" | null;
+        children: Array<{
           _key: string;
-          title: string | null;
-          organization: string | null;
-          organizationUrl: string | null;
-          period: string | null;
+          _type: "span";
+          marks: Array<string> | null;
+          text: string | null;
         }> | null;
-        educationHeading: string | null;
-        education: Array<{
+        markDefs: Array<{
           _key: string;
-          title: string | null;
-          organization: string | null;
-          organizationUrl: string | null;
-          period: string | null;
+          _type: "link";
+          href: string | null;
         }> | null;
-        certificationsHeading: string | null;
-        certifications: Array<{
+      }> | null;
+      photos: Array<{
+        alt: string | null;
+        caption: null;
+        url: string | null;
+        width: number | null;
+        height: number | null;
+        hotspot: {
+          x: number | null;
+          y: number | null;
+        } | null;
+      }> | null;
+      roles: Array<{
+        _key: string;
+        title: string | null;
+        organization: string | null;
+        organizationUrl: string | null;
+        period: string | null;
+      }> | null;
+      education: Array<{
+        _key: string;
+        title: string | null;
+        organization: string | null;
+        organizationUrl: string | null;
+        period: string | null;
+      }> | null;
+      certifications: Array<{
+        _key: string;
+        name: string | null;
+        issuer: string | null;
+        date: string | null;
+        credentialLinkText: string | null;
+        credentialUrl: string | null;
+      }> | null;
+    }
+  | {
+      body: Array<{
+        _key: string;
+        _type: "block";
+        style: "normal" | null;
+        children: Array<{
           _key: string;
-          name: string | null;
-          issuer: string | null;
-          date: string | null;
-          credentialLinkText: string | null;
-          credentialUrl: string | null;
+          _type: "span";
+          marks: Array<string> | null;
+          text: string | null;
         }> | null;
-      }
-    | null;
-};
+        markDefs: Array<{
+          _key: string;
+          _type: "link";
+          href: string | null;
+        }> | null;
+      }> | null;
+      photos: Array<{
+        alt: string | null;
+        caption: null;
+        url: string | null;
+        width: number | null;
+        height: number | null;
+        hotspot: {
+          x: number | null;
+          y: number | null;
+        } | null;
+      }> | null;
+      roles: Array<{
+        _key: string;
+        title: string | null;
+        organization: string | null;
+        organizationUrl: string | null;
+        period: string | null;
+      }> | null;
+      education: Array<{
+        _key: string;
+        title: string | null;
+        organization: string | null;
+        organizationUrl: string | null;
+        period: string | null;
+      }> | null;
+      certifications: Array<{
+        _key: string;
+        name: string | null;
+        issuer: string | null;
+        date: string | null;
+        credentialLinkText: string | null;
+        credentialUrl: string | null;
+      }> | null;
+    }
+  | {
+      body: Array<{
+        _key: string;
+        _type: "block";
+        style: "normal" | null;
+        children: Array<{
+          _key: string;
+          _type: "span";
+          marks: Array<string> | null;
+          text: string | null;
+        }> | null;
+        markDefs: Array<{
+          _key: string;
+          _type: "link";
+          href: string | null;
+        }> | null;
+      }> | null;
+      photos: Array<{
+        alt: string | null;
+        caption: null;
+        url: string | null;
+        width: number | null;
+        height: number | null;
+        hotspot: {
+          x: number | null;
+          y: number | null;
+        } | null;
+      }> | null;
+    }
+  | {
+      roles: null;
+      education: null;
+      certifications: null;
+    }
+  | {
+      roles: Array<{
+        _key: string;
+        title: string | null;
+        organization: string | null;
+        organizationUrl: string | null;
+        period: string | null;
+      }> | null;
+      education: Array<{
+        _key: string;
+        title: string | null;
+        organization: string | null;
+        organizationUrl: string | null;
+        period: string | null;
+      }> | null;
+      certifications: Array<{
+        _key: string;
+        name: string | null;
+        issuer: string | null;
+        date: string | null;
+        credentialLinkText: string | null;
+        credentialUrl: string | null;
+      }> | null;
+    };
 
 // Source: src/sanity/lib/queries.ts
 // Variable: photosPageQuery
-// Query: *[_id == "photosPage"][0]{  pageName,  intro,  photos[defined(asset)]{    ...{  alt,  caption,  "url": asset->url,  "width": asset->metadata.dimensions.width,  "height": asset->metadata.dimensions.height,  "hotspot": hotspot{ x, y }},    _key,    locationLabel,    "location": select(hideLocation == true => null, coalesce(location, asset->metadata.location)){lat, lng}  },  galleryAriaLabel,  openPhotoLabel,  previousPhotoLabel,  nextPhotoLabel,  closePhotoLabel,  seo{ title, description, shareTitle, shareDescription }}
+// Query: *[_id == "photosPage"][0]{  intro,  photos[defined(asset)]{    ...{  alt,  caption,  "url": asset->url,  "width": asset->metadata.dimensions.width,  "height": asset->metadata.dimensions.height,  "hotspot": hotspot{ x, y }},    _key,    locationLabel,    "location": select(hideLocation == true => null, coalesce(location, asset->metadata.location)){lat, lng}  }}
 export type PhotosPageQueryResult =
   | {
-      pageName: null;
       intro: null;
       photos: null;
-      galleryAriaLabel: null;
-      openPhotoLabel: null;
-      previousPhotoLabel: null;
-      nextPhotoLabel: null;
-      closePhotoLabel: null;
-      seo: null;
     }
   | {
-      pageName: null;
+      intro: null;
+      photos: Array<{
+        alt: string | null;
+        caption: null;
+        url: string | null;
+        width: number | null;
+        height: number | null;
+        hotspot: {
+          x: number | null;
+          y: number | null;
+        } | null;
+        _key: string;
+        locationLabel: null;
+        location: {
+          lat: number | null;
+          lng: number | null;
+        } | null;
+      }> | null;
+    }
+  | {
       intro: null;
       photos: Array<{
         alt: string | null;
@@ -1849,116 +1682,12 @@ export type PhotosPageQueryResult =
           lng: number | null;
         } | null;
       }> | null;
-      galleryAriaLabel: null;
-      openPhotoLabel: null;
-      previousPhotoLabel: null;
-      nextPhotoLabel: null;
-      closePhotoLabel: null;
-      seo: {
-        title: string | null;
-        description: string | null;
-        shareTitle: string | null;
-        shareDescription: string | null;
-      } | null;
     }
   | {
-      pageName: string | null;
-      intro: null;
-      photos: null;
-      galleryAriaLabel: null;
-      openPhotoLabel: null;
-      previousPhotoLabel: null;
-      nextPhotoLabel: null;
-      closePhotoLabel: null;
-      seo: {
-        title: string | null;
-        description: string | null;
-        shareTitle: string | null;
-        shareDescription: string | null;
-      } | null;
-    }
-  | {
-      pageName: string | null;
-      intro: null;
-      photos: Array<{
-        alt: string | null;
-        caption: null;
-        url: string | null;
-        width: number | null;
-        height: number | null;
-        hotspot: {
-          x: number | null;
-          y: number | null;
-        } | null;
-        _key: string;
-        locationLabel: null;
-        location: {
-          lat: number | null;
-          lng: number | null;
-        } | null;
-      }> | null;
-      galleryAriaLabel: null;
-      openPhotoLabel: null;
-      previousPhotoLabel: null;
-      nextPhotoLabel: null;
-      closePhotoLabel: null;
-      seo: {
-        title: string | null;
-        description: string | null;
-        shareTitle: string | null;
-        shareDescription: string | null;
-      } | null;
-    }
-  | {
-      pageName: null;
       intro: string | null;
       photos: null;
-      galleryAriaLabel: null;
-      openPhotoLabel: null;
-      previousPhotoLabel: null;
-      nextPhotoLabel: null;
-      closePhotoLabel: null;
-      seo: {
-        title: string | null;
-        description: string | null;
-        shareTitle: string | null;
-        shareDescription: string | null;
-      } | null;
     }
   | {
-      pageName: null;
-      intro: string | null;
-      photos: null;
-      galleryAriaLabel: string | null;
-      openPhotoLabel: null;
-      previousPhotoLabel: null;
-      nextPhotoLabel: null;
-      closePhotoLabel: null;
-      seo: {
-        title: string | null;
-        description: string | null;
-        shareTitle: string | null;
-        shareDescription: string | null;
-      } | null;
-    }
-  | {
-      pageName: string | null;
-      intro: null;
-      photos: null;
-      galleryAriaLabel: string | null;
-      openPhotoLabel: string | null;
-      previousPhotoLabel: string | null;
-      nextPhotoLabel: string | null;
-      closePhotoLabel: string | null;
-      seo: {
-        title: string | null;
-        description: string | null;
-        shareTitle: string | null;
-        shareDescription: string | null;
-      } | null;
-    }
-  | {
-      pageName: string | null;
       intro: string | null;
       photos: Array<{
         alt: string | null;
@@ -1977,17 +1706,6 @@ export type PhotosPageQueryResult =
           lng: number | null;
         };
       }> | null;
-      galleryAriaLabel: string | null;
-      openPhotoLabel: string | null;
-      previousPhotoLabel: string | null;
-      nextPhotoLabel: string | null;
-      closePhotoLabel: string | null;
-      seo: {
-        title: string | null;
-        description: string | null;
-        shareTitle: string | null;
-        shareDescription: string | null;
-      } | null;
     }
   | null;
 
@@ -2005,15 +1723,14 @@ export type PathLookupQueryResult = {
 // Query TypeMap
 declare global {
   interface SanityQueries {
-    '{\n  "globals": *[_id == "siteGlobals"][0]{\n    bigTitle, name, tagline, footerLinks[]{ _key, label, href }, newTabNote, navAriaLabel,\n    overviewNavLabel, photosNavLabel, stackNavLabel, mainStackSidebarLabel, contactSidebarLabel, availabilityLine,\n    menuOpenLabel, menuCloseLabel,\n    notFoundTitle, notFoundBody, notFoundLinkLabel, notFoundHint\n  },\n  "nav": {\n    "projects": *[_id == "projectsPage"][0].pageName,\n    "about": *[_id == "aboutPage"][0].pageName\n  },\n  "sidebarStack": *[_id == "skillsPage"][0].stackItems[section == "main"]{ _key, name, iconSlug },\n  "photosNav": *[_id == "photosPage"][0]{ pageName },\n  "seo": *[_id == "seoSettings"][0]{\n    siteUrl, allowIndexing, hiddenPaths, personSummary, keywords, author, category,\n    siteName, "shareImage": shareImage{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n}, shareImageAlt,\n    cardTopLine, cardGreenWord, cardBottomLine,\n    appName, appShortName, appDescription\n  },\n  "homeSeo": *[_id == "homePage"][0].seo{ title, description, shareTitle, shareDescription }\n}': SiteQueryResult;
-    '*[_id == "homePage"][0]{\n  headline, intro, bio[]{\n  _key,\n  _type,\n  style,\n  children[]{ _key, _type, marks, text },\n  markDefs[]{ _key, _type, href }\n}, emailMeLabel, seeWorkLabel, githubLabel,\n  contactForm{\n    modalTitle, nameLabel, emailLabel, messageLabel,\n    sendLabel, successMessage, errorMessage, closeLabel\n  },\n  mainStackHeading, stackPageLinkLabel, workExplainedHeading, allProjectsLinkLabel,\n  "mainStack": *[_id == "skillsPage"][0].stackItems[section == "main"]{ _key, name, iconSlug },\n  "featured": *[_type == "project" && featured == true && defined(slug.current)] | order(orderRank asc){\n    _id,\n    name,\n    "slug": slug.current,\n    description,\n    featuredPitch,\n    link,\n    githubUrl,\n    "photos": photos[defined(asset)]{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n},\n    howItWorks[]{ _key, title, body, iconSlug, accent }\n  }\n}': HomeQueryResult;
-    '{\n  "page": *[_id == "projectsPage"][0]{\n    pageName,\n    visitSiteLabel,\n    sourceLabel,\n    projectCountLabel,\n    builtWithHeading,\n    howItWorksHeading,\n    detailsLinkLabel,\n    traitFilterAllLabel,\n    traitFilterBusinessLabel,\n    traitFilterMapsLabel,\n    traitFilterCreativeLabel,\n    traitFilterClientWorkLabel,\n    traitClientBadgeLabel,\n    traitFilterAriaLabel,\n    traitFilterEmptyMessage,\n    seo{ title, description, shareTitle, shareDescription }\n  },\n  "projects": *[_type == "project"] | order(orderRank asc){\n    _id,\n    name,\n    "slug": slug.current,\n    description,\n    link,\n    githubUrl,\n    trait, isClientWork, traitNote,\n    "photos": photos[defined(asset)]{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n}\n  }\n}': ProjectsPageQueryResult;
-    '{\n  "page": *[_id == "projectsPage"][0]{\n    pageName,\n    visitSiteLabel,\n    sourceLabel,\n    galleryAriaLabel,\n    openPhotoLabel,\n    previousPhotoLabel,\n    nextPhotoLabel,\n    closePhotoLabel,\n    projectCountLabel,\n    builtWithHeading,\n    howItWorksHeading,\n    detailsLinkLabel,\n    traitFilterAllLabel,\n    traitFilterBusinessLabel,\n    traitFilterMapsLabel,\n    traitFilterCreativeLabel,\n    traitFilterClientWorkLabel,\n    traitClientBadgeLabel,\n    traitFilterAriaLabel,\n    traitFilterEmptyMessage\n  },\n  "stackCatalog": *[_id == "skillsPage"][0].stackItems[]{ _key, name, iconSlug },\n  "project": *[_type == "project" && slug.current == $slug][0]{\n    _id,\n    name,\n    "slug": slug.current,\n    description,\n    link,\n    githubUrl,\n    trait, isClientWork, traitNote,\n    techStack,\n    builtWith,\n    howItWorks[]{ _key, title, body, iconSlug, accent },\n    "photos": photos[defined(asset)]{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n},\n    details[]{\n  _key,\n  _type,\n  style,\n  listItem,\n  level,\n  children[]{ _key, _type, marks, text },\n  markDefs[]{ _key, _type, href }\n},\n    demo{\n  enabled,\n  kind,\n  heading,\n  body,\n  ctaLabel,\n  ctaUrl,\n  "clipUrl": clip.asset->url,\n  "clipMime": clip.asset->mimeType,\n  poster{ alt, caption, "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height },\n  embedUrl,\n  embedHeight,\n  embedTitle,\n  embedInteractLabel,\n  widget,\n  dataUrl,\n  stopId,\n  caption,\n  fallbackImage{ alt, caption, "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height },\n  loadingLabel,\n  errorLabel,\n  emptyLabel\n},\n    seo{ title, description, shareTitle, shareDescription }\n  }\n}': ProjectPageQueryResult;
+    '{\n  "me": coalesce(*[_id == "myInfo"][0]{name, title, shortBio, links[]{ _key, label, href }}, {...*[_id == "siteGlobals"][0]{ name, "title": tagline, "links": footerLinks[]{ _key, label, href } },\n    ...*[_id == "homePage"][0]{ "shortBio": array::join([headline, intro][defined(@) && @ != ""], ". ") }}),\n  "bigTitle": *[_id == "siteGlobals"][0].bigTitle,\n  "menu": coalesce(*[_id == "siteGlobals"][0].menu{ overview, work, photos, about }, {\n    "overview": *[_id == "siteGlobals"][0].overviewNavLabel,\n    "work": *[_id == "projectsPage"][0].pageName,\n    "photos": coalesce(*[_id == "siteGlobals"][0].photosNavLabel, *[_id == "photosPage"][0].pageName),\n    "about": *[_id == "aboutPage"][0].pageName\n  }),\n  "seo": *[_id == "seoSettings"][0]{\n    siteUrl, allowIndexing, hiddenPaths, keywords,\n    "shareImage": shareImage{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n},\n    cardTopLine, cardGreenWord,\n    "pages": pages{\n      home{ title, description },\n      work{ title, description },\n      photos{ title, description },\n      about{ title, description }\n    }\n  }\n}': SiteQueryResult;
+    '{\n  "page": *[_id == "homePage"][0]{ emailMeLabel, seeWorkLabel, githubLabel, workExplainedHeading, allProjectsLinkLabel },\n  "featured": *[_type == "project" && featured == true && defined(slug.current)] | order(orderRank asc){\n    _id,\n    name,\n    "slug": slug.current,\n    description,\n    featuredPitch,\n    link,\n    githubUrl,\n    "photos": photos[defined(asset)]{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n},\n    howItWorks[]{ _key, title, body, iconSlug, accent }\n  }\n}': HomeQueryResult;
+    '*[_type == "project"] | order(orderRank asc){\n  _id,\n  name,\n  "slug": slug.current,\n  description,\n  link,\n  githubUrl,\n  trait, isClientWork, traitNote,\n  "photos": photos[defined(asset)]{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n}\n}': ProjectsPageQueryResult;
+    '{\n  "stackCatalog": *[_id == "skillsPage"][0].stackItems[]{ _key, name, iconSlug },\n  "project": *[_type == "project" && slug.current == $slug][0]{\n    _id,\n    name,\n    "slug": slug.current,\n    description,\n    link,\n    githubUrl,\n    trait, isClientWork, traitNote,\n    techStack,\n    builtWith,\n    howItWorks[]{ _key, title, body, iconSlug, accent },\n    "photos": photos[defined(asset)]{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n},\n    details[]{\n  _key,\n  _type,\n  style,\n  listItem,\n  level,\n  children[]{ _key, _type, marks, text },\n  markDefs[]{ _key, _type, href }\n},\n    demo{\n  enabled,\n  kind,\n  heading,\n  body,\n  ctaLabel,\n  ctaUrl,\n  "clipUrl": clip.asset->url,\n  "clipMime": clip.asset->mimeType,\n  poster{ alt, caption, "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height },\n  embedUrl,\n  embedHeight,\n  embedTitle,\n  widget,\n  dataUrl,\n  stopId,\n  caption,\n  fallbackImage{ alt, caption, "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height }\n},\n    search{ title, description }\n  }\n}': ProjectPageQueryResult;
     '*[_type == "project" && defined(slug.current)] | order(orderRank asc).slug.current': ProjectSlugsQueryResult;
-    '*[_id == "experiencePage"][0]{\n  pageName,\n  roles[]{ _key, title, organization, organizationUrl, period, bullets, hideBehindSeeMore },\n  seeMoreLabel,\n  seeLessLabel,\n  educationHeading,\n  education[]{ _key, title, organization, organizationUrl, period, bullets },\n  certificationsHeading,\n  certifications[]{ _key, name, issuer, date, credentialLinkText, credentialUrl },\n  seo{ title, description, shareTitle, shareDescription }\n}': ExperiencePageQueryResult;
-    '*[_id == "skillsPage"][0]{\n  pageName,\n  groups[]{ _key, label, items },\n  stackItems[]{ _key, name, iconSlug, roleLabel, section },\n  workflowHeading,\n  workflowSteps[]{ _key, title, body, accent },\n  workflowSourceNote,\n  seo{ title, description, shareTitle, shareDescription }\n}': SkillsPageQueryResult;
-    '{\n  "about": *[_id == "aboutPage"][0]{\n    pageName,\n    body[]{\n  _key,\n  _type,\n  style,\n  children[]{ _key, _type, marks, text },\n  markDefs[]{ _key, _type, href }\n},\n    experienceHeading,\n    educationHeading,\n    certificationsHeading,\n    "photos": photos[defined(asset)]{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n},\n    photoColumnLinkLabel,\n    photoColumnLinkHref,\n    seo{ title, description, shareTitle, shareDescription }\n  },\n  "experience": *[_id == "experiencePage"][0]{\n    roles[]{ _key, title, organization, organizationUrl, period },\n    educationHeading,\n    education[]{ _key, title, organization, organizationUrl, period },\n    certificationsHeading,\n    certifications[]{ _key, name, issuer, date, credentialLinkText, credentialUrl }\n  }\n}': AboutPageQueryResult;
-    '*[_id == "photosPage"][0]{\n  pageName,\n  intro,\n  photos[defined(asset)]{\n    ...{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n},\n    _key,\n    locationLabel,\n    "location": select(hideLocation == true => null, coalesce(location, asset->metadata.location)){lat, lng}\n  },\n  galleryAriaLabel,\n  openPhotoLabel,\n  previousPhotoLabel,\n  nextPhotoLabel,\n  closePhotoLabel,\n  seo{ title, description, shareTitle, shareDescription }\n}': PhotosPageQueryResult;
+    '*[_id == "skillsPage"][0]{\n  stackItems[]{ _key, name, iconSlug, section },\n  workflowHeading,\n  workflowSteps[]{ _key, title, body, accent },\n  workflowSourceNote\n}': SkillsPageQueryResult;
+    'coalesce(*[_id == "myInfo"][0]{"body": longBio[]{\n  _key,\n  _type,\n  style,\n  children[]{ _key, _type, marks, text },\n  markDefs[]{ _key, _type, href }\n}, "photos": photos[defined(asset)]{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n}, roles[]{ _key, title, organization, organizationUrl, period },\n    education[]{ _key, title, organization, organizationUrl, period },\n    certifications[]{ _key, name, issuer, date, credentialLinkText, credentialUrl }}, {...*[_id == "aboutPage"][0]{ body[]{\n  _key,\n  _type,\n  style,\n  children[]{ _key, _type, marks, text },\n  markDefs[]{ _key, _type, href }\n}, "photos": photos[defined(asset)]{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n} }, ...*[_id == "experiencePage"][0]{ roles[]{ _key, title, organization, organizationUrl, period },\n    education[]{ _key, title, organization, organizationUrl, period },\n    certifications[]{ _key, name, issuer, date, credentialLinkText, credentialUrl } }})': AboutPageQueryResult;
+    '*[_id == "photosPage"][0]{\n  intro,\n  photos[defined(asset)]{\n    ...{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n},\n    _key,\n    locationLabel,\n    "location": select(hideLocation == true => null, coalesce(location, asset->metadata.location)){lat, lng}\n  }\n}': PhotosPageQueryResult;
     '{\n  "rules": *[_id == "redirects"][0].rules[]{ from, to, permanent }\n}': PathLookupQueryResult;
   }
 }

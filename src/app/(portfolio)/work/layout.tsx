@@ -1,18 +1,18 @@
 import {Suspense} from 'react'
 
 import WorkProjectList from '@/app/components/WorkProjectList'
-import {getProjectsPage} from '@/lib/content'
+import {getProjectsPage, getSite} from '@/lib/content'
 
 export const revalidate = 60
 
 export default async function WorkLayout({children}: {children: React.ReactNode}) {
-  const page = await getProjectsPage()
+  const [site, page] = await Promise.all([getSite(), getProjectsPage()])
 
   return (
     <div className="work-shell">
       <Suspense fallback={<div className="work-project-list work-project-list--fallback" aria-hidden />}>
         <WorkProjectList
-          pageName={page.pageName}
+          pageName={site.nav.work}
           projectCountLabel={page.projectCountLabel}
           filterLabels={page.filterLabels}
           projects={page.projects}

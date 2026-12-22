@@ -10,13 +10,14 @@ import StackEqualGrid from '@/app/components/StackEqualGrid'
 import type {HowItWorksStep, WorkflowStep} from '@/lib/content'
 import {getAboutPage, getSite, getStackPage} from '@/lib/content'
 import {contentLinkClass} from '@/lib/contentLink'
-import {pageMetadata} from '@/lib/metadata'
+import {ABOUT_LABELS} from '@/lib/labels'
+import {autoSeo, pageMetadata} from '@/lib/metadata'
 
 export const revalidate = 60
 
 export async function generateMetadata() {
-  const [site, page] = await Promise.all([getSite(), getAboutPage()])
-  return pageMetadata(site, page.seo, '/about')
+  const site = await getSite()
+  return pageMetadata(site, autoSeo(site, site.nav.about, site.shortBio, site.search.about), '/about')
 }
 
 function workflowToFlow(steps: WorkflowStep[]): HowItWorksStep[] {
@@ -31,16 +32,15 @@ function workflowToFlow(steps: WorkflowStep[]): HowItWorksStep[] {
 
 export default async function AboutPage() {
   const [site, page, stackPage] = await Promise.all([getSite(), getAboutPage(), getStackPage()])
-  if (!page.loadError && !page.pageName) notFound()
+  if (!site.loadError && !site.nav.about) notFound()
 
-  const stackHeading = site.stackNavLabel || stackPage.pageName
   const stackItems = stackPage.loadError ? [] : stackPage.unifiedStack
 
   return (
     <main className="opt1-main">
       {site.loadError || page.loadError ? <LoadError>{PAGE_LOAD_ERROR}</LoadError> : null}
 
-      {page.pageName ? <h1 className="opt1-page-title">{page.pageName}</h1> : null}
+      {site.nav.about ? <h1 className="opt1-page-title">{site.nav.about}</h1> : null}
 
       <div className="about-intro">
         {page.body.length > 0 ? (
@@ -64,37 +64,31 @@ export default async function AboutPage() {
                 />
               ))}
             </div>
-            {page.photoColumnLinkLabel && page.photoColumnLinkHref ? (
-              <Link href={page.photoColumnLinkHref} className={contentLinkClass}>
-                {page.photoColumnLinkLabel}
-              </Link>
-            ) : null}
+            <Link href="/photos" className={contentLinkClass}>
+              {ABOUT_LABELS.morePhotosLabel}
+            </Link>
           </div>
         ) : null}
       </div>
 
       <div className="about-full-width">
-        {stackItems.length > 0 && stackHeading ? (
+        {stackItems.length > 0 ? (
           <section id="stack" className="opt1-section about-stack-section">
-            <h2 className="opt1-section__title">{stackHeading}</h2>
+            <h2 className="opt1-section__title">{ABOUT_LABELS.stackHeading}</h2>
             <StackEqualGrid items={stackItems} />
           </section>
         ) : null}
 
-        {page.experienceHeading || page.roles.length > 0 ? (
+        {page.roles.length > 0 ? (
           <section className="opt1-section">
-            {page.experienceHeading ? (
-              <h2 className="opt1-section__title">{page.experienceHeading}</h2>
-            ) : null}
+            <h2 className="opt1-section__title">{ABOUT_LABELS.experienceHeading}</h2>
             <ExperienceRows roles={page.roles} />
           </section>
         ) : null}
 
-        {page.educationHeading || page.education.length > 0 || page.certifications.length > 0 ? (
+        {page.education.length > 0 || page.certifications.length > 0 ? (
           <section className="opt1-section">
-            {page.educationHeading ? (
-              <h2 className="opt1-section__title">{page.educationHeading}</h2>
-            ) : null}
+            <h2 className="opt1-section__title">{ABOUT_LABELS.educationHeading}</h2>
             <EducationCertRows
               education={page.education}
               certifications={page.certifications}

@@ -5,10 +5,7 @@ import {sectionNavItems} from '@/lib/sections'
 
 const chrome: SiteChrome = {
   overviewNavLabel: 'Overview',
-  stackNavLabel: 'Stack',
-  mainStackSidebarLabel: '',
   contactSidebarLabel: '',
-  availabilityLine: '',
   menuOpenLabel: '',
   menuCloseLabel: '',
 }

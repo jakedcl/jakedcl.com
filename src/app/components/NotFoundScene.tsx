@@ -10,8 +10,7 @@ import { portfolioBody, portfolioSpaceNudge, portfolioSpaceSection } from '@/lib
 
 // The 404 page: a big "404" printed as four color plates that slip out of register as the
 // pointer moves, with the net globe's rings drifting apart in front. Click (or the hint
-// button) puts the globe back together. Heading, text, link and hint come from Studio >
-// Site-wide > "Page not found" page. Reduced motion: aligned plates, still rings.
+// button) puts the globe back together. Text comes from src/lib/labels.ts. Reduced motion: aligned plates, still rings.
 const PLATE_COLORS = [
   'var(--signal-yellow)',
   'var(--signal-blue)',

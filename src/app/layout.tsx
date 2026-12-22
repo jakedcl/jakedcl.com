@@ -4,7 +4,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 import { getSite } from "@/lib/content";
-import { pageMetadata } from "@/lib/metadata";
+import { autoSeo, pageMetadata } from "@/lib/metadata";
 import { metadataBaseUrl } from "@/lib/safeWeb";
 import LinkHoverCycle from "@/app/components/LinkHoverCycle";
 import "./globals.css";
@@ -16,11 +16,10 @@ export const viewport: Viewport = {
   themeColor: "#f6f3ec",
 };
 
-// Every piece of text below comes from Studio (Homepage > Search & sharing for this page,
-// and the Search & sharing page). Empty fields are left out.
+// Text below comes from Studio: My info, unless Settings > Search & sharing replaces it.
 export async function generateMetadata(): Promise<Metadata> {
   const site = await getSite();
-  const page = pageMetadata(site, site.homeSeo, "/");
+  const page = pageMetadata(site, autoSeo(site, "", site.shortBio, site.search.home), "/");
   const googleBot = {
     index: true,
     follow: true,
@@ -35,8 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
     ...(metadataBase ? { metadataBase } : {}),
     ...page,
     ...(site.keywords.length > 0 ? { keywords: site.keywords } : {}),
-    ...(site.author ? { authors: [{ name: site.author }], creator: site.author } : {}),
-    ...(site.category ? { category: site.category } : {}),
+    ...(site.name ? { authors: [{ name: site.name }], creator: site.name } : {}),
     icons: {
       icon: [
         { url: "/favicon-16.png", type: "image/png", sizes: "16x16" },

@@ -2,7 +2,7 @@
 
 import {useId, useState, type FormEvent} from 'react'
 
-import type {ContactFormLabels} from '@/lib/contactFormDefaults'
+import type {ContactFormLabels} from '@/lib/labels'
 import {validateContactForm} from '@/lib/contactFormValidation'
 import Opt1SignalCtaButton from '@/app/components/Opt1SignalCtaButton'
 

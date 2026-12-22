@@ -37,6 +37,13 @@ export type ProjectDemo = {
   labels: ProjectDemoLabels
 }
 
+const ARRIVALS_LABELS: ProjectDemoLabels = {
+  loading: 'Loading arrivals…',
+  error: 'Could not load arrivals.',
+  empty: 'No buses arriving soon.',
+  embedInteract: 'Tap to interact',
+}
+
 const DEFAULT_LABELS: ProjectDemoLabels = {
   loading: 'Loading demo…',
   error: 'Could not load demo.',
@@ -80,15 +87,11 @@ type RawProjectDemo = {
   embedUrl?: string | null
   embedHeight?: number | null
   embedTitle?: string | null
-  embedInteractLabel?: string | null
   widget?: string | null
   dataUrl?: string | null
   stopId?: string | null
   caption?: string | null
   fallbackImage?: RawDemoImage
-  loadingLabel?: string | null
-  errorLabel?: string | null
-  emptyLabel?: string | null
 } | null
 
 function kindFrom(value: string): ProjectDemoKind | null {
@@ -106,12 +109,7 @@ export function projectDemoFrom(raw: RawProjectDemo): ProjectDemo | null {
   const kind = kindFrom(trimText(raw.kind))
   if (!kind) return null
 
-  const labels: ProjectDemoLabels = {
-    loading: trimText(raw.loadingLabel) || DEFAULT_LABELS.loading,
-    error: trimText(raw.errorLabel) || DEFAULT_LABELS.error,
-    empty: trimText(raw.emptyLabel) || DEFAULT_LABELS.empty,
-    embedInteract: trimText(raw.embedInteractLabel) || DEFAULT_LABELS.embedInteract,
-  }
+  const labels = kind === 'liveWidget' ? ARRIVALS_LABELS : DEFAULT_LABELS
 
   const embedHeightRaw = raw.embedHeight
   const embedHeight =

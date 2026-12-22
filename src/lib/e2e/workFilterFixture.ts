@@ -1,16 +1,8 @@
 import type {ProjectRow, WorkFilterLabels} from '@/lib/content'
+import {WORK_FILTER_LABELS} from '@/lib/labels'
 
 /** Playwright-only work list data (page hidden unless `E2E_WORK_FILTER_FIXTURE=1`). */
-export const E2E_WORK_FILTER_LABELS: WorkFilterLabels = {
-  traitFilterAllLabel: 'All',
-  traitFilterBusinessLabel: 'Business',
-  traitFilterMapsLabel: 'Maps',
-  traitFilterCreativeLabel: 'Creative',
-  traitFilterClientWorkLabel: 'Client work',
-  traitClientBadgeLabel: 'Client',
-  traitFilterAriaLabel: 'Filter work by trait',
-  traitFilterEmptyMessage: 'No work matches these filters.',
-}
+export const E2E_WORK_FILTER_LABELS: WorkFilterLabels = WORK_FILTER_LABELS
 
 export const E2E_WORK_PROJECTS: ProjectRow[] = [
   {

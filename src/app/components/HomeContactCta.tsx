@@ -4,7 +4,7 @@ import {useState} from 'react'
 
 import ContactModal from '@/app/components/ContactModal'
 import Opt1SignalCtaButton from '@/app/components/Opt1SignalCtaButton'
-import type {ContactFormLabels} from '@/lib/contactFormDefaults'
+import type {ContactFormLabels} from '@/lib/labels'
 
 type Props = {
   buttonLabel: string
