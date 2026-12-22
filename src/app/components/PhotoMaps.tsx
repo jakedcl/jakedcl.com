@@ -2,8 +2,8 @@
 
 import 'leaflet/dist/leaflet.css'
 
-import {divIcon, featureGroup, latLngBounds, map as leafletMap, marker} from 'leaflet'
-import {useEffect, useRef, useState} from 'react'
+import {divIcon, featureGroup, latLngBounds, map as leafletMap, marker, type FeatureGroup, type LeafletKeyboardEvent, type Map as LeafletMap, type Marker} from 'leaflet'
+import {useCallback, useEffect, useRef, useState} from 'react'
 import Supercluster from 'supercluster'
 
 import type {GalleryPhoto} from '@/lib/content'
@@ -24,13 +24,17 @@ import {
   roundCoordinateKey,
 } from '@/lib/reverseGeocode'
 import {sanityCdnImageSrc} from '@/lib/safeWeb'
-import SanityImage from './SanityImage'
+import PhotoClusterStrip from './PhotoClusterStrip'
 import styles from './PhotosGallery.module.css'
+import useReducedMotion from './useReducedMotion'
 
 /** 2× retina square thumb for 62px map pins */
 const MAP_PIN_THUMB_PX = 160
 /** The heatmap does not wait longer than this for slow pin photos. */
 const HEATMAP_WAIT_MS = 2000
+
+/** The photos of a clicked cluster, and where its pin was. */
+type Group = {id: number; indexes: number[]; at: [number, number]; pin: HTMLElement | null}
 
 type MappedPhoto = {
   photo: GalleryPhoto
@@ -83,6 +87,17 @@ function photoMarker(photo: GalleryPhoto, count: number) {
     html: thumbnail,
     iconSize: [62, 62],
     iconAnchor: [31, 65],
+  })
+}
+
+/** Leaflet gives a pin the button role but only reacts to clicks, so Enter and Space are added here. */
+function onPinPress(pin: Marker, press: () => void) {
+  pin.on('click', press)
+  pin.on('keydown', (event) => {
+    const {originalEvent} = event as LeafletKeyboardEvent
+    if (originalEvent.key !== 'Enter' && originalEvent.key !== ' ') return
+    originalEvent.preventDefault()
+    press()
   })
 }
 
@@ -164,9 +179,12 @@ export function PhotoMap({
   onOpen: (index: number) => void
 }) {
   const canvas = useRef<HTMLDivElement>(null)
-  const groupHeading = useRef<HTMLHeadingElement>(null)
-  const groupOpener = useRef<HTMLElement | null>(null)
-  const [group, setGroup] = useState<number[]>([])
+  const strip = useRef<HTMLElement>(null)
+  const mapRef = useRef<LeafletMap | null>(null)
+  const markersRef = useRef<FeatureGroup | null>(null)
+  const nextGroupId = useRef(0)
+  const [group, setGroup] = useState<Group | null>(null)
+  const reducedMotion = useReducedMotion()
   const [tilesState, setTilesState] = useState<'loading' | 'ready' | 'error'>('loading')
   const [heatmapOn, setHeatmapOn] = useState(true)
   const heatmapOnRef = useRef(heatmapOn)
@@ -176,8 +194,34 @@ export function PhotoMap({
     heatmapOnRef.current = heatmapOn
   }, [heatmapOn])
 
+  // Bring the whole cluster into the part of the map that the strip leaves free.
   useEffect(() => {
-    if (group.length > 0) groupHeading.current?.focus()
+    const map = mapRef.current
+    if (!map || !group) return
+    const bounds = latLngBounds(group.indexes.flatMap((index) => {
+      const {location} = photos[index]
+      if (!location) return []
+      const [lat, lng] = mapPoint(location)
+      return [[lat, lng + 360 * Math.round((group.at[1] - lng) / 360)] as [number, number]]
+    }))
+    const {y: height} = map.getSize()
+    map.fitBounds(bounds, {
+      paddingTopLeft: [48, Math.min(120, height * 0.15)],
+      paddingBottomRight: [48, (strip.current?.offsetHeight ?? 0) + 56],
+      maxZoom: Math.max(map.getZoom(), 15),
+      animate: !reducedMotion,
+    })
+  }, [group, photos, reducedMotion])
+
+  const closeGroup = useCallback(() => {
+    setGroup(null)
+    const map = mapRef.current
+    if (!map || !group) return
+    if (group.pin?.isConnected) return group.pin.focus()
+    // Moving the map draws new pins, so go to the one nearest to where the cluster was.
+    const pins = (markersRef.current?.getLayers() ?? []) as Marker[]
+    const nearest = pins.sort((a, b) => map.distance(a.getLatLng(), group.at) - map.distance(b.getLatLng(), group.at))[0]
+    ;(nearest?.getElement() ?? map.getContainer()).focus()
   }, [group])
 
   useEffect(() => {
@@ -196,6 +240,7 @@ export function PhotoMap({
       maxZoom: PHOTO_MAP_MAX_ZOOM,
       worldCopyJump: true,
     })
+    mapRef.current = map
     map.attributionControl.setPrefix(false)
 
     if (focus) map.setView(mapPoint(focus), 13)
@@ -226,6 +271,7 @@ export function PhotoMap({
     }))
 
     const markers = featureGroup().addTo(map)
+    markersRef.current = markers
     const renderMarkers = () => {
       const bounds = map.getBounds().pad(0.15)
       const zoom = map.getZoom()
@@ -250,14 +296,13 @@ export function PhotoMap({
             autoPanOnFocus: false,
           }).addTo(markers)
           pin.getElement()?.setAttribute('aria-label', label)
-          pin.on('click', () => {
-            const nextZoom = clusters.getClusterExpansionZoom(id)
-            if (nextZoom <= PHOTO_MAP_MAX_ZOOM) {
-              map.setView(point, nextZoom)
-              return
-            }
-            groupOpener.current = pin.getElement() ?? null
-            setGroup(clusters.getLeaves(id, count).map(({properties}) => properties.photoIndex))
+          onPinPress(pin, () => {
+            setGroup({
+              id: nextGroupId.current++,
+              indexes: clusters.getLeaves(id, count).map(({properties}) => properties.photoIndex).sort((a, b) => a - b),
+              at: point,
+              pin: pin.getElement() ?? null,
+            })
           })
         } else {
           const {photoIndex: index} = properties
@@ -269,7 +314,7 @@ export function PhotoMap({
             autoPanOnFocus: false,
           }).addTo(markers)
           pin.getElement()?.setAttribute('aria-label', label)
-          pin.on('click', () => onOpen(index))
+          onPinPress(pin, () => onOpen(index))
         }
       }
     }
@@ -300,6 +345,8 @@ export function PhotoMap({
       heatmapRef.current?.destroy()
       heatmapRef.current = null
       observer.disconnect()
+      mapRef.current = null
+      markersRef.current = null
       map.remove()
     }
   }, [photos, focus, onOpen])
@@ -322,34 +369,15 @@ export function PhotoMap({
           {tilesState === 'loading' ? 'Loading map…' : 'Map tiles could not load.'}
         </p>
       )}
-      {group.length > 0 && (
-        <section className={styles.clusterTray} aria-labelledby="photo-cluster-heading">
-          <div className={styles.clusterHeader}>
-            <h2 id="photo-cluster-heading" ref={groupHeading} tabIndex={-1}>{group.length} photos</h2>
-            <button
-              type="button"
-              className={styles.viewButton}
-              onClick={() => {
-                setGroup([])
-                groupOpener.current?.focus()
-              }}
-            >
-              Close
-            </button>
-          </div>
-          <ul className={styles.clusterGrid}>
-            {group.map((index) => {
-              const photo = photos[index]
-              return (
-                <li key={photo.id}>
-                  <button type="button" aria-label={photo.alt || photo.caption || `Photo ${index + 1}`} onClick={() => onOpen(index)}>
-                    <SanityImage src={photo.url} alt="" width={140} height={140} sizes="5rem" className={styles.tileImage} />
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
-        </section>
+      {group && (
+        <PhotoClusterStrip
+          key={group.id}
+          ref={strip}
+          photos={photos}
+          group={group.indexes}
+          onOpen={onOpen}
+          onClose={closeGroup}
+        />
       )}
     </div>
   )
