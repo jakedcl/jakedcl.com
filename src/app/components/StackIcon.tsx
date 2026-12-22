@@ -1,6 +1,4 @@
-import Image from 'next/image'
-
-import { stackIconSrc } from '@/lib/stackIcon'
+import { stackIconData } from '@/lib/stackIconFile'
 
 export default function StackIcon({
   slug,
@@ -13,7 +11,7 @@ export default function StackIcon({
   size?: number
   className?: string
 }) {
-  const src = stackIconSrc(slug)
+  const src = stackIconData(slug)
   if (!src) {
     return (
       <span
@@ -24,7 +22,8 @@ export default function StackIcon({
     )
   }
   return (
-    <Image
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
       src={src}
       alt={name}
       width={size}

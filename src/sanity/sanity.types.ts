@@ -1637,7 +1637,7 @@ export type AboutPageQueryResult =
 
 // Source: src/sanity/lib/queries.ts
 // Variable: photosPageQuery
-// Query: *[_id == "photosPage"][0]{  intro,  photos[defined(asset)]{    ...{  alt,  caption,  "url": asset->url,  "width": asset->metadata.dimensions.width,  "height": asset->metadata.dimensions.height,  "hotspot": hotspot{ x, y }},    _key,    locationLabel,    "location": select(hideLocation == true => null, coalesce(location, asset->metadata.location)){lat, lng}  }}
+// Query: *[_id == "photosPage"][0]{  intro,  photos[defined(asset)]{    ...{  alt,  caption,  "url": asset->url,  "width": asset->metadata.dimensions.width,  "height": asset->metadata.dimensions.height,  "hotspot": hotspot{ x, y }},    _key,    "color": asset->metadata.palette.dominant.background,    locationLabel,    "location": select(hideLocation == true => null, coalesce(location, asset->metadata.location)){lat, lng}  }}
 export type PhotosPageQueryResult =
   | {
       intro: null;
@@ -1656,6 +1656,7 @@ export type PhotosPageQueryResult =
           y: number | null;
         } | null;
         _key: string;
+        color: string | null;
         locationLabel: null;
         location: {
           lat: number | null;
@@ -1676,6 +1677,7 @@ export type PhotosPageQueryResult =
           y: number | null;
         } | null;
         _key: string;
+        color: string | null;
         locationLabel: null;
         location: {
           lat: number | null;
@@ -1700,6 +1702,7 @@ export type PhotosPageQueryResult =
           y: number | null;
         } | null;
         _key: string;
+        color: string | null;
         locationLabel: string | null;
         location: null | {
           lat: number | null;
@@ -1730,7 +1733,7 @@ declare global {
     '*[_type == "project" && defined(slug.current)] | order(orderRank asc).slug.current': ProjectSlugsQueryResult;
     '*[_id == "skillsPage"][0]{\n  stackItems[]{ _key, name, iconSlug, section },\n  workflowHeading,\n  workflowSteps[]{ _key, title, body, accent },\n  workflowSourceNote\n}': SkillsPageQueryResult;
     'coalesce(*[_id == "myInfo"][0]{"body": longBio[]{\n  _key,\n  _type,\n  style,\n  children[]{ _key, _type, marks, text },\n  markDefs[]{ _key, _type, href }\n}, "photos": photos[defined(asset)]{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n}, roles[]{ _key, title, organization, organizationUrl, period },\n    education[]{ _key, title, organization, organizationUrl, period },\n    certifications[]{ _key, name, issuer, date, credentialLinkText, credentialUrl }}, {...*[_id == "aboutPage"][0]{ body[]{\n  _key,\n  _type,\n  style,\n  children[]{ _key, _type, marks, text },\n  markDefs[]{ _key, _type, href }\n}, "photos": photos[defined(asset)]{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n} }, ...*[_id == "experiencePage"][0]{ roles[]{ _key, title, organization, organizationUrl, period },\n    education[]{ _key, title, organization, organizationUrl, period },\n    certifications[]{ _key, name, issuer, date, credentialLinkText, credentialUrl } }})': AboutPageQueryResult;
-    '*[_id == "photosPage"][0]{\n  intro,\n  photos[defined(asset)]{\n    ...{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n},\n    _key,\n    locationLabel,\n    "location": select(hideLocation == true => null, coalesce(location, asset->metadata.location)){lat, lng}\n  }\n}': PhotosPageQueryResult;
+    '*[_id == "photosPage"][0]{\n  intro,\n  photos[defined(asset)]{\n    ...{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n},\n    _key,\n    "color": asset->metadata.palette.dominant.background,\n    locationLabel,\n    "location": select(hideLocation == true => null, coalesce(location, asset->metadata.location)){lat, lng}\n  }\n}': PhotosPageQueryResult;
     '{\n  "rules": *[_id == "redirects"][0].rules[]{ from, to, permanent }\n}': PathLookupQueryResult;
   }
 }

@@ -663,7 +663,8 @@ export async function getAboutPage(): Promise<AboutPage> {
   }
 }
 
-export type GalleryPhoto = Image & {id: string; location?: PhotoLocation}
+/** `color` is the photo's main colour, shown in its place until the thumbnail arrives. */
+export type GalleryPhoto = Image & {id: string; color?: string; location?: PhotoLocation}
 
 export type PhotosPage = {
   loadError: boolean
@@ -683,6 +684,7 @@ export async function getPhotosPage(): Promise<PhotosPage> {
         return [{
           ...image,
           id: item._key ?? `${image.url}-${index}`,
+          ...(item.color && /^#[0-9a-f]{6}$/i.test(item.color) ? {color: item.color} : {}),
           location: photoLocationFrom(item.location?.lat, item.location?.lng, item.locationLabel),
         }]
       }),
