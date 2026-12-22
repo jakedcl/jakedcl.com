@@ -27,6 +27,12 @@ export function introTypingDoneMs(title: string): number {
   return Math.ceil(ruleEnd * 1000)
 }
 
+/** Seconds until the net globe zaps in, just after the last letter. */
+export function introGlobeDelaySeconds(title: string): number {
+  const words = title.split(/\s+/).filter(Boolean)
+  return round((letterDelays(words).at(-1)?.at(-1) ?? INTRO_START) + 0.35)
+}
+
 export default function IntroName({
   title,
   compact = false,
@@ -89,7 +95,7 @@ export default function IntroName({
           </span>
         )
       })}
-      <HeaderGlobe zap={!ready} zapDelaySeconds={round(last + 0.35)} />
+      <HeaderGlobe zap={!ready} zapDelaySeconds={introGlobeDelaySeconds(title)} />
     </h1>
   )
 }

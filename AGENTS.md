@@ -13,13 +13,13 @@ Jake DCL portfolio (`jakedcl.com`). Next.js 16 App Router, React 19, Tailwind v4
 
 ## Routes
 
-- `/` — overview (full-width hero: typed `siteGlobals.name` + globe, caption from tagline + `homePage` headline/intro, CTAs, work-explained project cards). Sidebar/mobile chrome have no globe or `bigTitle` on `/`. Labels from `homePage` + `siteGlobals`.
+- `/` — overview (full-width hero: typed `siteGlobals.name` + globe, caption from tagline + `homePage` headline/intro, CTAs, work-explained project cards). The sidebar has no globe or `bigTitle` on `/`, and mobile has no top bar there: the hero globe is the menu button. Labels from `homePage` + `siteGlobals`.
 - `/work` — mobile project index; wide view opens the first project (list + detail shell).
 - `/work/[slug]` — one page per work item (slug = the item's Page address in Studio). Desktop keeps the project list beside the detail. 404 for an unknown slug or when the Work page name is empty.
 - `/about` — bio, about photos, unified equal-weight Stack icon grid (`#stack`, from `skillsPage` `stackItems`), experience rows (from `experiencePage` roles), education, optional AI workflow block; no separate Experience nav item.
 - `/experience`, `/skills`, `/stack` — permanent redirects to `/about#stack` (`next.config.ts` plus app-route fallbacks).
 - Permanent redirects in `next.config.ts`: `/projects` → `/work` and `/projects/:slug*` → `/work/:slug*`.
-- Portfolio chrome: sticky sidebar (Overview, Work, Photos, About). Mobile **Menu** opens the same sidebar as a panel (M1).
+- Portfolio chrome: sticky sidebar (Overview, Work, Photos, About). On mobile the globe + menu lines button (`MobileMenu.tsx`) opens the same sidebar as a panel (M1).
 - `/studio` — Sanity Studio.
 - `/lab` — static design experiments in `public/lab/` (index + `pieces/*.html`), served by a rewrite in `next.config.ts`. Not in the menu or sitemap, `noindex`, `lab` is a reserved path. Their text lives in code (exception below). They read the globe from `/lab/lib/globe-config.js`, a route that serves `src/lib/globe/config.json`. `public/lab/email/globe-128.png` is a snapshot for the email signature piece and does not follow recolors.
 - `/photos` — photo gallery from Studio (`photosPage`). In the main menu (Photos nav label from `siteGlobals` / Photos page name). Page metadata uses `noindex,nofollow`; `photos` is a reserved path. 404 when the gallery has no images.

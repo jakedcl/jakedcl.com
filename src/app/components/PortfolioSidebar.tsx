@@ -3,34 +3,16 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import {usePathname} from 'next/navigation'
-import {useEffect, useId, useMemo, useState, type CSSProperties, type ReactNode} from 'react'
+import {useEffect, useMemo, useState, type CSSProperties, type ReactNode} from 'react'
 
 import HeaderGlobe from '@/app/components/HeaderGlobe'
+import {GlobeMenuButton, useMobileMenu} from '@/app/components/MobileMenu'
 import NewTabNote from '@/app/components/NewTabNote'
 import type {Link as ContentLink, Site} from '@/lib/content'
 import {contentLinkClass} from '@/lib/contentLink'
 import {type NavMenuSlug, navBarAccentCssVar, type SectionNavItem} from '@/lib/sections'
 
-function MobileMenuIcon({kind}: {kind: 'open' | 'close'}) {
-  if (kind === 'close') {
-    return (
-      <svg
-        viewBox="0 0 24 24"
-        width={22}
-        height={22}
-        fill="none"
-        aria-hidden
-        className="mobile-menu-btn__icon"
-      >
-        <path
-          d="M6 6l12 12M18 6 6 18"
-          stroke="currentColor"
-          strokeWidth="1.75"
-          strokeLinecap="round"
-        />
-      </svg>
-    )
-  }
+function MobileCloseIcon() {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -41,9 +23,9 @@ function MobileMenuIcon({kind}: {kind: 'open' | 'close'}) {
       className="mobile-menu-btn__icon"
     >
       <path
-        d="M4 7h16M4 12h16M4 17h16"
+        d="M6 6l12 12M18 6 6 18"
         stroke="currentColor"
-        strokeWidth="2"
+        strokeWidth="1.75"
         strokeLinecap="round"
       />
     </svg>
@@ -176,9 +158,8 @@ export default function PortfolioSidebar({
   const pathname = usePathname()
   const hideHomeBrand = pathname === '/'
   const active = activeSlug(pathname)
-  const [open, setOpen] = useState(false)
+  const {open, setOpen, dialogId} = useMobileMenu()
   const [hoverNavIndex, setHoverNavIndex] = useState<number | null>(null)
-  const dialogId = useId()
 
   const activeNavIndex = useMemo(
     () => navItems.findIndex((item) => item.slug === active),
@@ -198,7 +179,7 @@ export default function PortfolioSidebar({
       document.removeEventListener('keydown', onKey)
       document.body.classList.remove('sidebar-menu-open')
     }
-  }, [open])
+  }, [open, setOpen])
 
   const closeMenu = () => setOpen(false)
   const panel = (
@@ -215,26 +196,16 @@ export default function PortfolioSidebar({
 
   return (
     <>
-      <header className={`mobile-topbar${hideHomeBrand ? ' mobile-topbar--home' : ''}`}>
-        {hideHomeBrand ? null : (
+      {/* Homepage: no bar, the hero title carries the menu button. */}
+      {hideHomeBrand ? null : (
+        <header className="mobile-topbar">
           <Link href="/" className="mobile-topbar__brand">
-            <HeaderGlobe zap={false} zapDelaySeconds={0} />
+            {site.menuOpenLabel ? null : <HeaderGlobe zap={false} zapDelaySeconds={0} />}
             <span className="font-display">{site.bigTitle}</span>
           </Link>
-        )}
-        {site.menuOpenLabel ? (
-          <button
-            type="button"
-            className="mobile-menu-btn"
-            aria-label={site.menuOpenLabel}
-            aria-expanded={open}
-            aria-controls={dialogId}
-            onClick={() => setOpen(true)}
-          >
-            <MobileMenuIcon kind="open" />
-          </button>
-        ) : null}
-      </header>
+          {site.menuOpenLabel ? <GlobeMenuButton label={site.menuOpenLabel} /> : null}
+        </header>
+      )}
 
       <aside
         className={`portfolio-sidebar${hideHomeBrand ? ' portfolio-sidebar--home' : ''}`}
@@ -271,7 +242,7 @@ export default function PortfolioSidebar({
               aria-label={site.menuCloseLabel}
               onClick={() => setOpen(false)}
             >
-              <MobileMenuIcon kind="close" />
+              <MobileCloseIcon />
             </button>
           </div>
         ) : null}

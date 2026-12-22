@@ -1,3 +1,4 @@
+import {MobileMenuProvider} from '@/app/components/MobileMenu'
 import PortfolioSidebar from '@/app/components/PortfolioSidebar'
 import PointerFisheye from '@/app/components/PointerFisheye'
 import SignalCursorTrail from '@/app/components/SignalCursorTrail'
@@ -21,10 +22,12 @@ export default async function PortfolioLayout({
       <PointerFisheye />
       <FilmGrainOverlay />
       <div className="portfolio-opt1 min-h-screen w-full">
-        <PortfolioSidebar site={site} navItems={navItems} />
-        <div className="portfolio-fisheye-surface portfolio-page-body">
-          <div className="portfolio-fisheye-filter-target">{children}</div>
-        </div>
+        <MobileMenuProvider>
+          <PortfolioSidebar site={site} navItems={navItems} />
+          <div className="portfolio-fisheye-surface portfolio-page-body">
+            <div className="portfolio-fisheye-filter-target">{children}</div>
+          </div>
+        </MobileMenuProvider>
       </div>
     </div>
   )

@@ -54,7 +54,7 @@ export default async function HomePage() {
 
       {showHero ? (
         <header className="opt1-hero">
-          {heroName ? <HomeHeroTitle title={heroName} /> : null}
+          {heroName ? <HomeHeroTitle title={heroName} menuLabel={site.menuOpenLabel} /> : null}
           {heroLede ? <p className="opt1-hero__lede">{heroLede}</p> : null}
           {home.emailMeLabel || home.seeWorkLabel || home.githubLabel ? (
             <div className="opt1-hero__actions">
