@@ -6,10 +6,10 @@ import StackIcon from '@/app/components/StackIcon'
 import type {StackIconRef} from '@/lib/content'
 
 const MIN_COLUMNS = 8
-const MAX_COLUMNS = 12
+const MAX_COLUMNS = 13
 
 /**
- * Two rows for up to 24 items. Wide: icon with its name under it. Narrow: icons only, and the
+ * Two rows for up to 26 items. Wide: icon with its name under it. Narrow: icons only, and the
  * button over each icon shows the name on hover, keyboard focus, or tap (globals.css).
  */
 export default function StackEqualGrid({items}: {items: StackIconRef[]}) {
