@@ -20,6 +20,15 @@ test.describe('mobile globe menu', () => {
     await expect(page.locator('.sidebar-drawer--open')).toHaveCount(0)
   })
 
+  test('closing the menu gives focus back to the button that opened it', async ({page}) => {
+    await page.goto('/about')
+    const button = page.locator('.mobile-topbar .globe-menu-btn')
+    await button.click()
+    await page.locator('.sidebar-drawer .mobile-menu-btn').click()
+    await expect(button).toBeFocused()
+    await expect(page.locator('.sidebar-drawer')).toHaveAttribute('inert', '')
+  })
+
   test('menu navigates to a page that keeps its bar and button', async ({page}) => {
     await page.goto('/')
     await page.locator('.globe-menu-btn').click()

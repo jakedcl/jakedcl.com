@@ -2614,8 +2614,7 @@ body.sidebar-menu-open {
 
 .work-list-fisheye-slot .work-project-list {
   box-sizing: border-box;
-  flex: 1 1 auto;
-  min-height: 100%;
+  flex: 1 0 auto; /* fill the slot, never shrink below the content */
 }
 
 .work-project-list__thumb {
