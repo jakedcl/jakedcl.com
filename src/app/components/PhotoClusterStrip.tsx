@@ -13,7 +13,6 @@ import {
 
 import type {GalleryPhoto} from '@/lib/content'
 import {photoPosition, photoTileImage} from '@/lib/photo'
-import {reverseGeocodePlaceLabel, roundCoordinateKey} from '@/lib/reverseGeocode'
 import styles from './PhotosGallery.module.css'
 import useReducedMotion from './useReducedMotion'
 
@@ -22,8 +21,6 @@ const GAP = 8
 const CARD_WIDTH = 175
 /** How much of the next card shows when there is more to scroll to. */
 const PEEK = 0.35
-/** Place names are looked up only for the cards someone stops at. */
-const PLACE_DELAY_MS = 300
 
 /** Memoized: a cluster can hold well over a thousand photos, and only the ones near the screen change. */
 const Card = memo(function Card({
@@ -85,7 +82,6 @@ export default function PhotoClusterStrip({
   const heading = useRef<HTMLHeadingElement>(null)
   const [rowWidth, setRowWidth] = useState(0)
   const [first, setFirst] = useState(0)
-  const [places, setPlaces] = useState<Record<string, string>>({})
   const reducedMotion = useReducedMotion()
 
   const total = group.length
@@ -127,26 +123,6 @@ export default function PhotoClusterStrip({
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   }, [onClose])
-
-  useEffect(() => {
-    if (rowWidth === 0) return
-    let cancelled = false
-    const timer = setTimeout(() => {
-      // One card more than fits: the next one shows at the edge.
-      for (const index of group.slice(first, last + 1)) {
-        const location = photos[index].location
-        if (!location || location.label) continue
-        const key = roundCoordinateKey(location.lat, location.lng)
-        void reverseGeocodePlaceLabel(location.lat, location.lng).then((place) => {
-          if (place && !cancelled) setPlaces((known) => (known[key] === place ? known : {...known, [key]: place}))
-        })
-      }
-    }, PLACE_DELAY_MS)
-    return () => {
-      cancelled = true
-      clearTimeout(timer)
-    }
-  }, [first, last, group, photos, rowWidth])
 
   const scrollScreen = (direction: number) => {
     row.current?.scrollBy({
@@ -203,11 +179,7 @@ export default function PhotoClusterStrip({
       <ul ref={row} className={styles.clusterRow} style={{gap: GAP}} onScroll={readPosition}>
         {rowWidth > 0
           ? group.map((index, position) => {
-              const {location} = photos[index]
               const near = position >= first - perView && position <= last + perView
-              const place = location && near
-                ? location.label || places[roundCoordinateKey(location.lat, location.lng)] || ''
-                : ''
               return (
                 <Card
                   key={photos[index].id}
@@ -215,7 +187,7 @@ export default function PhotoClusterStrip({
                   index={index}
                   width={cardWidth}
                   near={near}
-                  place={place}
+                  place={photos[index].location?.label ?? ''}
                   onOpen={onOpen}
                 />
               )
