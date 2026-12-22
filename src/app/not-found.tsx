@@ -1,15 +1,13 @@
 import NotFoundScene from '@/app/components/NotFoundScene'
-import { getSite } from '@/lib/content'
+import { SITE_LABELS } from '@/lib/labels'
 
-// Text comes from Studio > Site-wide > “Page not found” page.
-export default async function NotFound() {
-  const site = await getSite()
+export default function NotFound() {
   return (
     <NotFoundScene
-      title={site.notFoundTitle}
-      body={site.notFoundBody}
-      linkLabel={site.notFoundLinkLabel}
-      hint={site.notFoundHint}
+      title={SITE_LABELS.notFoundTitle}
+      body={SITE_LABELS.notFoundBody}
+      linkLabel={SITE_LABELS.notFoundLinkLabel}
+      hint=""
     />
   )
 }

@@ -7,52 +7,63 @@ import {detailedRichTextField} from './objects'
 
 export const projectType = defineType({
   name: 'project',
-  title: 'Work',
+  title: 'Project',
   type: 'document',
   orderings: [orderRankOrdering],
+  groups: [
+    {name: 'basics', title: 'Basics', default: true},
+    {name: 'page', title: 'Project page'},
+    {name: 'extras', title: 'Extras'},
+  ],
   fields: [
     defineField({
       name: 'name',
+      group: 'basics',
       title: 'Name',
       type: 'string',
-      description: 'Shown in the Work list, as the heading on the work item\'s page, and on the homepage when featured.',
+      description: 'The project name everywhere on the site.',
       validation: (rule) => rule.required(),
     }),
     defineField({
       name: 'slug',
+      group: 'basics',
       title: 'Page address',
       type: 'slug',
-      description: 'The end of this work item\'s page address: jakedcl.com/work/<this>. Click Generate to make it from the name. Changing it breaks old links to the page.',
+      description: 'jakedcl.com/work/<this>. Click Generate to make it from the name. Changing it breaks old links.',
       options: {source: 'name', maxLength: 64},
       validation: (rule) => rule.required().error('The project needs a page address to get its own page.'),
     }),
     defineField({
       name: 'description',
-      title: 'Short description',
+      group: 'basics',
+      title: 'Description',
       type: 'text',
       rows: 3,
       description:
-        'Plain text. One or two short sentences under the name in the Work list, at the top of the work item\'s page, and on the homepage when featured.',
+        'One or two sentences. Used on the Work list, the project page, the homepage, Google, and shared links.',
     }),
     defineField({
       name: 'link',
+      group: 'basics',
       title: 'Live site link',
       type: 'url',
-      description: 'The live site. Powers the Visit button at the top of the work item\'s page when filled in.',
+      description: 'Adds the Visit button. Empty hides it.',
       validation: (rule) => rule.uri({scheme: ['http', 'https']}),
     }),
     defineField({
       name: 'githubUrl',
+      group: 'basics',
       title: 'GitHub source link',
       type: 'url',
-      description: 'The project\'s public GitHub repository. Powers the GitHub button at the top of the work item\'s page when filled in.',
+      description: 'Adds the GitHub button. Empty hides it.',
       validation: (rule) => rule.uri({scheme: ['http', 'https']}),
     }),
     defineField({
       name: 'trait',
-      title: 'Trait',
+      group: 'basics',
+      title: 'Type',
       type: 'string',
-      description: 'Powers the trait pill and Work page filters (Business, Maps, or Creative).',
+      description: 'The tag on the project and its filter on the Work page.',
       options: {
         list: [
           {title: 'Business', value: 'business'},
@@ -64,38 +75,43 @@ export const projectType = defineType({
     }),
     defineField({
       name: 'isClientWork',
+      group: 'basics',
       title: 'Client work',
       type: 'boolean',
       initialValue: false,
-      description: 'On: shows the Client badge and matches the Client work filter on /work.',
+      description: 'Adds the Client badge.',
     }),
     defineField({
       name: 'traitNote',
-      title: 'Trait note (optional)',
+      group: 'extras',
+      title: 'Extra tag (optional)',
       type: 'string',
-      description: 'Short extra label on the trait pill, e.g. Charity.',
+      description: 'A short word beside the type, e.g. Charity.',
       validation: (rule) => rule.max(32),
     }),
     defineField({
       name: 'featured',
+      group: 'basics',
       title: 'Featured on homepage',
       type: 'boolean',
       initialValue: false,
-      description: 'On: this work item shows in the featured block on the homepage. Featured items take turns in a random order each visit, and two random screenshots show in each turn.',
+      description: 'Shows this project on the homepage.',
     }),
     defineField({
       name: 'featuredPitch',
-      title: 'Homepage pitch (optional)',
+      group: 'basics',
+      title: 'Shorter homepage version (optional)',
       type: 'text',
       rows: 2,
-      description: 'A shorter line for the homepage feature. Leave empty to use the short description there.',
+      description: 'A shorter version for the homepage. Leave empty to use the description.',
       hidden: ({document}) => document?.featured !== true,
     }),
     defineField({
       name: 'photos',
+      group: 'basics',
       title: 'Screenshots',
       type: 'array',
-      description: 'Add as many as you like and drag to reorder. They take turns every 3 seconds in the Work list and on the homepage, and all show on the work item\'s page.',
+      description: 'Drag to reorder. All show on the project page; the lists rotate through them.',
       of: [
         defineArrayMember({
           type: 'image',
@@ -109,14 +125,16 @@ export const projectType = defineType({
     }),
     defineField({
       name: 'techStack',
+      group: 'page',
       title: 'Built with',
       type: 'array',
-      description: 'Technologies for this work item, chosen from the Stack list (names and icons stay aligned).',
+      description: 'Pick from your Stack.',
       of: [{type: 'string'}],
       components: {input: TechStackInput},
     }),
     defineField({
       name: 'builtWith',
+      group: 'page',
       title: 'Built with (legacy tags)',
       type: 'array',
       description:
@@ -130,29 +148,38 @@ export const projectType = defineType({
     }),
     defineField({
       name: 'howItWorks',
+      group: 'page',
       title: 'How it works',
       type: 'array',
-      description: 'Flow steps on the work page and on the homepage Work, explained block.',
+      description: 'Step-by-step diagram on the project page and homepage.',
       of: [defineArrayMember({type: 'howItWorksStep'})],
     }),
-    detailedRichTextField(
-      'details',
-      'Work page write-up',
-      'The longer write-up on the work item\'s own page, under the screenshots. Use headings, bullet or numbered lists, bold, italic, and links.',
-    ),
+    {
+      ...detailedRichTextField(
+        'details',
+        'Write-up',
+        'The longer text on the project page. Use headings, lists, bold, italic, and links.',
+      ),
+      group: 'page',
+    },
     defineField({
       name: 'demo',
+      group: 'extras',
       title: 'Live demo',
       type: 'projectDemo',
       description:
-        'Optional clip, embed, or live widget between the Visit/GitHub buttons and How it works on this work page.',
+        'Optional video, embedded page, or live widget on the project page.',
     }),
     defineField({
-      name: 'seo',
-      title: 'Search & sharing for this work page',
-      type: 'pageSeo',
-      description: 'Not shown on the page. What Google, browser tabs, and shared-link previews show for this work item\'s page.',
+      name: 'search',
+      group: 'extras',
+      title: 'Different text for Google and sharing (optional)',
+      type: 'searchText',
+      options: {collapsible: true, collapsed: true},
+      description: 'Filled in from the name and description when empty.',
     }),
+    // Replaced by the automatic text and `search` above. Hidden, so the old text is kept.
+    defineField({name: 'seo', type: 'pageSeo', hidden: true, readOnly: true}),
     orderRankField({type: 'project'}),
   ],
   preview: {
@@ -165,7 +192,7 @@ export const projectType = defineType({
         subtitle = link
       }
       return {
-        title: title || 'Untitled work item',
+        title: title || 'Untitled project',
         subtitle: [subtitle, featured ? 'Featured' : ''].filter(Boolean).join(' · ') || undefined,
         media,
       }

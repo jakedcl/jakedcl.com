@@ -48,10 +48,10 @@ export default function TechStackInput(props: ArrayOfPrimitivesInputProps) {
   return (
     <div className="tech-stack-input">
       <p style={{fontSize: '0.8125rem', opacity: 0.75, marginBottom: '0.75rem'}}>
-        Pick from the Stack list on the Stack page. Names and icons stay in sync with that section.
+        To add a technology, add it under Stack first.
       </p>
       {loadError ? (
-        <p style={{fontSize: '0.8125rem'}}>Could not load Stack items. Open the Stack page in Studio and try again.</p>
+        <p style={{fontSize: '0.8125rem'}}>Could not load your Stack. Reload and try again.</p>
       ) : (
         <ul style={{listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexWrap: 'wrap', gap: '0.5rem'}}>
           {catalog.map((row) => (

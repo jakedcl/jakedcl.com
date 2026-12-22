@@ -4,13 +4,13 @@ import {Suspense} from 'react'
 import LoadError, {WORK_LOAD_ERROR} from '@/app/components/LoadError'
 import WorkDesktopRedirect from '@/app/components/WorkDesktopRedirect'
 import {getProjectsPage, getSite} from '@/lib/content'
-import {pageMetadata} from '@/lib/metadata'
+import {autoSeo, pageMetadata} from '@/lib/metadata'
 
 export const revalidate = 60
 
 export async function generateMetadata() {
-  const [site, page] = await Promise.all([getSite(), getProjectsPage()])
-  return pageMetadata(site, page.seo, '/work')
+  const site = await getSite()
+  return pageMetadata(site, autoSeo(site, site.nav.work, site.shortBio, site.search.work), '/work')
 }
 
 export default async function ProjectsPage() {
@@ -22,7 +22,7 @@ export default async function ProjectsPage() {
       </div>
     )
   }
-  if (!page.pageName) notFound()
+  if (!site.loadError && !site.nav.work) notFound()
 
   return (
     <div className="work-detail-inner work-index-mobile">

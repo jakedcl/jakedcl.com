@@ -29,7 +29,7 @@ const richTextWithLists = `[]{
 
 const photos = `"photos": photos[defined(asset)]${image}`
 
-const seo = `seo{ title, description, shareTitle, shareDescription }`
+const search = `search{ title, description }`
 
 const howItWorks = `howItWorks[]{ _key, title, body, iconSlug, accent }`
 
@@ -46,52 +46,49 @@ const projectDemo = `demo{
   embedUrl,
   embedHeight,
   embedTitle,
-  embedInteractLabel,
   widget,
   dataUrl,
   stopId,
   caption,
-  fallbackImage{ alt, caption, "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height },
-  loadingLabel,
-  errorLabel,
-  emptyLabel
+  fallbackImage{ alt, caption, "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height }
 }`
 
-const stackItems = `stackItems[]{ _key, name, iconSlug, roleLabel, section }`
+const stackItems = `stackItems[]{ _key, name, iconSlug, section }`
 
-const sidebarStack = `"sidebarStack": *[_id == "skillsPage"][0].stackItems[section == "main"]{ _key, name, iconSlug }`
+/** My info, or the old documents it replaces until scripts/migrate-my-info.ts has run. */
+const myInfoOr = (fields: string, old: string) => `coalesce(*[_id == "myInfo"][0]{${fields}}, {${old}})`
 
-/** Everything every page needs: site-wide text, menu, and search & sharing settings. */
+const links = `[]{ _key, label, href }`
+
+/** Everything every page needs: who Jake is, the menu, and search & sharing settings. */
 export const siteQuery = defineQuery(`{
-  "globals": *[_id == "siteGlobals"][0]{
-    bigTitle, name, tagline, footerLinks[]{ _key, label, href }, newTabNote, navAriaLabel,
-    overviewNavLabel, photosNavLabel, stackNavLabel, mainStackSidebarLabel, contactSidebarLabel, availabilityLine,
-    menuOpenLabel, menuCloseLabel,
-    notFoundTitle, notFoundBody, notFoundLinkLabel, notFoundHint
-  },
-  "nav": {
-    "projects": *[_id == "projectsPage"][0].pageName,
+  "me": ${myInfoOr(
+    `name, title, shortBio, links${links}`,
+    `...*[_id == "siteGlobals"][0]{ name, "title": tagline, "links": footerLinks${links} },
+    ...*[_id == "homePage"][0]{ "shortBio": array::join([headline, intro][defined(@) && @ != ""], ". ") }`,
+  )},
+  "bigTitle": *[_id == "siteGlobals"][0].bigTitle,
+  "menu": coalesce(*[_id == "siteGlobals"][0].menu{ overview, work, photos, about }, {
+    "overview": *[_id == "siteGlobals"][0].overviewNavLabel,
+    "work": *[_id == "projectsPage"][0].pageName,
+    "photos": coalesce(*[_id == "siteGlobals"][0].photosNavLabel, *[_id == "photosPage"][0].pageName),
     "about": *[_id == "aboutPage"][0].pageName
-  },
-  ${sidebarStack},
-  "photosNav": *[_id == "photosPage"][0]{ pageName },
+  }),
   "seo": *[_id == "seoSettings"][0]{
-    siteUrl, allowIndexing, hiddenPaths, personSummary, keywords, author, category,
-    siteName, "shareImage": shareImage${image}, shareImageAlt,
-    cardTopLine, cardGreenWord, cardBottomLine,
-    appName, appShortName, appDescription
-  },
-  "homeSeo": *[_id == "homePage"][0].${seo}
+    siteUrl, allowIndexing, hiddenPaths, keywords,
+    "shareImage": shareImage${image},
+    cardTopLine, cardGreenWord,
+    "pages": pages{
+      home{ title, description },
+      work{ title, description },
+      photos{ title, description },
+      about{ title, description }
+    }
+  }
 }`)
 
-export const homeQuery = defineQuery(`*[_id == "homePage"][0]{
-  headline, intro, bio${richText}, emailMeLabel, seeWorkLabel, githubLabel,
-  contactForm{
-    modalTitle, nameLabel, emailLabel, messageLabel,
-    sendLabel, successMessage, errorMessage, closeLabel
-  },
-  mainStackHeading, stackPageLinkLabel, workExplainedHeading, allProjectsLinkLabel,
-  "mainStack": *[_id == "skillsPage"][0].stackItems[section == "main"]{ _key, name, iconSlug },
+export const homeQuery = defineQuery(`{
+  "page": *[_id == "homePage"][0]{ emailMeLabel, seeWorkLabel, githubLabel, workExplainedHeading, allProjectsLinkLabel },
   "featured": *[_type == "project" && featured == true && defined(slug.current)] | order(orderRank asc){
     _id,
     name,
@@ -105,58 +102,21 @@ export const homeQuery = defineQuery(`*[_id == "homePage"][0]{
   }
 }`)
 
-const workFilterLabels = `traitFilterAllLabel,
-    traitFilterBusinessLabel,
-    traitFilterMapsLabel,
-    traitFilterCreativeLabel,
-    traitFilterClientWorkLabel,
-    traitClientBadgeLabel,
-    traitFilterAriaLabel,
-    traitFilterEmptyMessage`
-
 const projectTraits = `trait, isClientWork, traitNote`
 
-export const projectsPageQuery = defineQuery(`{
-  "page": *[_id == "projectsPage"][0]{
-    pageName,
-    visitSiteLabel,
-    sourceLabel,
-    projectCountLabel,
-    builtWithHeading,
-    howItWorksHeading,
-    detailsLinkLabel,
-    ${workFilterLabels},
-    ${seo}
-  },
-  "projects": *[_type == "project"] | order(orderRank asc){
-    _id,
-    name,
-    "slug": slug.current,
-    description,
-    link,
-    githubUrl,
-    ${projectTraits},
-    ${photos}
-  }
+export const projectsPageQuery = defineQuery(`*[_type == "project"] | order(orderRank asc){
+  _id,
+  name,
+  "slug": slug.current,
+  description,
+  link,
+  githubUrl,
+  ${projectTraits},
+  ${photos}
 }`)
 
-/** One work item's own page, plus the shared labels from the Work page. */
+/** One project's own page. */
 export const projectPageQuery = defineQuery(`{
-  "page": *[_id == "projectsPage"][0]{
-    pageName,
-    visitSiteLabel,
-    sourceLabel,
-    galleryAriaLabel,
-    openPhotoLabel,
-    previousPhotoLabel,
-    nextPhotoLabel,
-    closePhotoLabel,
-    projectCountLabel,
-    builtWithHeading,
-    howItWorksHeading,
-    detailsLinkLabel,
-    ${workFilterLabels}
-  },
   "stackCatalog": *[_id == "skillsPage"][0].stackItems[]{ _key, name, iconSlug },
   "project": *[_type == "project" && slug.current == $slug][0]{
     _id,
@@ -172,71 +132,37 @@ export const projectPageQuery = defineQuery(`{
     ${photos},
     details${richTextWithLists},
     ${projectDemo},
-    ${seo}
+    ${search}
   }
 }`)
 
 /** Page addresses of every project, in list order (static generation and the sitemap). */
 export const projectSlugsQuery = defineQuery(`*[_type == "project" && defined(slug.current)] | order(orderRank asc).slug.current`)
 
-export const experiencePageQuery = defineQuery(`*[_id == "experiencePage"][0]{
-  pageName,
-  roles[]{ _key, title, organization, organizationUrl, period, bullets, hideBehindSeeMore },
-  seeMoreLabel,
-  seeLessLabel,
-  educationHeading,
-  education[]{ _key, title, organization, organizationUrl, period, bullets },
-  certificationsHeading,
-  certifications[]{ _key, name, issuer, date, credentialLinkText, credentialUrl },
-  ${seo}
-}`)
-
 export const skillsPageQuery = defineQuery(`*[_id == "skillsPage"][0]{
-  pageName,
-  groups[]{ _key, label, items },
   ${stackItems},
   workflowHeading,
   workflowSteps[]{ _key, title, body, accent },
-  workflowSourceNote,
-  ${seo}
+  workflowSourceNote
 }`)
 
-export const aboutPageQuery = defineQuery(`{
-  "about": *[_id == "aboutPage"][0]{
-    pageName,
-    body${richText},
-    experienceHeading,
-    educationHeading,
-    certificationsHeading,
-    ${photos},
-    photoColumnLinkLabel,
-    photoColumnLinkHref,
-    ${seo}
-  },
-  "experience": *[_id == "experiencePage"][0]{
-    roles[]{ _key, title, organization, organizationUrl, period },
-    educationHeading,
+const resume = `roles[]{ _key, title, organization, organizationUrl, period },
     education[]{ _key, title, organization, organizationUrl, period },
-    certificationsHeading,
-    certifications[]{ _key, name, issuer, date, credentialLinkText, credentialUrl }
-  }
-}`)
+    certifications[]{ _key, name, issuer, date, credentialLinkText, credentialUrl }`
+
+export const aboutPageQuery = defineQuery(`${myInfoOr(
+  `"body": longBio${richText}, ${photos}, ${resume}`,
+  `...*[_id == "aboutPage"][0]{ body${richText}, ${photos} }, ...*[_id == "experiencePage"][0]{ ${resume} }`,
+)}`)
 
 export const photosPageQuery = defineQuery(`*[_id == "photosPage"][0]{
-  pageName,
   intro,
   photos[defined(asset)]{
     ...${image},
     _key,
     locationLabel,
     "location": select(hideLocation == true => null, coalesce(location, asset->metadata.location)){lat, lng}
-  },
-  galleryAriaLabel,
-  openPhotoLabel,
-  previousPhotoLabel,
-  nextPhotoLabel,
-  closePhotoLabel,
-  ${seo}
+  }
 }`)
 
 /** Redirects from Studio > Redirects. */

@@ -10,14 +10,15 @@ import {StarIcon} from '@sanity/icons/Star'
 import {UserIcon} from '@sanity/icons/User'
 import {defineSingleton} from 'sanity'
 
-/** One document per site page, plus the site-wide ones. Fixed ids = type names. */
+/** Documents that exist once. Fixed ids = type names. Archived ones are not in the Studio menu. */
 export const SINGLETONS = [
-  defineSingleton({documentId: 'siteGlobals', schemaType: 'siteGlobals', title: 'Site-wide', icon: EarthGlobeIcon}),
+  defineSingleton({documentId: 'myInfo', schemaType: 'myInfo', title: 'My info', icon: UserIcon}),
+  defineSingleton({documentId: 'siteGlobals', schemaType: 'siteGlobals', title: 'Menu & site name', icon: EarthGlobeIcon}),
   defineSingleton({documentId: 'homePage', schemaType: 'homePage', title: 'Homepage', icon: HomeIcon}),
-  defineSingleton({documentId: 'projectsPage', schemaType: 'projectsPage', title: 'Work page', icon: DocumentTextIcon}),
-  defineSingleton({documentId: 'experiencePage', schemaType: 'experiencePage', title: 'Experience', icon: CaseIcon}),
-  defineSingleton({documentId: 'skillsPage', schemaType: 'skillsPage', title: 'Stack icons', icon: BulbOutlineIcon}),
-  defineSingleton({documentId: 'aboutPage', schemaType: 'aboutPage', title: 'About', icon: UserIcon}),
+  defineSingleton({documentId: 'projectsPage', schemaType: 'projectsPage', title: 'Old Work page (archive)', icon: DocumentTextIcon}),
+  defineSingleton({documentId: 'experiencePage', schemaType: 'experiencePage', title: 'Old Experience (archive)', icon: CaseIcon}),
+  defineSingleton({documentId: 'skillsPage', schemaType: 'skillsPage', title: 'Stack', icon: BulbOutlineIcon}),
+  defineSingleton({documentId: 'aboutPage', schemaType: 'aboutPage', title: 'Old About (archive)', icon: UserIcon}),
   defineSingleton({documentId: 'photosPage', schemaType: 'photosPage', title: 'Photos', icon: ImagesIcon}),
   defineSingleton({documentId: 'caseStudyPage', schemaType: 'caseStudyPage', title: 'Case study (archive)', icon: StarIcon}),
   defineSingleton({documentId: 'seoSettings', schemaType: 'seoSettings', title: 'Search & sharing', icon: SearchIcon}),

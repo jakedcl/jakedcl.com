@@ -12,7 +12,8 @@ import ProjectPageActions from '@/app/components/ProjectPageActions'
 import {getProjectPage, getProjectSlugs, getSite} from '@/lib/content'
 import {devProjectDemoForSlug} from '@/lib/projectDemoDevFixture'
 import {projectExternalActions} from '@/lib/projectExternalActions'
-import {pageMetadata} from '@/lib/metadata'
+import {WORK_FILTER_LABELS, WORK_LABELS as labels} from '@/lib/labels'
+import {autoSeo, pageMetadata} from '@/lib/metadata'
 
 export const revalidate = 60
 
@@ -26,8 +27,14 @@ export async function generateStaticParams() {
 export async function generateMetadata({params}: Params): Promise<Metadata> {
   const {slug} = await params
   const [site, page] = await Promise.all([getSite(), getProjectPage(slug)])
-  if (!page.project || !page.labels.pageName) return {}
-  return pageMetadata(site, page.project.seo, `/work/${page.project.slug}`, 'article')
+  const {project} = page
+  if (!project || !site.nav.work) return {}
+  return pageMetadata(
+    site,
+    autoSeo(site, project.name, project.description, project.search),
+    `/work/${project.slug}`,
+    'article',
+  )
 }
 
 export default async function ProjectPage({params}: Params) {
@@ -40,8 +47,8 @@ export default async function ProjectPage({params}: Params) {
       </div>
     )
   }
-  const {project, labels} = page
-  if (!project || !labels.pageName) notFound()
+  const {project} = page
+  if (!project || (!site.loadError && !site.nav.work)) notFound()
 
   const {visit: visitLink, github: sourceLink} = projectExternalActions(project, labels)
   const demo = project.demo ?? devProjectDemoForSlug(project.slug)
@@ -77,17 +84,15 @@ export default async function ProjectPage({params}: Params) {
         trait={project.trait}
         isClientWork={project.isClientWork}
         traitNote={project.traitNote}
-        labels={labels.filterLabels}
+        labels={WORK_FILTER_LABELS}
         className="work-project-page__traits"
       />
 
       {project.description ? <p className="work-project-page__desc">{project.description}</p> : null}
 
-      {labels.builtWithHeading || project.builtWith.length > 0 ? (
+      {project.builtWith.length > 0 ? (
         <section className="work-project-page__block">
-          {labels.builtWithHeading ? (
-            <h2 className="work-project-page__subhead">{labels.builtWithHeading}</h2>
-          ) : null}
+          <h2 className="work-project-page__subhead">{labels.builtWithHeading}</h2>
           <BuiltWithPills items={project.builtWith} />
         </section>
       ) : null}
@@ -105,9 +110,7 @@ export default async function ProjectPage({params}: Params) {
 
       {project.howItWorks.length > 0 ? (
         <section className="work-project-page__block">
-          {labels.howItWorksHeading ? (
-            <h2 className="work-project-page__subhead">{labels.howItWorksHeading}</h2>
-          ) : null}
+          <h2 className="work-project-page__subhead">{labels.howItWorksHeading}</h2>
           <FlowDiagram steps={project.howItWorks} size="md" />
         </section>
       ) : null}

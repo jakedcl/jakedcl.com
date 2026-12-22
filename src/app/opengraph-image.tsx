@@ -22,7 +22,7 @@ const geistSansRegularPath = join(
   "node_modules/geist/dist/fonts/geist-sans/Geist-Regular.ttf",
 );
 
-// Card text comes from Studio: Site-wide > Big title, and Search & sharing > Generated preview card.
+// Card text comes from Studio: the logo text, Search & sharing > Link preview card, and My info.
 // The first word of the title is ink, the rest are yellow.
 export default async function OpenGraphImage() {
   const c = await getSite();
@@ -30,6 +30,8 @@ export default async function OpenGraphImage() {
     readFile(geistSansBoldPath),
     readFile(geistSansRegularPath),
   ]);
+  const host = c.siteUrl.replace(/^https?:\/\/(www\.)?/, "");
+  const bottomLine = [host, c.tagline].filter(Boolean).join(" · ");
   const words = c.bigTitle.split(/\s+/).filter(Boolean);
   const wordStyle = {
     fontSize: 140,
@@ -81,7 +83,7 @@ export default async function OpenGraphImage() {
           ))}
         </div>
         <div style={{ fontSize: 28, color: "#0a0a0a", opacity: 0.55 }}>
-          {c.cardBottomLine}
+          {bottomLine}
         </div>
       </div>
     ),

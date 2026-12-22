@@ -226,7 +226,7 @@ export async function runPhotoBatchUpload(options: RunPhotoBatchUploadOptions): 
   progress.phase = 'done'
   progress.message =
     progress.uploaded > 0
-      ? `Added ${progress.uploaded} of ${progress.total} photos${progress.skippedDuplicates ? ` (${progress.skippedDuplicates} duplicates skipped)` : ''}. Open Photos to review and publish.`
+      ? `Added ${progress.uploaded} of ${progress.total} photos${progress.skippedDuplicates ? ` (${progress.skippedDuplicates} duplicates skipped)` : ''}. They show on the live site within about a minute.`
       : progress.skippedDuplicates > 0
         ? `Skipped ${progress.skippedDuplicates} duplicate${progress.skippedDuplicates === 1 ? '' : 's'}.`
         : failures.length

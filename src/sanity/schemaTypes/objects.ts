@@ -153,6 +153,23 @@ export const pageSeoType = defineType({
   ],
 })
 
+/** Optional replacement for the text Google and shared links get automatically. */
+export const searchTextType = defineType({
+  name: 'searchText',
+  title: 'Google and sharing text',
+  type: 'object',
+  fields: [
+    defineField({name: 'title', title: 'Title', type: 'string'}),
+    defineField({
+      name: 'description',
+      title: 'Description',
+      type: 'text',
+      rows: 3,
+      validation: (rule) => rule.max(160).warning('Google cuts this off after about 160 characters.'),
+    }),
+  ],
+})
+
 export const siteLinkType = defineType({
   name: 'siteLink',
   title: 'Link',
@@ -218,15 +235,17 @@ export const experienceRoleType = defineType({
       name: 'hideBehindSeeMore',
       title: 'Hide behind See More',
       type: 'boolean',
+      // About lists every job; nothing reads this anymore.
+      hidden: true,
       description: 'On: this job is folded away until a visitor clicks the See More button on /experience. Off: always shown.',
       initialValue: false,
     }),
   ],
   preview: {
-    select: {title: 'title', organization: 'organization', period: 'period', hidden: 'hideBehindSeeMore'},
-    prepare: ({title, organization, period, hidden}) => ({
+    select: {title: 'title', organization: 'organization', period: 'period'},
+    prepare: ({title, organization, period}) => ({
       title,
-      subtitle: [organization, period, hidden ? 'behind See More' : ''].filter(Boolean).join(' · '),
+      subtitle: [organization, period].filter(Boolean).join(' · '),
     }),
   },
 })
@@ -326,7 +345,7 @@ export const stackItemType = defineType({
     }),
   ],
   preview: {
-    select: {title: 'name', subtitle: 'section'},
+    select: {title: 'name'},
   },
 })
 
@@ -478,6 +497,7 @@ export const contactFormType = defineType({
 
 export const objectTypes = [
   pageSeoType,
+  searchTextType,
   siteLinkType,
   labeledLinkType,
   experienceRoleType,

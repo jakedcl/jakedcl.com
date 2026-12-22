@@ -3,7 +3,7 @@
 import {useEffect, useRef, useState, type MouseEvent, type RefObject} from 'react'
 
 import ContactForm, {type ContactFormProps} from '@/app/components/ContactForm'
-import type {ContactFormLabels} from '@/lib/contactFormDefaults'
+import type {ContactFormLabels} from '@/lib/labels'
 import {useFocusTrap} from '@/lib/useFocusTrap'
 
 function CloseIcon() {

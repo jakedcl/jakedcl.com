@@ -6,9 +6,9 @@ import {HomeIcon} from '@sanity/icons/Home'
 import {ImagesIcon} from '@sanity/icons/Images'
 import {LaunchIcon} from '@sanity/icons/Launch'
 import {PinIcon} from '@sanity/icons/Pin'
-import {SearchIcon} from '@sanity/icons/Search'
+import {CogIcon} from '@sanity/icons/Cog'
 import {BulbOutlineIcon} from '@sanity/icons/BulbOutline'
-import {DocumentTextIcon} from '@sanity/icons/DocumentText'
+import {ProjectsIcon} from '@sanity/icons/Projects'
 import {UserIcon} from '@sanity/icons/User'
 import {Box, Button, Card, Container, Flex, Grid, Heading, Spinner, Stack, Text} from '@sanity/ui'
 import {useClient, useWorkspace} from 'sanity'
@@ -20,27 +20,23 @@ import {studioHubQuery, type StudioHubQueryResult} from '@/sanity/lib/studioHubQ
 import {BulkPhotoUploader} from './BulkPhotoUploader'
 
 type SectionLink = {
-  id: string
+  /** Path in the Studio sidebar (structure.ts). */
+  path: string
   label: string
   icon: typeof HomeIcon
-  structurePath?: string
 }
 
 const sectionLinks: SectionLink[] = [
-  {id: 'homePage', label: 'Home', icon: HomeIcon},
-  {id: 'projects', label: 'Work / Projects', icon: DocumentTextIcon, structurePath: 'projects'},
-  {id: 'photosPage', label: 'Photos', icon: ImagesIcon},
-  {id: 'aboutPage', label: 'About', icon: UserIcon, structurePath: 'about'},
-  {id: 'skillsPage', label: 'Stack icons (on About)', icon: BulbOutlineIcon, structurePath: 'about'},
-  {id: 'seoSettings', label: 'Site Settings', icon: SearchIcon},
+  {path: 'myInfo', label: 'My info', icon: UserIcon},
+  {path: 'homePage', label: 'Homepage', icon: HomeIcon},
+  {path: 'projects', label: 'Work', icon: ProjectsIcon},
+  {path: 'skillsPage', label: 'Stack', icon: BulbOutlineIcon},
+  {path: 'photosPage', label: 'Photos', icon: ImagesIcon},
+  {path: 'settings', label: 'Settings', icon: CogIcon},
 ]
 
 function structureHref(basePath: string, item: SectionLink) {
-  const root = `${basePath.replace(/\/$/, '')}/structure`
-  if (item.id === 'skillsPage') {
-    return `${root}/about/skillsPage`
-  }
-  return item.structurePath ? `${root}/${item.structurePath}` : `${root}/${item.id}`
+  return `${basePath.replace(/\/$/, '')}/structure/${item.path}`
 }
 
 export function StudioHub() {
@@ -149,7 +145,7 @@ export function StudioHub() {
             <Grid gap={2} style={{gridTemplateColumns: 'repeat(auto-fill, minmax(11rem, 1fr))'}}>
               {sectionLinks.map((item) => (
                 <Button
-                  key={item.id}
+                  key={item.path}
                   as={Link}
                   href={structureHref(basePath, item)}
                   mode="ghost"
