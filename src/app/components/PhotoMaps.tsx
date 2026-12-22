@@ -29,6 +29,8 @@ import styles from './PhotosGallery.module.css'
 
 /** 2× retina square thumb for 62px map pins */
 const MAP_PIN_THUMB_PX = 160
+/** The heatmap does not wait longer than this for slow pin photos. */
+const HEATMAP_WAIT_MS = 2000
 
 type MappedPhoto = {
   photo: GalleryPhoto
@@ -59,7 +61,9 @@ function photoBounds(photos: MappedPhoto[]) {
 function photoMarker(photo: GalleryPhoto, count: number) {
   const thumbnail = document.createElement('span')
   thumbnail.className = styles.markerFace
+  if (photo.color) thumbnail.style.backgroundColor = photo.color
   const image = document.createElement('img')
+  image.fetchPriority = 'high'
   image.src = sanityCdnImageSrc(photo.url, MAP_PIN_THUMB_PX, 75, {
     height: MAP_PIN_THUMB_PX,
     fit: 'crop',
@@ -207,15 +211,6 @@ export function PhotoMap({
       if (!tileLoaded) setTilesState('error')
     })
     const photoLocations = located.map(({location}) => location)
-    let heatmapCancelled = false
-    loadPhotoMapHeatmapData()
-      .then(([cells, tracks]) => {
-        if (heatmapCancelled) return
-        heatmapRef.current = attachPhotoMapHeatmap(map, cells, tracks, photoLocations)
-        heatmapRef.current.setEnabled(heatmapOnRef.current)
-      })
-      .catch(() => {})
-
     const clusters = new Supercluster<{photoIndex: number}, Record<never, never>>({
       radius: 72,
       extent: 256,
@@ -281,6 +276,21 @@ export function PhotoMap({
 
     renderMarkers()
     map.on('moveend', renderMarkers)
+
+    let heatmapCancelled = false
+    // The heatmap is about 1.8MB of data to read and draw, so the photos on the map go first.
+    const pinImages = [...canvas.current.querySelectorAll<HTMLImageElement>('.leaflet-marker-icon img')]
+    Promise.race([
+      Promise.allSettled(pinImages.map((image) => image.decode())),
+      new Promise((resolve) => setTimeout(resolve, HEATMAP_WAIT_MS)),
+    ])
+      .then(() => loadPhotoMapHeatmapData())
+      .then(([cells, tracks]) => {
+        if (heatmapCancelled) return
+        heatmapRef.current = attachPhotoMapHeatmap(map, cells, tracks, photoLocations)
+        heatmapRef.current.setEnabled(heatmapOnRef.current)
+      })
+      .catch(() => {})
 
     const observer = new ResizeObserver(() => map.invalidateSize())
     observer.observe(canvas.current)

@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Stack icons are read from disk when a page is rebuilt (src/lib/stackIconFile.ts).
+  outputFileTracingIncludes: { '/*': ['./public/stack-icons/*.svg'] },
   // /lab is a set of static pages in public/lab. Relative links inside the pieces need the
   // folder URL, so the bare /lab address serves the index page.
   async rewrites() {

@@ -160,6 +160,7 @@ export const photosPageQuery = defineQuery(`*[_id == "photosPage"][0]{
   photos[defined(asset)]{
     ...${image},
     _key,
+    "color": asset->metadata.palette.dominant.background,
     locationLabel,
     "location": select(hideLocation == true => null, coalesce(location, asset->metadata.location)){lat, lng}
   }

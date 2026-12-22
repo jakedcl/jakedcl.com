@@ -1,8 +1,7 @@
-'use client'
-
 import type {CSSProperties} from 'react'
 
 import StackIcon from '@/app/components/StackIcon'
+import StackNameButton from '@/app/components/StackNameButton'
 import type {StackIconRef} from '@/lib/content'
 
 const MIN_COLUMNS = 8
@@ -24,13 +23,7 @@ export default function StackEqualGrid({items}: {items: StackIconRef[]}) {
             // 0 to 1 across the row: keeps the name bubble inside the grid at both edges.
             style={{'--stack-x': (index % columns) / (columns - 1)} as CSSProperties}
           >
-            <button
-              type="button"
-              className="stack-page-grid__reveal"
-              aria-label={item.name}
-              // iOS does not focus a tapped button by itself.
-              onClick={(event) => event.currentTarget.focus()}
-            />
+            <StackNameButton name={item.name} />
             <StackIcon slug={item.iconSlug} name="" size={24} />
             <b>{item.name}</b>
           </li>

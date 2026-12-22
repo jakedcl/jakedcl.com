@@ -1,7 +1,6 @@
 'use client'
 
-import dynamic from 'next/dynamic'
-import {memo, useCallback, useRef, useState, type CSSProperties} from 'react'
+import {memo, useCallback, useEffect, useRef, useState, type CSSProperties} from 'react'
 
 import type {GalleryPhoto} from '@/lib/content'
 import {photoPosition} from '@/lib/photo'
@@ -11,17 +10,98 @@ import type {GalleryLabels} from './ProjectGallery'
 import PhotoLightbox from './PhotoLightbox'
 import styles from './PhotosGallery.module.css'
 
-const PhotoMap = dynamic(() => import('./PhotoMaps').then((maps) => maps.PhotoMap), {
-  ssr: false,
-  loading: () => <p className={styles.mapPlaceholder} role="status">Loading map…</p>,
-})
-const PhotoMiniMap = dynamic(() => import('./PhotoMaps').then((maps) => maps.PhotoMiniMap), {ssr: false})
+type Maps = typeof import('./PhotoMaps')
 
 /** Grid rows per column width. Must match `--rows-per-column` in PhotosGallery.module.css. */
 const ROWS_PER_COLUMN = 12
-/** Columns are about 105 to 220px wide, so these cover 1x to 3x screens without a long srcset per photo. */
-const TILE_WIDTHS = [240, 360, 480, 640]
-const TILE_SIZES = '(min-width: 900px) 190px, (min-width: 480px) 25vw, 34vw'
+/** Columns are about 105 to 215px wide, so these cover 1x to 3x screens without a long srcset per photo. */
+const TILE_WIDTHS = [200, 320, 400]
+const TILE_SIZES = '(min-width: 1700px) 200px, (min-width: 480px) 160px, 33vw'
+const TILE_QUALITY = 50
+
+/** The page itself carries these thumbnails, about the first two screens. The rest load near the screen. */
+const TILES_IN_PAGE = 64
+/** About one screen of thumbnails, so photos passed in a fast scroll hold up the next screen only briefly. */
+const LOADS_AT_ONCE = 40
+
+function tileImage(photo: GalleryPhoto) {
+  return {
+    srcSet: TILE_WIDTHS.map((width) => `${sanityCdnImageSrc(photo.url, width, TILE_QUALITY)} ${width}w`).join(', '),
+    src: sanityCdnImageSrc(photo.url, TILE_WIDTHS[1], TILE_QUALITY),
+  }
+}
+
+/**
+ * Loads thumbnails within one and a half screens, nearest first, a limited number at a time.
+ * `loading="lazy"` alone requests every photo a fast scroll passes and never drops one, so the
+ * photos on screen waited behind hundreds of others.
+ */
+function loadTilesNearScreen(list: HTMLUListElement, photos: GalleryPhoto[]) {
+  const waiting = new Map<Element, GalleryPhoto>()
+  const tiles = new Map<Element, GalleryPhoto>()
+  let loading = 0
+  let frame = 0
+
+  const distance = (tile: Element) => {
+    const {top, bottom} = tile.getBoundingClientRect()
+    return Math.max(top - window.innerHeight, -bottom, 0)
+  }
+  const loadNext = () => {
+    frame = 0
+    const free = LOADS_AT_ONCE - loading
+    if (free <= 0 || waiting.size === 0) return
+    let next = [...waiting.keys()]
+    if (next.length > free) {
+      const far = new Map(next.map((tile) => [tile, distance(tile)]))
+      next = next.sort((a, b) => far.get(a)! - far.get(b)!).slice(0, free)
+    }
+    for (const tile of next) {
+      const photo = waiting.get(tile)
+      const image = tile.querySelector('img')
+      waiting.delete(tile)
+      observer.unobserve(tile)
+      if (!photo || !image) continue
+      loading += 1
+      const done = () => {
+        image.removeEventListener('load', done)
+        image.removeEventListener('error', done)
+        loading -= 1
+        queueLoad()
+      }
+      image.addEventListener('load', done)
+      image.addEventListener('error', done)
+      const {srcSet, src} = tileImage(photo)
+      image.srcset = srcSet
+      image.src = src
+    }
+  }
+
+  /** Once a frame at most: measuring after every loaded photo would make scrolling stutter. */
+  const queueLoad = () => {
+    frame ||= requestAnimationFrame(loadNext)
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    for (const {target, isIntersecting} of entries) {
+      const photo = tiles.get(target)
+      if (isIntersecting && photo) waiting.set(target, photo)
+      else waiting.delete(target)
+    }
+    queueLoad()
+  }, {rootMargin: '150% 0px'})
+
+  photos.forEach((photo, index) => {
+    const tile = list.children[index]
+    if (!tile || tile.querySelector('img')?.hasAttribute('src')) return
+    tiles.set(tile, photo)
+    observer.observe(tile)
+  })
+  return () => {
+    cancelAnimationFrame(frame)
+    waiting.clear()
+    observer.disconnect()
+  }
+}
 
 /** Memoized: opening a photo or the map must not re-render well over a thousand tiles. */
 const PhotoTile = memo(function PhotoTile({
@@ -44,17 +124,17 @@ const PhotoTile = memo(function PhotoTile({
       <button
         type="button"
         className={styles.tile}
+        style={{backgroundColor: photo.color}}
         aria-label={label}
         onClick={(event) => onOpen(index, event.currentTarget)}
       >
         {/* Plain img: next/image writes about a dozen srcset entries per photo, megabytes of HTML here. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          loading={index < 12 ? 'eager' : 'lazy'}
+          loading={index < 12 ? 'eager' : index < TILES_IN_PAGE ? 'lazy' : undefined}
           decoding="async"
           sizes={TILE_SIZES}
-          srcSet={TILE_WIDTHS.map((width) => `${sanityCdnImageSrc(photo.url, width, 75)} ${width}w`).join(', ')}
-          src={sanityCdnImageSrc(photo.url, TILE_WIDTHS[1], 75)}
+          {...(index < TILES_IN_PAGE ? tileImage(photo) : null)}
           alt=""
           className={styles.tileImage}
           style={{objectPosition: photoPosition(photo)}}
@@ -67,7 +147,10 @@ const PhotoTile = memo(function PhotoTile({
 export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[]; labels: GalleryLabels}) {
   const [openIndex, setOpenIndex] = useState<number | null>(null)
   const [showMap, setShowMap] = useState(false)
+  // Not next/dynamic: React holds a loading state for 300ms, even when the map code is already here.
+  const [maps, setMaps] = useState<Maps | 'failed' | null>(null)
   const [mapFocus, setMapFocus] = useState<PhotoLocation | null>(null)
+  const grid = useRef<HTMLUListElement>(null)
   const mapDialog = useRef<HTMLDialogElement>(null)
   const gridOpener = useRef<HTMLButtonElement | null>(null)
   const mapOpener = useRef<HTMLButtonElement | null>(null)
@@ -76,8 +159,21 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
     gridOpener.current = opener
     setOpenIndex(index)
   }, [])
+  useEffect(() => (grid.current ? loadTilesNearScreen(grid.current, photos) : undefined), [photos])
+
+  const loadMaps = useCallback(() => {
+    import('./PhotoMaps').then(
+      (loaded) => setMaps(loaded),
+      () => setMaps('failed'),
+    )
+  }, [])
+
   const hasLocations = photos.some((photo) => photo.location)
   const location = openIndex === null ? undefined : photos[openIndex]?.location
+
+  useEffect(() => {
+    if (location) loadMaps()
+  }, [location, loadMaps])
 
   if (photos.length === 0) return null
 
@@ -90,6 +186,7 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
     setOpenIndex(null)
     setMapFocus(point)
     setShowMap(true)
+    loadMaps()
   }
 
   return (
@@ -99,13 +196,15 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
           type="button"
           className={`${styles.viewButton} ${styles.floating} ${styles.mapIsland}`}
           aria-haspopup="dialog"
+          onPointerEnter={loadMaps}
+          onFocus={loadMaps}
           onClick={(event) => openMap(null, event.currentTarget)}
         >
           <span aria-hidden>⌖</span> Map view
         </button>
 
         <div className={styles.gallery}>
-          <ul className={styles.masonry}>
+          <ul ref={grid} className={styles.masonry}>
             {photos.map((photo, index) => (
               <PhotoTile
                 key={photo.id}
@@ -135,10 +234,14 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
         >
           <span aria-hidden>▦</span> Back to grid
         </button>
-        {showMap && (hasLocations ? (
-          <PhotoMap photos={photos} focus={mapFocus} onOpen={openPhoto} />
+        {showMap && (hasLocations && maps && maps !== 'failed' ? (
+          <maps.PhotoMap photos={photos} focus={mapFocus} onOpen={openPhoto} />
         ) : (
-          <p className={styles.mapPlaceholder} role="status">No photos with a location yet.</p>
+          <p className={styles.mapPlaceholder} role="status">
+            {!hasLocations
+              ? 'No photos with a location yet.'
+              : maps === 'failed' ? 'The map could not load.' : 'Loading map…'}
+          </p>
         ))}
       </dialog>
 
@@ -153,7 +256,10 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
           closeLabel: labels.closeLabel || 'Close photo',
         }}
         galleryMode
-        footer={location && <PhotoMiniMap location={location} onOpen={() => openMap(location, gridOpener.current)} />}
+       
+        footer={location && maps && maps !== 'failed' && (
+          <maps.PhotoMiniMap location={location} onOpen={() => openMap(location, gridOpener.current)} />
+        )}
       />
     </section>
   )
