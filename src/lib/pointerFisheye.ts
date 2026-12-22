@@ -968,6 +968,7 @@ export function startPointerFisheye({
     surface.removeEventListener('touchend', onTouchEnd)
     surface.removeEventListener('touchcancel', onTouchCancel)
     gridCanvas.remove()
-    applyPresence()
+    // Always drop the filter: a link click can tear down mid-press, when applyPresence keeps it on.
+    for (const el of surfaces) el.style.filter = ''
   }
 }

@@ -15,7 +15,7 @@ import {
 } from '@/sanity/lib/photoFileCollect'
 import {
   createInitialPhotoUploadProgress,
-  fetchExistingPhotoFilenames,
+  fetchExistingPhotos,
   runPhotoBatchUpload,
   type PhotoBatchFailure,
   type PhotoUploadProgress,
@@ -34,7 +34,6 @@ export function BulkPhotoUploader({onUploadsFinished}: BulkPhotoUploaderProps) {
   )
   const [progress, setProgress] = useState<PhotoUploadProgress>(createInitialPhotoUploadProgress)
   const [failures, setFailures] = useState<PhotoBatchFailure[]>([])
-  const [queued, setQueued] = useState<PhotoIngestItem[]>([])
   const filePicker = useRef<HTMLInputElement>(null)
   const folderPicker = useRef<HTMLInputElement>(null)
   const abortRef = useRef<AbortController | null>(null)
@@ -44,17 +43,16 @@ export function BulkPhotoUploader({onUploadsFinished}: BulkPhotoUploaderProps) {
       if (running || items.length === 0) return
       setRunning(true)
       setFailures([])
-      setQueued(items)
       abortRef.current?.abort()
       const controller = new AbortController()
       abortRef.current = controller
 
       try {
-        const existingFilenames = await fetchExistingPhotoFilenames(client)
+        const existing = await fetchExistingPhotos(client)
         const result = await runPhotoBatchUpload({
           client,
           items,
-          existingFilenames,
+          existing,
           onProgress: setProgress,
           signal: controller.signal,
         })
@@ -76,11 +74,8 @@ export function BulkPhotoUploader({onUploadsFinished}: BulkPhotoUploaderProps) {
   )
 
   const retryFailed = useCallback(() => {
-    if (failures.length === 0 || queued.length === 0) return
-    const failedNames = new Set(failures.map((row) => row.baseName))
-    const retryItems = queued.filter((item) => failedNames.has(item.baseName))
-    void startUpload(retryItems)
-  }, [failures, queued, startUpload])
+    void startUpload(failures.map((row) => row.item))
+  }, [failures, startUpload])
 
   const savings =
     progress.originalBytes > 0
@@ -213,7 +208,7 @@ export function BulkPhotoUploader({onUploadsFinished}: BulkPhotoUploaderProps) {
             </Flex>
             {failures.length > 0 ? (
               <Text size={1} role="alert" style={{color: 'var(--card-badge-critical-fg-color)'}}>
-                Could not upload: {failures.map((row) => row.baseName).join(', ')}
+                Could not upload: {failures.map((row) => row.item.baseName).join(', ')}
               </Text>
             ) : null}
           </Stack>

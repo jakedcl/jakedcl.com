@@ -23,7 +23,7 @@ export function shouldIgnorePhotoUploadPath(relativePath: string): boolean {
 
 export type PhotoIngestItem = {
   file: File
-  /** Basename used for dedupe and display. */
+  /** Basename used for display and the uploaded filename. */
   baseName: string
   fromContainer: boolean
 }
@@ -103,8 +103,4 @@ export async function collectPhotosFromDataTransfer(dataTransfer: DataTransfer):
     return items
   }
   return photoItemsFromFileList(dataTransfer.files, true)
-}
-
-export function normalizePhotoDedupeKey(baseName: string): string {
-  return baseName.trim().toLowerCase()
 }

@@ -1,8 +1,7 @@
 import {describe, expect, it} from 'vitest'
 
-import {buildExistingFilenameSet} from './photoBatchUpload'
 import {PHOTO_MAX_DIMENSION, scaleToMaxDimension} from './photoCompression'
-import {isPhotoUploadFile, normalizePhotoDedupeKey, shouldIgnorePhotoUploadPath} from './photoFileCollect'
+import {isPhotoUploadFile, shouldIgnorePhotoUploadPath} from './photoFileCollect'
 import {formatBytes, formatCompressionSummary} from './formatBytes'
 import {runPool} from './runPool'
 
@@ -14,18 +13,6 @@ describe('scaleToMaxDimension', () => {
   it('scales down the longest edge', () => {
     expect(scaleToMaxDimension(4000, 3000, 2000)).toEqual({width: 2000, height: 1500})
     expect(scaleToMaxDimension(1500, 3200, 2000)).toEqual({width: 938, height: 2000})
-  })
-})
-
-describe('photo dedupe helpers', () => {
-  it('normalizes basenames for comparison', () => {
-    expect(normalizePhotoDedupeKey('IMG_001.JPG')).toBe('img_001.jpg')
-  })
-
-  it('builds a set of existing filenames', () => {
-    const set = buildExistingFilenameSet(['IMG_1.jpg', null, 'IMG_2.JPG'])
-    expect(set.has('img_1.jpg')).toBe(true)
-    expect(set.has('img_2.jpg')).toBe(true)
   })
 })
 

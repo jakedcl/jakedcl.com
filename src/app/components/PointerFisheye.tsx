@@ -1,5 +1,6 @@
 'use client'
 
+import { usePathname } from 'next/navigation'
 import { useEffect, useId, useRef } from 'react'
 
 import {
@@ -7,14 +8,20 @@ import {
   startPointerFisheye,
 } from '@/lib/pointerFisheye'
 
-/** Mounted only from `(portfolio)/layout`; keep the warp engine alive across client navigations. */
+/**
+ * Mounted only from `(portfolio)/layout`; keep the warp engine alive across client navigations.
+ * Off on /photos: the grid canvas and filter cover the full page height, which freezes the
+ * browser on a page that tall and defeats lazy loading.
+ */
 export default function PointerFisheye() {
   const reactId = useId()
+  const enabled = usePathname() !== '/photos'
   const filterId = `pointer-fisheye-${reactId.replace(/:/g, '')}`
   const svgRef = useRef<SVGSVGElement>(null)
   const dispCanvasRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
+    if (!enabled) return
     const svg = svgRef.current
     const dispCanvas = dispCanvasRef.current
     if (!svg || !dispCanvas) return
@@ -48,7 +55,7 @@ export default function PointerFisheye() {
       fineMq,
       reduceMq,
     })
-  }, [filterId])
+  }, [enabled, filterId])
 
   return (
     <>
