@@ -17,6 +17,8 @@ export const myInfoType = defineType({
   name: 'myInfo',
   title: 'My info',
   type: 'document',
+  // Locked until the Hub button has filled it: a half-filled copy would blank parts of the site.
+  readOnly: ({document}) => !document?._createdAt,
   description: 'Everything about you, in one place. The homepage, About page, Google, and shared links all use it.',
   groups: [
     {name: 'basics', title: 'Basics', default: true},
@@ -237,6 +239,8 @@ export const siteGlobalsType = defineType({
       name: 'menu',
       title: 'Menu names',
       type: 'object',
+      // Locked until the Hub button has filled them, see My info.
+      readOnly: ({value}) => !value,
       description: 'These are also the headings on the Work and About pages.',
       fields: [
         menuName('overview', 'Homepage'),

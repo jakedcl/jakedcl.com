@@ -42,7 +42,7 @@ Jake edits only in Studio. **Text about Jake or his work, URLs, and redirects ne
 
 Google titles and descriptions are built by `autoSeo` (`src/lib/metadata.ts`). Do not add per-page SEO fields that repeat the bio.
 
-Retired fields are `hidden` in the schema and retired documents (`aboutPage`, `experiencePage`, `projectsPage`, `caseStudyPage`) are read-only in `schemaTypes/archive.ts`, so no text is lost. Until `scripts/migrate-my-info.ts` has run, `queries.ts` falls back to them.
+Retired fields are `hidden` in the schema and retired documents (`aboutPage`, `experiencePage`, `projectsPage`, `caseStudyPage`) are read-only in `schemaTypes/archive.ts`, so no text is lost. Until the Studio Hub's one-time “Move my text into My info” button has run (`copyToMyInfo.ts`), `queries.ts` falls back to them and My info is locked.
 
 The old `settings` doc (`9dae2a8c-ff4f-4d8c-8cf6-411f02301eaf`) is kept read-only and hidden from Studio; nothing reads it. Do not delete it.
 

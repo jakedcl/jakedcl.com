@@ -55,7 +55,7 @@ const projectDemo = `demo{
 
 const stackItems = `stackItems[]{ _key, name, iconSlug, section }`
 
-/** My info, or the old documents it replaces until scripts/migrate-my-info.ts has run. */
+/** My info, or the old documents it replaces until the Studio Hub button has copied them. */
 const myInfoOr = (fields: string, old: string) => `coalesce(*[_id == "myInfo"][0]{${fields}}, {${old}})`
 
 const links = `[]{ _key, label, href }`

@@ -18,6 +18,7 @@ import {apiVersion} from '@/sanity/env'
 import {studioHubQuery, type StudioHubQueryResult} from '@/sanity/lib/studioHubQueries'
 
 import {BulkPhotoUploader} from './BulkPhotoUploader'
+import {CopyToMyInfo} from './CopyToMyInfo'
 
 type SectionLink = {
   /** Path in the Studio sidebar (structure.ts). */
@@ -104,6 +105,8 @@ export function StudioHub() {
               />
             </Flex>
           </Flex>
+
+          {data && !data.hasMyInfo ? <CopyToMyInfo onDone={refresh} /> : null}
 
           <BulkPhotoUploader onUploadsFinished={refresh} />
 

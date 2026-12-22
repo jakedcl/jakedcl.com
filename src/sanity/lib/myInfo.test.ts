@@ -1,7 +1,7 @@
 import {evaluate, parse} from 'groq-js'
 import {describe, expect, it} from 'vitest'
 
-import {menuFrom, myInfoFrom, type OldDocs} from '../../../scripts/migrate-my-info'
+import {menuFrom, myInfoFrom, type OldDocs} from './copyToMyInfo'
 import {aboutPageQuery, siteQuery} from './queries'
 
 const block = {_key: 'b', _type: 'block', style: 'normal', children: [{_key: 's', _type: 'span', marks: [], text: 'Long bio.'}], markDefs: []}
