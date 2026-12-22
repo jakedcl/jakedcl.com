@@ -14,6 +14,8 @@ const ZAP_GROW_MS = 700
 const ZAP_FAST_PER_MS = 0.03
 const ZAP_EASE_MS = 1100
 const NAV_SPIN_EASE = 0.08
+// One extra turn when the globe is tapped as the menu button.
+const BURST_EASE_MS = 420
 
 function easeOutBack(t: number) {
   const c1 = 1.4
@@ -26,6 +28,7 @@ export default function HeaderGlobe({
   zapDelaySeconds,
   navSpinIndex,
   navSectionCount,
+  spinBurst = 0,
 }: {
   /** Replay the zap-in (home intro). Read once when the globe mounts. */
   zap: boolean
@@ -35,16 +38,23 @@ export default function HeaderGlobe({
   navSpinIndex?: number
   /** Number of sidebar nav sections; enables lab-style section spin when > 0. */
   navSectionCount?: number
+  /** Each increase adds one fast, easing turn. */
+  spinBurst?: number
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const initial = useRef({ zap, delay: zapDelaySeconds * 1000 })
   const navSpinIndexRef = useRef(navSpinIndex ?? 0)
   const navSectionCountRef = useRef(navSectionCount ?? 0)
+  const burstAtRef = useRef<number | null>(null)
 
   useEffect(() => {
     navSpinIndexRef.current = navSpinIndex ?? 0
     navSectionCountRef.current = navSectionCount ?? 0
   }, [navSpinIndex, navSectionCount])
+
+  useEffect(() => {
+    if (spinBurst > 0) burstAtRef.current = performance.now()
+  }, [spinBurst])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -94,6 +104,11 @@ export default function HeaderGlobe({
         if (doZap && age < 0) return
         const t = Math.max(0, age)
         spin = GLOBE.spin + slow * t
+        // A full turn ends where it began, so a finished burst leaves no jump.
+        const burstAt = burstAtRef.current
+        if (burstAt !== null) {
+          spin += TAU * (1 - Math.exp(-Math.max(0, now - burstAt) / BURST_EASE_MS))
+        }
         if (doZap) {
           spin += (ZAP_FAST_PER_MS - slow) * ZAP_EASE_MS * (1 - Math.exp(-t / ZAP_EASE_MS))
           scale = Math.max(0.02, easeOutBack(Math.min(1, t / ZAP_GROW_MS)))

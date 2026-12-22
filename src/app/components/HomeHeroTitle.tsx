@@ -2,7 +2,8 @@
 
 import {useEffect, useState} from 'react'
 
-import IntroName, {introTypingDoneMs} from '@/app/components/IntroName'
+import {GlobeMenuButton} from '@/app/components/MobileMenu'
+import IntroName, {introGlobeDelaySeconds, introTypingDoneMs} from '@/app/components/IntroName'
 import {introTitleCompact} from '@/lib/sections'
 
 function prefersReducedMotion() {
@@ -12,7 +13,7 @@ function prefersReducedMotion() {
   )
 }
 
-function HomeHeroTitleInner({title}: {title: string}) {
+function HomeHeroTitleInner({title, menuLabel}: {title: string; menuLabel: string}) {
   const [ready, setReady] = useState(prefersReducedMotion)
 
   useEffect(() => {
@@ -23,14 +24,21 @@ function HomeHeroTitleInner({title}: {title: string}) {
   }, [title, ready])
 
   return (
-    <div className="opt1-hero__title-wrap">
+    <div className={`opt1-hero__title-wrap${menuLabel ? ' opt1-hero__title-wrap--menu' : ''}`}>
       <IntroName title={title} compact={introTitleCompact(title)} ready={ready} />
+      {menuLabel ? (
+        <GlobeMenuButton
+          label={menuLabel}
+          zap={!ready}
+          zapDelaySeconds={introGlobeDelaySeconds(title)}
+        />
+      ) : null}
     </div>
   )
 }
 
-/** Big title typewriter on the homepage hero. */
-export default function HomeHeroTitle({title}: {title: string}) {
+/** Big title typewriter on the homepage hero. On narrow screens its globe is the menu button. */
+export default function HomeHeroTitle({title, menuLabel}: {title: string; menuLabel: string}) {
   const [replayKey, setReplayKey] = useState(0)
 
   useEffect(() => {
@@ -43,5 +51,5 @@ export default function HomeHeroTitle({title}: {title: string}) {
 
   if (!title) return null
 
-  return <HomeHeroTitleInner key={replayKey} title={title} />
+  return <HomeHeroTitleInner key={replayKey} title={title} menuLabel={menuLabel} />
 }

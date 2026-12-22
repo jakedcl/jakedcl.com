@@ -1640,6 +1640,41 @@ body::before {
   display: block;
 }
 
+/* Net globe + menu lines as one button: in the mobile bar, and on the ink rule in the home hero. */
+.globe-menu-btn {
+  --intro-globe: 1.9rem;
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Grows the tap area to at least 44px without moving anything. */
+.globe-menu-btn::before {
+  content: "";
+  position: absolute;
+  inset: -0.6rem;
+}
+
+.globe-menu-btn .intro-globe {
+  position: static;
+  flex: none;
+}
+
+.globe-menu-btn__lines {
+  display: block;
+  flex: none;
+  width: 1.125rem;
+  height: 1rem;
+}
+
 .portfolio-sidebar {
   display: none;
 }
@@ -1683,11 +1718,6 @@ body::before {
 
 .sidebar-bar-nav--home-top {
   margin-top: 0;
-}
-
-.mobile-topbar--home {
-  justify-content: flex-end;
-  padding-block: 0.75rem;
 }
 
 .sidebar-drawer__head--home {
@@ -1893,11 +1923,6 @@ body.sidebar-menu-open {
   overflow: hidden;
 }
 
-body.sidebar-menu-open .mobile-topbar > .mobile-menu-btn {
-  visibility: hidden;
-  pointer-events: none;
-}
-
 .opt1-main,
 .work-detail-inner {
   padding: 1.75rem 1.25rem 3rem;
@@ -1909,6 +1934,7 @@ body.sidebar-menu-open .mobile-topbar > .mobile-menu-btn {
   }
 
   .mobile-topbar,
+  .globe-menu-btn,
   .sidebar-drawer,
   .sidebar-overlay {
     display: none;
@@ -1972,6 +1998,35 @@ body.sidebar-menu-open .mobile-topbar > .mobile-menu-btn {
 
   .opt1-hero__title-wrap .intro-name--compact {
     font-size: clamp(1.4rem, 6.5vw, 1.95rem);
+  }
+}
+
+/* Below the sidebar breakpoint the hero globe is the menu button. */
+@media (max-width: 899.98px) {
+  .opt1-hero__title-wrap--menu {
+    position: relative;
+  }
+
+  .opt1-hero__title-wrap--menu .intro-name {
+    min-height: calc(1.9rem + 0.7rem);
+    padding-right: 3.9rem;
+  }
+
+  .opt1-hero__title-wrap--menu .intro-name > .intro-globe {
+    display: none;
+  }
+
+  .opt1-hero__title-wrap--menu .globe-menu-btn {
+    position: absolute;
+    z-index: 3;
+    right: 0;
+    bottom: 0.6rem;
+  }
+}
+
+@media (max-width: 22.5rem) {
+  .opt1-hero__title-wrap--menu .intro-name--compact {
+    font-size: 6.3vw;
   }
 }
 
