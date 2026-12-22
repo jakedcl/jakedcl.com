@@ -9,7 +9,7 @@ export type PreparedPhotoUpload = {
   location?: PhotoLocation
   originalBytes: number
   outputBytes: number
-  /** Basename from the source file, for dedupe before extension changes. */
+  /** Basename from the source file, before extension changes. */
   sourceBaseName: string
 }
 

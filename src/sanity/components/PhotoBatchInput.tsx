@@ -8,7 +8,7 @@ import {formatCompressionSummary} from '@/sanity/lib/formatBytes'
 import {photoItemsFromFileList} from '@/sanity/lib/photoFileCollect'
 import {
   createInitialPhotoUploadProgress,
-  fetchExistingPhotoFilenames,
+  fetchExistingPhotos,
   runPhotoBatchUpload,
   type PhotoBatchFailure,
   type PhotoGalleryImageItem,
@@ -28,13 +28,13 @@ export default function PhotoBatchInput(props: ArrayOfObjectsInputProps) {
     setFailures([])
     setProgress(createInitialPhotoUploadProgress())
 
-    const existingFilenames = await fetchExistingPhotoFilenames(client)
+    const existing = await fetchExistingPhotos(client)
     const items = photoItemsFromFileList(files, false)
 
     const result = await runPhotoBatchUpload({
       client,
       items,
-      existingFilenames,
+      existing,
       patchDocument: false,
       onGalleryItems: (batch: PhotoGalleryImageItem[]) => {
         props.onChange(
@@ -102,7 +102,7 @@ export default function PhotoBatchInput(props: ArrayOfObjectsInputProps) {
           ) : null}
           {failures.length > 0 && (
             <p className="mt-2 text-sm" role="alert">
-              Could not upload {failures.map((row) => row.baseName).join(', ')}. Try selecting those files again.
+              Could not upload {failures.map((row) => row.item.baseName).join(', ')}. Try selecting those files again.
             </p>
           )}
         </div>
