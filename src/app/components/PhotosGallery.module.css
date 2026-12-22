@@ -319,38 +319,132 @@
   text-align: center;
 }
 
-.clusterTray {
+.clusterStrip {
   position: absolute;
   z-index: 1001;
+  /* Leaves the map credit visible underneath. */
   bottom: calc(env(safe-area-inset-bottom) + 1.5rem);
-  left: max(0.6rem, env(safe-area-inset-left));
-  right: max(0.6rem, env(safe-area-inset-right));
-  max-width: 28rem;
-  max-height: 55%;
-  overflow: auto;
-  padding: 0.65rem;
-  border: 1px solid var(--ink);
-  background: var(--cream);
+  left: max(0.75rem, env(safe-area-inset-left));
+  right: max(0.75rem, env(safe-area-inset-right));
+  /* The map stays usable between the buttons. */
+  pointer-events: none;
 }
 
-.clusterHeader {
+.clusterStrip button,
+.clusterCount,
+.clusterRow {
+  pointer-events: auto;
+}
+
+.clusterBar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 0.5rem;
 }
 
-.clusterGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(3.5rem, 1fr));
-  gap: 0.35rem;
+.clusterCount {
+  display: flex;
+  align-items: center;
+  height: 2.75rem;
+  border: 2px solid var(--ink);
+  background: var(--cream);
+  color: var(--ink);
+  box-shadow: 0 2px 16px #000a;
+  font: 600 0.75rem var(--font-mono);
 }
 
-.clusterGrid button {
+.clusterCount h2 {
+  padding-left: 0.85rem;
+  outline: none;
+  white-space: nowrap;
+}
+
+.clusterCount button {
+  width: 2.75rem;
+  height: 100%;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.clusterCount button:hover {
+  background: var(--signal-yellow);
+}
+
+.clusterArrows {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.clusterArrows button {
+  justify-content: center;
+  min-width: 2.75rem;
+  font-size: 1rem;
+}
+
+.clusterArrows button[aria-disabled='true'] {
+  background: var(--cream);
+  color: color-mix(in srgb, var(--ink) 35%, transparent);
+  cursor: default;
+}
+
+.clusterRow {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.clusterRow::-webkit-scrollbar {
+  display: none;
+}
+
+.clusterRow li {
+  flex: none;
+  aspect-ratio: 4 / 3;
+  scroll-snap-align: start;
+}
+
+.clusterCard {
+  position: relative;
   display: block;
   width: 100%;
-  aspect-ratio: 1;
+  height: 100%;
+  overflow: hidden;
+  border: 2px solid var(--cream);
+  border-radius: 0.6rem;
+  background: var(--ink);
   cursor: zoom-in;
+}
+
+.clusterCard img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.clusterPlace {
+  position: absolute;
+  inset: auto 0 0;
+  overflow: hidden;
+  padding: 1.75rem 0.6rem 0.45rem;
+  background: linear-gradient(transparent, #000c);
+  color: var(--cream);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.clusterCount button:focus-visible,
+.clusterCard:focus-visible {
+  outline: 3px solid var(--signal-blue);
+  outline-offset: -3px;
 }
 
 .radar {

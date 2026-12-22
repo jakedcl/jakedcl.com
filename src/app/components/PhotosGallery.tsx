@@ -3,9 +3,8 @@
 import {memo, useCallback, useEffect, useRef, useState, type CSSProperties} from 'react'
 
 import type {GalleryPhoto} from '@/lib/content'
-import {photoPosition} from '@/lib/photo'
+import {photoPosition, photoTileImage} from '@/lib/photo'
 import type {PhotoLocation} from '@/lib/photoLocation'
-import {sanityCdnImageSrc} from '@/lib/safeWeb'
 import type {GalleryLabels} from './ProjectGallery'
 import PhotoLightbox from './PhotoLightbox'
 import styles from './PhotosGallery.module.css'
@@ -14,22 +13,13 @@ type Maps = typeof import('./PhotoMaps')
 
 /** Grid rows per column width. Must match `--rows-per-column` in PhotosGallery.module.css. */
 const ROWS_PER_COLUMN = 12
-/** Columns are about 105 to 215px wide, so these cover 1x to 3x screens without a long srcset per photo. */
-const TILE_WIDTHS = [200, 320, 400]
+/** Columns are about 105 to 215px wide. */
 const TILE_SIZES = '(min-width: 1700px) 200px, (min-width: 480px) 160px, 33vw'
-const TILE_QUALITY = 50
 
 /** The page itself carries these thumbnails, about the first two screens. The rest load near the screen. */
 const TILES_IN_PAGE = 64
 /** About one screen of thumbnails, so photos passed in a fast scroll hold up the next screen only briefly. */
 const LOADS_AT_ONCE = 40
-
-function tileImage(photo: GalleryPhoto) {
-  return {
-    srcSet: TILE_WIDTHS.map((width) => `${sanityCdnImageSrc(photo.url, width, TILE_QUALITY)} ${width}w`).join(', '),
-    src: sanityCdnImageSrc(photo.url, TILE_WIDTHS[1], TILE_QUALITY),
-  }
-}
 
 /**
  * Loads thumbnails within one and a half screens, nearest first, a limited number at a time.
@@ -70,7 +60,7 @@ function loadTilesNearScreen(list: HTMLUListElement, photos: GalleryPhoto[]) {
       }
       image.addEventListener('load', done)
       image.addEventListener('error', done)
-      const {srcSet, src} = tileImage(photo)
+      const {srcSet, src} = photoTileImage(photo)
       image.srcset = srcSet
       image.src = src
     }
@@ -134,7 +124,7 @@ const PhotoTile = memo(function PhotoTile({
           loading={index < 12 ? 'eager' : index < TILES_IN_PAGE ? 'lazy' : undefined}
           decoding="async"
           sizes={TILE_SIZES}
-          {...(index < TILES_IN_PAGE ? tileImage(photo) : null)}
+          {...(index < TILES_IN_PAGE ? photoTileImage(photo) : null)}
           alt=""
           className={styles.tileImage}
           style={{objectPosition: photoPosition(photo)}}
