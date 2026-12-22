@@ -13,7 +13,7 @@ Jake DCL portfolio (`jakedcl.com`). Next.js 16 App Router, React 19, Tailwind v4
 
 ## Routes
 
-- `/` — overview (full-width hero: typed `myInfo.name` + globe, paragraph from `title` + `shortBio`, CTAs, project cards). The sidebar has no globe or `bigTitle` on `/`, and mobile has no top bar there: the hero globe is the menu button.
+- `/` — overview (full-width hero: typed `myInfo.name` + globe, paragraph from `shortBio` only, CTAs, project cards). The sidebar has no globe or `bigTitle` on `/`, and mobile has no top bar there: the hero globe is the menu button.
 - `/work` — mobile project index; wide view opens the first project (list + detail shell).
 - `/work/[slug]` — one page per work item (slug = the item's Page address in Studio). Desktop keeps the project list beside the detail. 404 for an unknown slug or when the Work menu name is empty.
 - `/about` — bio, about photos, unified equal-weight Stack icon grid (`#stack`, from `skillsPage` `stackItems`), experience rows (from `myInfo` roles), education, optional AI workflow block; no separate Experience nav item.
@@ -31,7 +31,7 @@ Jake edits only in Studio. **Text about Jake or his work, URLs, and redirects ne
 
 | Studio item | Document | Powers |
 | --- | --- | --- |
-| My info | `myInfo` | Name, `title` (“What you do”), short bio, contact links, long bio, About photos, jobs, schools, certifications. Homepage paragraph = `title` + `shortBio`; Google, sharing, and app text come from the same fields |
+| My info | `myInfo` | Name, `title` (“What you do”), short bio, contact links, long bio, About photos, jobs, schools, certifications. Homepage paragraph = `shortBio` only; `title` follows the name in Google and browser tab titles and on the link preview card; Google, sharing, and app descriptions use `shortBio` |
 | Homepage | `homePage` | Hero button labels, projects heading, optional all-projects link. Cards = featured projects |
 | Work | `project` docs | Name, slug, one `description` (+ optional shorter `featuredPitch` for the homepage), links, `trait`, `isClientWork`, `traitNote`, `techStack` (keys from Stack), `howItWorks`, `details`, `demo`, photos, optional `search` text. Order = drag-and-drop (`orderRank`). Item facts only from `docs/PROJECT_BRIEFS.md` |
 | Stack | `skillsPage` | `stackItems` (grid on `/about#stack`), optional AI workflow diagram |

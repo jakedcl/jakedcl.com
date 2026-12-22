@@ -39,7 +39,7 @@ export const myInfoType = defineType({
       title: 'What you do',
       type: 'string',
       group: 'basics',
-      description: 'A few words, e.g. Full stack software developer. Starts the homepage paragraph and follows your name on Google.',
+      description: 'A few words, e.g. Full stack software developer. Follows your name in browser tabs and on Google, and shows on the link preview card. Not in the homepage paragraph.',
       validation: (rule) => rule.max(60).warning('Keep it short: Google cuts off long titles.'),
     }),
     defineField({
@@ -48,7 +48,7 @@ export const myInfoType = defineType({
       type: 'text',
       rows: 4,
       group: 'basics',
-      description: 'One to three sentences. Comes right after “What you do” on the homepage, so don’t repeat it. Google and shared links use it too.',
+      description: 'The homepage paragraph, one to three sentences. Google and shared links use it too.',
     }),
     defineField({
       name: 'links',

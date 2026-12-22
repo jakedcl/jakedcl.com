@@ -3,18 +3,12 @@ import {describe, expect, it} from 'vitest'
 import {homeHeroLede} from '@/lib/content'
 
 describe('homeHeroLede', () => {
-  it('joins what I do and the short bio with a sentence break', () => {
-    expect(homeHeroLede('Full stack developer', 'Building in New York.')).toBe(
-      'Full stack developer. Building in New York.',
-    )
+  it('is the short bio and nothing else', () => {
+    expect(homeHeroLede(' Building in New York. ')).toBe('Building in New York.')
   })
 
-  it('returns only the part that is filled in', () => {
-    expect(homeHeroLede('', 'Maps and agents')).toBe('Maps and agents')
-    expect(homeHeroLede('Developer', ' ')).toBe('Developer')
-  })
-
-  it('does not double a period', () => {
-    expect(homeHeroLede('Hello.', 'World.')).toBe('Hello. World.')
+  it('is empty when the short bio is empty, so no paragraph renders', () => {
+    expect(homeHeroLede('')).toBe('')
+    expect(homeHeroLede(' ')).toBe('')
   })
 })
