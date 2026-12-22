@@ -7,6 +7,10 @@ import {runPool} from '@/sanity/lib/runPool'
 export const PHOTO_UPLOAD_CONCURRENCY = 4
 export const PHOTOS_PAGE_ID = 'photosPage'
 export const PHOTO_PATCH_BATCH_SIZE = 8
+/** Waits between tries, about a minute in total. `@sanity/client` never retries uploads or patches itself. */
+const RETRY_DELAYS_MS = [1000, 2000, 4000, 8000, 16000, 30000]
+/** Sanity cuts uploads off at 5 minutes; without this a stalled connection would hang forever. */
+const UPLOAD_TIMEOUT_MS = 5 * 60_000
 
 /** `source.name` on assets whose `source.id` is the SHA-256 of the original file. */
 export const PHOTO_HASH_SOURCE_NAME = 'original-sha256'
@@ -90,13 +94,38 @@ export async function fetchExistingPhotos(client: SanityClient, documentId = PHO
   return {hashes, assetIds}
 }
 
+/** True for rate limits, server errors and lost connections. Other 4xx answers will not change. */
+function isTemporaryError(error: unknown): boolean {
+  const status = (error as {statusCode?: unknown} | null)?.statusCode
+  return typeof status !== 'number' || status === 429 || status >= 500
+}
+
+async function withRetry<T>(task: () => Promise<T>, delays: readonly number[]): Promise<T> {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await task()
+    } catch (error) {
+      if (attempt >= delays.length || !isTemporaryError(error)) throw error
+      const wait = delays[attempt]! * (1 + Math.random() / 4)
+      await new Promise((resolve) => setTimeout(resolve, wait))
+    }
+  }
+}
+
+/** Safe to send twice: a save whose answer got lost is removed by key before it is added again. */
 async function appendPhotoItems(client: SanityClient, items: PhotoGalleryImageItem[]): Promise<void> {
-  if (items.length === 0) return
   await client
-    .patch(PHOTOS_PAGE_ID)
-    .setIfMissing({photos: []})
-    .insert('after', 'photos[-1]', items)
+    .transaction()
+    .patch(PHOTOS_PAGE_ID, (patch) =>
+      patch.setIfMissing({photos: []}).unset(items.map((item) => `photos[_key=="${item._key}"]`)),
+    )
+    .patch(PHOTOS_PAGE_ID, (patch) => patch.insert('after', 'photos[-1]', items))
     .commit({autoGenerateArrayKeys: false})
+}
+
+/** An unpublished Photos draft would replace the uploaded photos as soon as it is published. */
+export async function hasPhotosDraft(client: SanityClient): Promise<boolean> {
+  return client.fetch<boolean>('defined(*[_id == "drafts." + $id][0]._id)', {id: PHOTOS_PAGE_ID}, {perspective: 'raw'})
 }
 
 export type RunPhotoBatchUploadOptions = {
@@ -109,6 +138,7 @@ export type RunPhotoBatchUploadOptions = {
   patchDocument?: boolean
   onGalleryItems?: (items: PhotoGalleryImageItem[]) => void | Promise<void>
   onProgress?: (progress: PhotoUploadProgress) => void
+  retryDelaysMs?: readonly number[]
   signal?: AbortSignal
 }
 
@@ -129,6 +159,7 @@ export async function runPhotoBatchUpload(options: RunPhotoBatchUploadOptions): 
     patchDocument = true,
     onGalleryItems,
     onProgress,
+    retryDelaysMs = RETRY_DELAYS_MS,
     signal,
   } = options
 
@@ -144,17 +175,32 @@ export async function runPhotoBatchUpload(options: RunPhotoBatchUploadOptions): 
   const seenHashes = new Set(existing?.hashes)
   const seenAssetIds = new Set(existing?.assetIds)
   const patchQueue = new PhotoPatchQueue()
-  const pendingPatch: PhotoGalleryImageItem[] = []
+  const pendingPatch: Array<{item: PhotoIngestItem; hash: string; galleryItem: PhotoGalleryImageItem}> = []
 
   const flushPatch = async () => {
     const batch = pendingPatch.splice(0, pendingPatch.length)
     if (batch.length === 0) return
-    if (onGalleryItems) {
-      await onGalleryItems(batch)
+    const galleryItems = batch.map((row) => row.galleryItem)
+    try {
+      if (onGalleryItems) {
+        await onGalleryItems(galleryItems)
+      }
+      if (patchDocument) {
+        await patchQueue.enqueue(() => withRetry(() => appendPhotoItems(client, galleryItems), retryDelaysMs))
+      }
+      // Counted once saved, so the total never includes a photo the gallery does not have.
+      progress.uploaded += batch.length
+      progress.message = `Uploaded ${progress.uploaded} of ${progress.total}…`
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Could not save to the gallery'
+      for (const {item, hash, galleryItem} of batch) {
+        seenHashes.delete(hash)
+        seenAssetIds.delete(galleryItem.asset._ref)
+        failures.push({item, message})
+      }
+      progress.failed += batch.length
     }
-    if (patchDocument) {
-      await patchQueue.enqueue(() => appendPhotoItems(client, batch))
-    }
+    report()
   }
 
   const uploadOne = async (item: PhotoIngestItem) => {
@@ -176,14 +222,18 @@ export async function runPhotoBatchUpload(options: RunPhotoBatchUploadOptions): 
       progress.compressed += 1
       progress.originalBytes += prepared.originalBytes
       progress.outputBytes += prepared.outputBytes
-      progress.message = `Compressed & uploaded ${progress.uploaded} of ${progress.total}…`
       report()
 
-      const asset = await client.assets.upload('image', prepared.upload, {
-        filename: prepared.upload.name,
-        extract: ['blurhash', 'thumbhash', 'lqip', 'palette', 'location'],
-        source: {id: hash, name: PHOTO_HASH_SOURCE_NAME},
-      })
+      const asset = await withRetry(
+        () =>
+          client.assets.upload('image', prepared.upload, {
+            filename: prepared.upload.name,
+            extract: ['blurhash', 'thumbhash', 'lqip', 'palette', 'location'],
+            source: {id: hash, name: PHOTO_HASH_SOURCE_NAME},
+            timeout: UPLOAD_TIMEOUT_MS,
+          }),
+        retryDelaysMs,
+      )
 
       // Sanity returns the same asset for the same bytes, which catches photos stored without a hash.
       if (seenAssetIds.has(asset._id)) {
@@ -200,11 +250,7 @@ export async function runPhotoBatchUpload(options: RunPhotoBatchUploadOptions): 
         ...(prepared.location ? {location: {_type: 'geopoint', ...prepared.location}} : {}),
       }
 
-      pendingPatch.push(galleryItem)
-      progress.uploaded += 1
-      progress.message = `Compressed & uploaded ${progress.uploaded} of ${progress.total}…`
-      report()
-
+      pendingPatch.push({item, hash, galleryItem})
       if (pendingPatch.length >= patchBatchSize) {
         await flushPatch()
       }

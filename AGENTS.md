@@ -16,13 +16,13 @@ Jake DCL portfolio (`jakedcl.com`). Next.js 16 App Router, React 19, Tailwind v4
 - `/` — overview (full-width hero: typed `myInfo.name` + globe, paragraph from `shortBio` only, CTAs, project cards). The sidebar has no globe or `bigTitle` on `/`, and mobile has no top bar there: the hero globe is the menu button.
 - `/work` — mobile project index; wide view opens the first project (list + detail shell).
 - `/work/[slug]` — one page per work item (slug = the item's Page address in Studio). Desktop keeps the project list beside the detail. 404 for an unknown slug or when the Work menu name is empty.
-- `/about` — bio, about photos, unified equal-weight Stack icon grid (`#stack`, from `skillsPage` `stackItems`), experience rows (from `myInfo` roles), education, optional AI workflow block; no separate Experience nav item.
+- `/about` — bio, about photos, unified equal-weight Stack icon grid (`#stack`, two rows of up to 12; names under the icons when wide, icon-only with the name on hover, focus or tap when narrow; from `skillsPage` `stackItems`), experience rows (from `myInfo` roles), education, optional AI workflow block; no separate Experience nav item.
 - `/experience`, `/skills`, `/stack` — permanent redirects to `/about#stack` (`next.config.ts` plus app-route fallbacks).
 - Permanent redirects in `next.config.ts`: `/projects` → `/work` and `/projects/:slug*` → `/work/:slug*`.
 - Portfolio chrome: sticky sidebar (Overview, Work, Photos, About). On mobile the globe + menu lines button (`MobileMenu.tsx`) opens the same sidebar as a panel (M1).
 - `/studio` — Sanity Studio.
 - `/lab` — static design experiments in `public/lab/` (index + `pieces/*.html`), served by a rewrite in `next.config.ts`. Not in the menu or sitemap, `noindex`, `lab` is a reserved path. Their text lives in code (exception below). They read the globe from `/lab/lib/globe-config.js`, a route that serves `src/lib/globe/config.json`. `public/lab/email/globe-128.png` is a snapshot for the email signature piece and does not follow recolors.
-- `/photos` — photo gallery from Studio (`photosPage`). In the main menu (label from Settings > Menu names). Page metadata uses `noindex,nofollow`; `photos` is a reserved path. 404 when the gallery has no images.
+- `/photos` — photo gallery from Studio (`photosPage`): edge-to-edge CSS masonry in reading order (3 to 10 columns, `PhotosGallery.module.css`) with a floating Map view button. Must stay smooth with about 1,700 photos. In the main menu (label from Settings > Menu names). Page metadata uses `noindex,nofollow`; `photos` is a reserved path. 404 when the gallery has no images.
 - Anything else goes to `src/app/[...path]/page.tsx`: the rules in Studio > Redirects (exact path, or `/old/*` → `/new/*`), else 404. Redirects cannot take over a real page path (`RESERVED_FIRST_SEGMENTS` in `src/lib/routes.ts`; Studio blocks them).
 
 ## Content (do not mix sources)

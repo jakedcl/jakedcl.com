@@ -1,6 +1,6 @@
 'use client'
 
-import {useCallback, useRef, useState} from 'react'
+import {useCallback, useEffect, useRef, useState} from 'react'
 import {LaunchIcon} from '@sanity/icons/Launch'
 import {Box, Button, Card, Flex, Heading, Stack, Text} from '@sanity/ui'
 import {useClient} from 'sanity'
@@ -16,6 +16,7 @@ import {
 import {
   createInitialPhotoUploadProgress,
   fetchExistingPhotos,
+  hasPhotosDraft,
   runPhotoBatchUpload,
   type PhotoBatchFailure,
   type PhotoUploadProgress,
@@ -34,20 +35,32 @@ export function BulkPhotoUploader({onUploadsFinished}: BulkPhotoUploaderProps) {
   )
   const [progress, setProgress] = useState<PhotoUploadProgress>(createInitialPhotoUploadProgress)
   const [failures, setFailures] = useState<PhotoBatchFailure[]>([])
+  const [problem, setProblem] = useState('')
   const filePicker = useRef<HTMLInputElement>(null)
   const folderPicker = useRef<HTMLInputElement>(null)
   const abortRef = useRef<AbortController | null>(null)
+
+  useEffect(() => {
+    if (!running) return
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault()
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [running])
 
   const startUpload = useCallback(
     async (items: PhotoIngestItem[]) => {
       if (running || items.length === 0) return
       setRunning(true)
-      setFailures([])
+      setProblem('')
       abortRef.current?.abort()
       const controller = new AbortController()
       abortRef.current = controller
 
       try {
+        if (await hasPhotosDraft(client)) {
+          setProblem('Photos has unpublished changes. Publish or discard them first, then upload again.')
+          return
+        }
         const existing = await fetchExistingPhotos(client)
         const result = await runPhotoBatchUpload({
           client,
@@ -58,6 +71,8 @@ export function BulkPhotoUploader({onUploadsFinished}: BulkPhotoUploaderProps) {
         })
         setFailures(result.failures)
         if (result.progress.uploaded > 0) onUploadsFinished?.()
+      } catch {
+        setProblem('Could not reach the gallery, so nothing was uploaded. Check your connection and try again.')
       } finally {
         setRunning(false)
       }
@@ -92,6 +107,7 @@ export function BulkPhotoUploader({onUploadsFinished}: BulkPhotoUploaderProps) {
       </Heading>
       <Text size={1} muted>
         Drop a folder or hundreds of photos. Images compress in your browser before upload so GPS stays on the map.
+        Stay on this page and don’t edit Photos until it finishes.
       </Text>
       <Card
         padding={5}
@@ -156,6 +172,11 @@ export function BulkPhotoUploader({onUploadsFinished}: BulkPhotoUploaderProps) {
         />
       </Card>
 
+      {problem ? (
+        <Text size={1} role="alert" style={{color: 'var(--card-badge-critical-fg-color)'}}>
+          {problem}
+        </Text>
+      ) : null}
       {running || progress.phase === 'done' ? (
         <Card border radius={3} padding={3}>
           <Stack gap={3}>
@@ -206,9 +227,11 @@ export function BulkPhotoUploader({onUploadsFinished}: BulkPhotoUploaderProps) {
                 />
               ) : null}
             </Flex>
-            {failures.length > 0 ? (
+            {failures.length > 0 && !running ? (
               <Text size={1} role="alert" style={{color: 'var(--card-badge-critical-fg-color)'}}>
-                Could not upload: {failures.map((row) => row.item.baseName).join(', ')}
+                Could not upload {failures.length} photo{failures.length === 1 ? '' : 's'}:{' '}
+                {failures.slice(0, 10).map((row) => row.item.baseName).join(', ')}
+                {failures.length > 10 ? ` and ${failures.length - 10} more` : ''}. Reason: {failures[0]!.message}
               </Text>
             ) : null}
           </Stack>

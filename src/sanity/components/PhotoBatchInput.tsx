@@ -28,36 +28,39 @@ export default function PhotoBatchInput(props: ArrayOfObjectsInputProps) {
     setFailures([])
     setProgress(createInitialPhotoUploadProgress())
 
-    const existing = await fetchExistingPhotos(client)
-    const items = photoItemsFromFileList(files, false)
+    try {
+      const existing = await fetchExistingPhotos(client)
+      const items = photoItemsFromFileList(files, false)
 
-    const result = await runPhotoBatchUpload({
-      client,
-      items,
-      existing,
-      patchDocument: false,
-      onGalleryItems: (batch: PhotoGalleryImageItem[]) => {
-        props.onChange(
-          PatchEvent.from([
-            setIfMissing([]),
-            insert(
-              batch.map((item) => ({
-                _type: 'image' as const,
-                _key: item._key,
-                asset: item.asset,
-                ...(item.location ? {location: item.location} : {}),
-              })),
-              'after',
-              [-1],
-            ),
-          ]),
-        )
-      },
-      onProgress: setProgress,
-    })
+      const result = await runPhotoBatchUpload({
+        client,
+        items,
+        existing,
+        patchDocument: false,
+        onGalleryItems: (batch: PhotoGalleryImageItem[]) => {
+          props.onChange(
+            PatchEvent.from([
+              setIfMissing([]),
+              insert(
+                batch.map((item) => ({
+                  _type: 'image' as const,
+                  _key: item._key,
+                  asset: item.asset,
+                  ...(item.location ? {location: item.location} : {}),
+                })),
+                'after',
+                [-1],
+              ),
+            ]),
+          )
+        },
+        onProgress: setProgress,
+      })
 
-    setFailures(result.failures)
-    setBusy(false)
+      setFailures(result.failures)
+    } finally {
+      setBusy(false)
+    }
   }
 
   const savings =
