@@ -3106,7 +3106,7 @@ body.sidebar-menu-open {
   visibility: hidden;
 }
 
-/* Smallest phones: use a little of the page padding so 12 columns stay tappable. */
+/* Smallest phones: use a little of the page padding so 13 columns stay tappable. */
 @media (max-width: 22.5rem) {
   .stack-page-grid {
     margin-inline: -0.6rem;
