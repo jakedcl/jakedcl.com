@@ -6,32 +6,12 @@ import {usePathname} from 'next/navigation'
 import {useEffect, useMemo, useState, type CSSProperties, type ReactNode} from 'react'
 
 import HeaderGlobe from '@/app/components/HeaderGlobe'
-import {GlobeMenuButton, useMobileMenu} from '@/app/components/MobileMenu'
+import {GlobeCloseButton, GlobeMenuButton, useMobileMenu} from '@/app/components/MobileMenu'
 import NewTabNote from '@/app/components/NewTabNote'
 import type {Link as ContentLink, Site} from '@/lib/content'
 import {contentLinkClass} from '@/lib/contentLink'
 import {type NavMenuSlug, navBarAccentCssVar, type SectionNavItem} from '@/lib/sections'
 import {publicPathname} from '@/lib/routes'
-
-function MobileCloseIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width={22}
-      height={22}
-      fill="none"
-      aria-hidden
-      className="mobile-menu-btn__icon"
-    >
-      <path
-        d="M6 6l12 12M18 6 6 18"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-      />
-    </svg>
-  )
-}
 
 function activeSlug(pathname: string): NavMenuSlug | undefined {
   if (pathname === '/') return 'overview'
@@ -225,33 +205,24 @@ export default function PortfolioSidebar({
 
       <div
         id={dialogId}
-        className={`sidebar-drawer${open ? ' sidebar-drawer--open' : ''}`}
+        className="sidebar-menu"
         role="dialog"
         aria-modal={open}
         inert={!open}
         aria-label={site.navAriaLabel}
       >
-        {site.menuCloseLabel ? (
-          <div
-            className={`sidebar-drawer__head${hideHomeBrand ? ' sidebar-drawer__head--home' : ''}`}
-          >
-            {hideHomeBrand ? null : (
+        {open && site.menuCloseLabel ? <GlobeCloseButton label={site.menuCloseLabel} /> : null}
+        <div className={`sidebar-drawer${open ? ' sidebar-drawer--open' : ''}`}>
+          {hideHomeBrand ? null : (
+            <div className="sidebar-drawer__head">
               <Link href="/" className="mobile-topbar__brand" onClick={() => setOpen(false)}>
                 <HeaderGlobe zap={false} zapDelaySeconds={0} />
                 <span className="font-display">{site.bigTitle}</span>
               </Link>
-            )}
-            <button
-              type="button"
-              className="mobile-menu-btn"
-              aria-label={site.menuCloseLabel}
-              onClick={() => setOpen(false)}
-            >
-              <MobileCloseIcon />
-            </button>
-          </div>
-        ) : null}
-        <div className="sidebar-drawer__body">{panel}</div>
+            </div>
+          )}
+          <div className="sidebar-drawer__body">{panel}</div>
+        </div>
       </div>
     </>
   )
