@@ -92,6 +92,12 @@ test.describe('mobile globe menu', () => {
       } else {
         await page.goto(path)
       }
+      if (path === '/photos') {
+        // The page opens on the map, which fills the screen; only the grid scrolls.
+        await expect(page.locator('.leaflet-container')).toBeVisible()
+        await page.getByRole('button', {name: 'Grid view'}).click()
+        await expect(page.getByRole('button', {name: 'Map view'})).toBeVisible()
+      }
       const bar = page.locator('.mobile-topbar')
       const before = await bar.boundingBox()
       expect(before!.y).toBe(0)

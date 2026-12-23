@@ -24,13 +24,22 @@ test('the strip follows the map, loads nearby thumbnails, and opens photos at th
   await strip.getByRole('button', {name: 'Next photos'}).click()
   await expect(heading).not.toHaveText(/^1–/)
 
-  const card = items.first().getByRole('button')
-  await card.click()
-  await expect(page.locator('dialog.photo-lightbox')).toHaveCount(0)
-  await card.click()
+  // The first press on a photo moves the map to it; the second opens it.
+  const name = (await items.first().getByRole('button').getAttribute('aria-label'))!
+  const card = strip.getByRole('button', {name, exact: true}).first()
   const viewer = page.locator('dialog.photo-lightbox')
+  await card.click()
+  await expect.poll(() => items.count()).not.toBe(total)
+  await expect(viewer).toBeHidden()
+  const moved = await items.count()
+  const position = await items.locator('button').evaluateAll(
+    (buttons, label) => buttons.findIndex((button) => button.getAttribute('aria-label') === label),
+    name,
+  )
+  expect(position).toBeGreaterThanOrEqual(0)
+  await card.click()
   await expect(viewer).toBeVisible()
-  await expect(viewer.locator('.photo-lightbox__counter')).toHaveText(`1 / ${total}`)
+  await expect(viewer.locator('.photo-lightbox__counter')).toHaveText(`${position + 1} / ${moved}`)
   const photo = viewer.locator('.photo-lightbox__image')
   await expect(photo).toBeVisible()
   const {actualWidth, bestFit} = await photo.evaluate((image) => {
@@ -41,7 +50,7 @@ test('the strip follows the map, loads nearby thumbnails, and opens photos at th
   })
   expect(Math.abs(actualWidth - bestFit)).toBeLessThan(4)
   await viewer.getByRole('button', {name: 'Next', exact: true}).click()
-  await expect(viewer.locator('.photo-lightbox__counter')).toHaveText(`2 / ${total}`)
+  await expect(viewer.locator('.photo-lightbox__counter')).toHaveText(`${position + 2} / ${moved}`)
   await page.keyboard.press('Escape')
   await expect(viewer).toBeHidden()
   await expect(strip).toBeVisible()
@@ -56,7 +65,6 @@ test('the map fits beside the navigation and keeps the view switches on the righ
   await expect(map).toBeVisible()
   const gridView = page.getByRole('button', {name: 'Grid view'})
   await expect(gridView).toBeInViewport()
-  const place = (await gridView.boundingBox())!
   const canvas = map.getByRole('region', {name: 'Photo locations'})
   await expect(canvas).toBeVisible()
   const mapBounds = (await canvas.boundingBox())!
@@ -74,14 +82,13 @@ test('the map fits beside the navigation and keeps the view switches on the righ
   }
   expect(mapBounds.y + mapBounds.height).toBeCloseTo(height, 0)
 
-  const back = page.getByRole('button', {name: 'Grid view'})
-  await expect(back).toBeVisible()
-  const backBounds = (await back.boundingBox())!
+  // Grid view is sized to its label, under the layer checkboxes and flush with their right edge.
+  const backBounds = (await gridView.boundingBox())!
   const layers = map.getByRole('group', {name: 'Map layers'})
   const layerBounds = (await layers.boundingBox())!
-  expect(backBounds.x).toBeCloseTo(place.x, 0)
-  expect(backBounds.x).toBeCloseTo(layerBounds.x, 0)
-  expect(backBounds.width).toBeCloseTo(layerBounds.width, 0)
+  const right = layerBounds.x + layerBounds.width
+  expect(backBounds.x + backBounds.width).toBeCloseTo(right, 0)
+  expect(backBounds.width).toBeLessThan(layerBounds.width)
   expect(backBounds.y).toBeGreaterThan(layerBounds.y + layerBounds.height)
 
   // The photo row stays clear of the controls.
@@ -90,11 +97,14 @@ test('the map fits beside the navigation and keeps the view switches on the righ
   const strip = await photosInView.boundingBox()
   expect(strip!.y).toBeGreaterThan(backBounds.y + backBounds.height)
 
-  await back.click()
+  await gridView.click()
   await expect(map).toBeHidden()
   const mapView = page.getByRole('button', {name: 'Map view'})
   await expect(mapView).toBeFocused()
-  expect(await mapView.boundingBox()).toEqual(place)
+  // Map view takes the top right corner, where the layer checkboxes are on the map.
+  const mapViewBounds = (await mapView.boundingBox())!
+  expect(mapViewBounds.x + mapViewBounds.width).toBeCloseTo(right, 0)
+  expect(mapViewBounds.y).toBeCloseTo(layerBounds.y, 0)
 
   if (width >= 900) {
     await mapView.click()
