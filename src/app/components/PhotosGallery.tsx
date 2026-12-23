@@ -140,17 +140,16 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
   // Not next/dynamic: React holds a loading state for 300ms, even when the map code is already here.
   const [maps, setMaps] = useState<Maps | 'failed' | null>(null)
   const [mapFocus, setMapFocus] = useState<PhotoLocation | null>(null)
-  const mapButton = useRef<HTMLButtonElement>(null)
+  const backButton = useRef<HTMLButtonElement>(null)
   const grid = useRef<HTMLUListElement>(null)
-  const mapDialog = useRef<HTMLDialogElement>(null)
   const gridOpener = useRef<HTMLButtonElement | null>(null)
-  const mapOpener = useRef<HTMLButtonElement | null>(null)
+  const gridReturn = useRef<{opener: HTMLButtonElement | null; scrollTop: number} | null>(null)
   const openPhoto = useCallback((index: number) => setOpenIndex(index), [])
   const openFromGrid = useCallback((index: number, opener: HTMLButtonElement) => {
     gridOpener.current = opener
     setOpenIndex(index)
   }, [])
-  useEffect(() => (grid.current ? loadTilesNearScreen(grid.current, photos) : undefined), [photos])
+  useEffect(() => (!showMap && grid.current ? loadTilesNearScreen(grid.current, photos) : undefined), [photos, showMap])
 
   const loadMaps = useCallback(() => {
     import('./PhotoMaps').then(
@@ -166,27 +165,22 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
     if (location) loadMaps()
   }, [location, loadMaps])
 
-  // The map covers the sidebar too, so its button is told where the grid's button is.
-  const alignBackToGrid = useCallback(() => {
-    if (!mapButton.current) return
-    mapDialog.current?.style.setProperty('--map-button-left', `${mapButton.current.getBoundingClientRect().left}px`)
-  }, [])
-
   useEffect(() => {
-    if (!showMap) return
-    window.addEventListener('resize', alignBackToGrid)
-    return () => window.removeEventListener('resize', alignBackToGrid)
-  }, [showMap, alignBackToGrid])
+    if (showMap) {
+      window.scrollTo({top: 0, behavior: 'instant'})
+      backButton.current?.focus({preventScroll: true})
+    } else if (gridReturn.current) {
+      const {opener, scrollTop} = gridReturn.current
+      gridReturn.current = null
+      window.scrollTo({top: scrollTop, behavior: 'instant'})
+      opener?.focus({preventScroll: true})
+    }
+  }, [showMap])
 
   if (photos.length === 0) return null
 
   function openMap(point: PhotoLocation | null, opener: HTMLButtonElement | null) {
-    const dialog = mapDialog.current
-    if (dialog && !dialog.open) {
-      mapOpener.current = opener
-      alignBackToGrid()
-      dialog.showModal()
-    }
+    if (!showMap) gridReturn.current = {opener, scrollTop: window.scrollY}
     setOpenIndex(null)
     setMapFocus(point)
     setShowMap(true)
@@ -194,13 +188,11 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
   }
 
   return (
-    <section aria-label={labels.ariaLabel || undefined}>
-      <div className={styles.stage}>
+    <>
+      <section aria-label={labels.ariaLabel || undefined} className={styles.stage} hidden={showMap}>
         <button
-          ref={mapButton}
           type="button"
           className={`${styles.viewButton} ${styles.floating} ${styles.viewSwitch} ${styles.mapIsland}`}
-          aria-haspopup="dialog"
           onPointerEnter={loadMaps}
           onFocus={loadMaps}
           onClick={(event) => openMap(null, event.currentTarget)}
@@ -221,34 +213,35 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
             ))}
           </ul>
         </div>
-      </div>
+      </section>
 
-      <dialog
-        ref={mapDialog}
-        className={styles.mapDialog}
-        aria-label="Photo map"
-        onClose={() => {
-          setShowMap(false)
-          mapOpener.current?.focus({preventScroll: true})
-        }}
-      >
-        <button
-          type="button"
-          className={`${styles.viewButton} ${styles.floating} ${styles.viewSwitch} ${styles.backToGrid}`}
-          onClick={() => mapDialog.current?.close()}
+      {showMap && (
+        <section
+          className={styles.mapView}
+          aria-label="Photo map"
+          onKeyDown={(event) => {
+            if (event.key === 'Escape' && !event.defaultPrevented) setShowMap(false)
+          }}
         >
-          <span aria-hidden>▦</span> Back to grid
-        </button>
-        {showMap && (hasLocations && maps && maps !== 'failed' ? (
-          <maps.PhotoMap photos={photos} focus={mapFocus} onOpen={openPhoto} />
-        ) : (
-          <p className={styles.mapPlaceholder} role="status">
-            {!hasLocations
-              ? 'No photos with a location yet.'
-              : maps === 'failed' ? 'The map could not load.' : 'Loading map…'}
-          </p>
-        ))}
-      </dialog>
+          <button
+            ref={backButton}
+            type="button"
+            className={`${styles.viewButton} ${styles.floating} ${styles.viewSwitch} ${styles.backToGrid}`}
+            onClick={() => setShowMap(false)}
+          >
+            <span aria-hidden>▦</span> Back to grid
+          </button>
+          {hasLocations && maps && maps !== 'failed' ? (
+            <maps.PhotoMap photos={photos} focus={mapFocus} onOpen={openPhoto} />
+          ) : (
+            <p className={styles.mapPlaceholder} role="status">
+              {!hasLocations
+                ? 'No photos with a location yet.'
+                : maps === 'failed' ? 'The map could not load.' : 'Loading map…'}
+            </p>
+          )}
+        </section>
+      )}
 
       <PhotoLightbox
         photos={photos}
@@ -266,6 +259,6 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
           <maps.PhotoMiniMap location={location} onOpen={() => openMap(location, gridOpener.current)} />
         )}
       />
-    </section>
+    </>
   )
 }

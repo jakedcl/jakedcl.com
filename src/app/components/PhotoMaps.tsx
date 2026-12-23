@@ -360,6 +360,7 @@ export function PhotoMap({
 
     return () => {
       heatmapCancelled = true
+      map.off('moveend', renderMarkers)
       heatmapRef.current?.destroy()
       heatmapRef.current = null
       observer.disconnect()
@@ -370,7 +371,14 @@ export function PhotoMap({
   }, [photos, focus, onOpen])
 
   return (
-    <div className={`${styles.mapPanel} ${photosOn ? '' : styles.photosOff}`}>
+    <div
+      className={`${styles.mapPanel} ${photosOn ? '' : styles.photosOff}`}
+      onKeyDown={(event) => {
+        if (!group || event.key !== 'Escape') return
+        event.preventDefault()
+        closeGroup()
+      }}
+    >
       <div role="group" aria-label={labels.layersAriaLabel} className={styles.mapLayers}>
         <label>
           <input

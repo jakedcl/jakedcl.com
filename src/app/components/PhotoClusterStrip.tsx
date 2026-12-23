@@ -111,19 +111,6 @@ export default function PhotoClusterStrip({
 
   useEffect(() => heading.current?.focus({preventScroll: true}), [])
 
-  // Escape closes the strip only. The photo viewer is its own dialog and keeps its own Escape.
-  useEffect(() => {
-    const onKey = (event: globalThis.KeyboardEvent) => {
-      if (event.key !== 'Escape') return
-      const target = event.target instanceof Element ? event.target.closest('dialog') : null
-      if (target && target !== row.current?.closest('dialog')) return
-      event.preventDefault()
-      onClose()
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [onClose])
-
   const scrollScreen = (direction: number) => {
     row.current?.scrollBy({
       left: direction * perView * (cardWidth + GAP),
