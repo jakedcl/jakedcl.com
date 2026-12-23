@@ -217,7 +217,7 @@ export function PhotoMap({
     if (located.length === 0) return
 
     const map = leafletMap(canvas.current, {
-      minZoom: 1,
+      minZoom: 3,
       maxZoom: PHOTO_MAP_MAX_ZOOM,
       worldCopyJump: true,
     })
