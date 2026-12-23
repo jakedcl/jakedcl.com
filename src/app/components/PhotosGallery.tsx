@@ -136,6 +136,7 @@ const PhotoTile = memo(function PhotoTile({
 
 export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[]; labels: GalleryLabels}) {
   const [openIndex, setOpenIndex] = useState<number | null>(null)
+  const [mapSelection, setMapSelection] = useState<GalleryPhoto[] | null>(null)
   const [showMap, setShowMap] = useState(false)
   // Not next/dynamic: React holds a loading state for 300ms, even when the map code is already here.
   const [maps, setMaps] = useState<Maps | 'failed' | null>(null)
@@ -144,9 +145,14 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
   const grid = useRef<HTMLUListElement>(null)
   const gridOpener = useRef<HTMLButtonElement | null>(null)
   const gridReturn = useRef<{opener: HTMLButtonElement | null; scrollTop: number} | null>(null)
-  const openPhoto = useCallback((index: number) => setOpenIndex(index), [])
+  const openPhoto = useCallback((index: number, visibleIndexes: number[]) => {
+    const position = visibleIndexes.indexOf(index)
+    setMapSelection(position < 0 ? [photos[index]] : visibleIndexes.map((item) => photos[item]))
+    setOpenIndex(Math.max(0, position))
+  }, [photos])
   const openFromGrid = useCallback((index: number, opener: HTMLButtonElement) => {
     gridOpener.current = opener
+    setMapSelection(null)
     setOpenIndex(index)
   }, [])
   useEffect(() => (!showMap && grid.current ? loadTilesNearScreen(grid.current, photos) : undefined), [photos, showMap])
@@ -159,7 +165,8 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
   }, [])
 
   const hasLocations = photos.some((photo) => photo.location)
-  const location = openIndex === null ? undefined : photos[openIndex]?.location
+  const viewerPhotos = mapSelection ?? photos
+  const location = openIndex === null ? undefined : viewerPhotos[openIndex]?.location
 
   useEffect(() => {
     if (location) loadMaps()
@@ -244,7 +251,7 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
       )}
 
       <PhotoLightbox
-        photos={photos}
+        photos={viewerPhotos}
         index={openIndex}
         onClose={() => setOpenIndex(null)}
         onIndexChange={setOpenIndex}
@@ -254,7 +261,6 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
           closeLabel: labels.closeLabel || 'Close photo',
         }}
         galleryMode
-       
         footer={location && maps && maps !== 'failed' && (
           <maps.PhotoMiniMap location={location} onOpen={() => openMap(location, gridOpener.current)} />
         )}

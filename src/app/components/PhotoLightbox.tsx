@@ -4,6 +4,7 @@ import {
   useCallback,
   useEffect,
   useRef,
+  type CSSProperties,
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
@@ -78,6 +79,8 @@ export default function PhotoLightbox({
 
   const count = photos.length
   const current = index !== null && index >= 0 && index < count ? photos[index] : null
+  const width = current?.width ?? 1600
+  const height = current?.height ?? 1200
 
   const step = useCallback(
     (by: number) => {
@@ -155,6 +158,20 @@ export default function PhotoLightbox({
 
   if (count === 0) return null
 
+  const image = current && (
+    <SanityImage
+      key={current.url}
+      src={current.url}
+      alt={current.alt}
+      width={width}
+      height={height}
+      sizes="100vw"
+      quality={galleryMode ? 88 : undefined}
+      loading="eager"
+      className="photo-lightbox__image"
+    />
+  )
+
   return (
     <dialog
       ref={dialogRef}
@@ -187,6 +204,7 @@ export default function PhotoLightbox({
           ) : (
             <span />
           )}
+          {galleryMode && footer ? <div className="photo-lightbox__footer">{footer}</div> : null}
           {labels.closeLabel ? (
             <button
               ref={closeRef}
@@ -216,16 +234,14 @@ export default function PhotoLightbox({
 
           {current ? (
             <figure className="photo-lightbox__figure">
-              <SanityImage
-                key={current.url}
-                src={current.url}
-                alt={current.alt}
-                width={current.width ?? 1600}
-                height={current.height ?? 1200}
-                sizes="100vw"
-                loading="eager"
-                className="photo-lightbox__image"
-              />
+              {galleryMode ? (
+                <div
+                  className="photo-lightbox__image-fit"
+                  style={{'--photo-width': `${width}px`, '--photo-ratio': width / height} as CSSProperties}
+                >
+                  {image}
+                </div>
+              ) : image}
               {current.caption ? (
                 <figcaption className={`photo-lightbox__caption ${portfolioTypeMeta}`}>
                   {current.caption}
@@ -247,7 +263,7 @@ export default function PhotoLightbox({
             <span className="photo-lightbox__nav-spacer" aria-hidden />
           )}
         </div>
-        {footer ? <div className="photo-lightbox__footer">{footer}</div> : null}
+        {!galleryMode && footer ? <div className="photo-lightbox__footer">{footer}</div> : null}
       </div>
     </dialog>
   )

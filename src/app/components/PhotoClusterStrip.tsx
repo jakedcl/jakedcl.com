@@ -3,7 +3,6 @@
 import {
   memo,
   useCallback,
-  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -12,6 +11,7 @@ import {
 } from 'react'
 
 import type {GalleryPhoto} from '@/lib/content'
+import {PHOTO_MAP_LABELS as labels} from '@/lib/labels'
 import {photoPosition, photoTileImage} from '@/lib/photo'
 import styles from './PhotosGallery.module.css'
 import useReducedMotion from './useReducedMotion'
@@ -64,24 +64,21 @@ const Card = memo(function Card({
   )
 })
 
-/** A row of the photos in one map cluster, along the bottom of the map. */
+/** The current map view's photos, with image requests limited to the scroll window. */
 export default function PhotoClusterStrip({
   ref,
   photos,
   group,
   onOpen,
-  onClose,
 }: {
   ref: Ref<HTMLElement>
   photos: GalleryPhoto[]
   group: number[]
   onOpen: (index: number) => void
-  onClose: () => void
 }) {
   const row = useRef<HTMLUListElement>(null)
-  const heading = useRef<HTMLHeadingElement>(null)
   const [rowWidth, setRowWidth] = useState(0)
-  const [first, setFirst] = useState(0)
+  const [scrollStart, setScrollStart] = useState(0)
   const reducedMotion = useReducedMotion()
 
   const total = group.length
@@ -90,13 +87,14 @@ export default function PhotoClusterStrip({
   const cardWidth = scrolls
     ? (rowWidth - GAP * perView) / (perView + PEEK)
     : (rowWidth - GAP * (perView - 1)) / perView
+  const first = Math.min(scrollStart, Math.max(0, total - perView))
   const last = Math.min(total, first + perView)
 
   const readPosition = useCallback(() => {
     const list = row.current
     if (!list || cardWidth <= 0) return
     const atEnd = list.scrollLeft + list.clientWidth >= list.scrollWidth - 2
-    setFirst(atEnd ? Math.max(0, total - perView) : Math.min(total - 1, Math.round(list.scrollLeft / (cardWidth + GAP))))
+    setScrollStart(atEnd ? Math.max(0, total - perView) : Math.min(total - 1, Math.round(list.scrollLeft / (cardWidth + GAP))))
   }, [cardWidth, perView, total])
 
   useLayoutEffect(() => {
@@ -109,7 +107,9 @@ export default function PhotoClusterStrip({
     return () => observer.disconnect()
   }, [])
 
-  useEffect(() => heading.current?.focus({preventScroll: true}), [])
+  useLayoutEffect(() => {
+    row.current?.scrollTo({left: 0, behavior: 'instant'})
+  }, [group])
 
   const scrollScreen = (direction: number) => {
     row.current?.scrollBy({
@@ -129,16 +129,13 @@ export default function PhotoClusterStrip({
   }
 
   return (
-    <section ref={ref} className={styles.clusterStrip} aria-label={`${total} photos here`} onKeyDown={onKeyDown}>
+    <section ref={ref} className={styles.clusterStrip} aria-label={labels.photosInViewLabel} onKeyDown={onKeyDown}>
       <div className={styles.clusterBar}>
         <div className={styles.clusterCount}>
-          <h2 ref={heading} tabIndex={-1}>
+          <h2 tabIndex={-1}>
             {scrolls ? `${first + 1}–${last} of ${total}` : total}
             <span className={scrolls ? 'sr-only' : undefined}> photos</span>
           </h2>
-          <button type="button" aria-label="Close these photos" onClick={onClose}>
-            <span aria-hidden>×</span>
-          </button>
         </div>
         {scrolls ? (
           <div className={styles.clusterArrows}>

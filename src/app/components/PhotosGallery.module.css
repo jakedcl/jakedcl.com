@@ -404,21 +404,9 @@
 }
 
 .clusterCount h2 {
-  padding-left: 0.85rem;
+  padding-inline: 0.85rem;
   outline: none;
   white-space: nowrap;
-}
-
-.clusterCount button {
-  width: 2.75rem;
-  height: 100%;
-  font-size: 1.25rem;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.clusterCount button:hover {
-  background: var(--signal-yellow);
 }
 
 .clusterArrows {
@@ -490,7 +478,6 @@
   white-space: nowrap;
 }
 
-.clusterCount button:focus-visible,
 .clusterCard:focus-visible {
   outline: 3px solid var(--signal-blue);
   outline-offset: -3px;
@@ -500,7 +487,7 @@
   position: relative;
   isolation: isolate;
   width: clamp(8rem, 20vw, 11rem);
-  height: clamp(3rem, 13dvh, 7rem);
+  height: 2.75rem;
   overflow: hidden;
   border: 1px solid #fffc;
   border-radius: 0.45rem;
@@ -543,6 +530,13 @@
   padding: 0.15rem 0.25rem;
   border-radius: 0.2rem;
   background: var(--ink);
+}
+
+.radarButton span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .radarButton:focus-visible {

@@ -3160,9 +3160,19 @@ body.sidebar-menu-open {
   height: 100%;
 }
 
-.photo-lightbox--gallery .photo-lightbox__image {
+.photo-lightbox__image-fit {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  width: 100%;
   min-height: 0;
-  max-height: 100%;
+  container-type: size;
+}
+
+.photo-lightbox--gallery .photo-lightbox__image {
+  width: min(100cqw, calc(100cqh * var(--photo-ratio)), var(--photo-width));
+  max-width: none;
+  max-height: none;
 }
 
 .photo-lightbox--gallery .photo-lightbox__caption {
@@ -3172,9 +3182,7 @@ body.sidebar-menu-open {
 }
 
 .photo-lightbox--gallery .photo-lightbox__footer {
-  display: flex;
-  flex: 0 0 auto;
-  justify-content: flex-end;
+  margin-inline-start: auto;
 }
 
 @media (max-width: 39.99rem) {
