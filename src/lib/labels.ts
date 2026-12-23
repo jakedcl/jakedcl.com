@@ -36,6 +36,10 @@ export const PHOTO_MAP_LABELS = {
   photosLayerLabel: 'Photos',
   heatmapLayerLabel: 'Heatmap',
   photosInViewLabel: 'Photos in view',
+  canvasLabel: 'Map: arrow keys move, plus and minus zoom',
+  zoomInLabel: 'Zoom in',
+  zoomOutLabel: 'Zoom out',
+  unavailableNote: 'The map needs WebGL, which is not available here.',
 } as const
 
 export const WORK_FILTER_LABELS = {

@@ -144,6 +144,7 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
   const [heatmapOn, setHeatmapOn] = useState(true)
   // Not next/dynamic: React holds a loading state for 300ms, even when the map code is already here.
   const [maps, setMaps] = useState<Maps | 'failed' | null>(null)
+  const [mapUnavailable, setMapUnavailable] = useState(false)
   const [mapFocus, setMapFocus] = useState<PhotoLocation | null>(null)
   const backButton = useRef<HTMLButtonElement>(null)
   const mapViewButton = useRef<HTMLButtonElement>(null)
@@ -162,12 +163,22 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
   }, [])
   useEffect(() => (!showMap && grid.current ? loadTilesNearScreen(grid.current, photos) : undefined), [photos, showMap])
 
+  // Without WebGL there is no map: the grid stays, and a note takes the place of the switch.
+  const onMapUnavailable = useCallback(() => {
+    setMapUnavailable(true)
+    setShowMap(false)
+  }, [])
+
   const loadMaps = useCallback(() => {
+    if (typeof WebGL2RenderingContext === 'undefined') {
+      queueMicrotask(onMapUnavailable)
+      return
+    }
     import('./PhotoMaps').then(
       (loaded) => setMaps(loaded),
       () => setMaps('failed'),
     )
-  }, [])
+  }, [onMapUnavailable])
 
   const viewerPhotos = mapSelection ?? photos
   const location = openIndex === null ? undefined : viewerPhotos[openIndex]?.location
@@ -179,7 +190,8 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
   useEffect(() => {
     if (showMap) {
       window.scrollTo({top: 0, behavior: 'instant'})
-      backButton.current?.focus({preventScroll: true})
+      // Not when the page opens on the map: nobody pressed anything yet.
+      if (gridReturn.current) backButton.current?.focus({preventScroll: true})
     } else if (gridReturn.current) {
       const {opener, scrollTop} = gridReturn.current
       gridReturn.current = null
@@ -205,7 +217,7 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
       setHeatmapOn(true)
     }
     setOpenIndex(null)
-    setMapFocus(point)
+    setMapFocus(point && {...point}) // A new object, so the same place can be shown again.
     setShowMap(true)
     loadMaps()
   }
@@ -213,16 +225,20 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
   return (
     <>
       <section aria-label={labels.ariaLabel || undefined} className={styles.stage} hidden={showMap}>
-        <button
-          ref={mapViewButton}
-          type="button"
-          className={`${styles.viewButton} ${styles.floating} ${styles.viewSwitch} ${styles.mapIsland}`}
-          onPointerEnter={loadMaps}
-          onFocus={loadMaps}
-          onClick={(event) => openMap(null, event.currentTarget)}
-        >
-          <span aria-hidden>⌖</span> Map view
-        </button>
+        {mapUnavailable ? (
+          <p className={`${styles.mapNote} ${styles.mapIsland}`} role="status">{mapLabels.unavailableNote}</p>
+        ) : (
+          <button
+            ref={mapViewButton}
+            type="button"
+            className={`${styles.viewButton} ${styles.mapIsland}`}
+            onPointerEnter={loadMaps}
+            onFocus={loadMaps}
+            onClick={(event) => openMap(null, event.currentTarget)}
+          >
+            <span aria-hidden>⌖</span> Map view
+          </button>
+        )}
 
         <div className={styles.gallery}>
           <ul ref={grid} className={styles.masonry}>
@@ -248,6 +264,14 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
           }}
         >
           <div className={styles.mapControls}>
+            <button
+              ref={backButton}
+              type="button"
+              className={styles.viewButton}
+              onClick={closeMap}
+            >
+              <span aria-hidden>▦</span> Grid view
+            </button>
             {PhotoMap && (
               <div role="group" aria-label={mapLabels.layersAriaLabel} className={styles.mapLayers}>
                 <label>
@@ -271,14 +295,6 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
                 </label>
               </div>
             )}
-            <button
-              ref={backButton}
-              type="button"
-              className={`${styles.viewButton} ${styles.floating} ${styles.mapGridView}`}
-              onClick={closeMap}
-            >
-              <span aria-hidden>▦</span> Grid view
-            </button>
           </div>
           {PhotoMap ? (
             <PhotoMap
@@ -288,6 +304,7 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
               photosOn={photosOn}
               heatmapOn={heatmapOn}
               onRequestPhotosOn={() => setPhotosOn(true)}
+              onUnavailable={onMapUnavailable}
             />
           ) : (
             <p className={styles.mapPlaceholder} role="status">
@@ -310,7 +327,7 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
           closeLabel: labels.closeLabel || 'Close photo',
         }}
         galleryMode
-        footer={location && maps && maps !== 'failed' && (
+        footer={location && !mapUnavailable && maps && maps !== 'failed' && (
           <maps.PhotoMiniMap location={location} onOpen={() => openMap(location, gridOpener.current)} />
         )}
       />

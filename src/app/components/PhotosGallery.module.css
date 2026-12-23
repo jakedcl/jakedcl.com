@@ -2,9 +2,14 @@
   container-type: inline-size;
 }
 
+/* One set of controls for both views: same width, border, height and type. */
 .stage,
 .mapView {
   --map-controls-inset: 0.75rem;
+  /* Pixels, because the root font size grows with the window and these should stay small. */
+  --map-controls-width: 168px;
+  --map-control-size: 44px;
+  --photo-radius: 3px;
 }
 
 /* The button and the grid share one cell, so the button can stick over the photos while staying
@@ -22,37 +27,48 @@
   grid-area: 1 / 1;
 }
 
+.viewButton,
+.mapLayers,
+.mapZoom {
+  border: 1.5px solid var(--ink);
+  background: var(--cream);
+  box-shadow: 0 2px 14px #0007;
+  color: var(--ink);
+  font: 600 12px var(--font-mono);
+}
+
 .viewButton {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
-  min-height: 2.75rem;
-  padding: 0.35rem 0.85rem;
-  border: 1px solid var(--ink);
+  width: var(--map-controls-width);
+  min-height: var(--map-control-size);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.viewButton,
+.mapLayers label,
+.mapZoom button {
+  transition: background-color 120ms;
+}
+
+@media (hover: hover) {
+  .viewButton:hover,
+  .mapLayers label:hover,
+  .mapZoom button:not([aria-disabled='true']):hover {
+    background: var(--signal-yellow);
+  }
+}
+
+.mapNote {
+  max-width: 16rem;
+  padding: 0.6rem 0.75rem;
+  border: 1.5px solid var(--ink);
   background: var(--cream);
   color: var(--ink);
-  cursor: pointer;
-  font: 600 0.75rem var(--font-mono);
-}
-
-.viewButton:hover {
-  background: var(--signal-yellow);
-}
-
-.floating {
-  border-width: 2px;
-  box-shadow: 0 2px 16px #000a;
-}
-
-.viewSwitch {
-  justify-content: center;
-  width: 10rem;
-  white-space: nowrap;
-}
-
-.mapGridView {
-  justify-self: end;
-  white-space: nowrap;
+  font: 500 0.75rem/1.4 var(--font-mono);
 }
 
 .mapIsland {
@@ -156,15 +172,9 @@
 }
 
 .viewButton:focus-visible,
-.radarButton:focus-visible,
-.marker:focus-visible,
-.markerSelected {
+.radarButton:focus-visible {
   outline: 3px solid var(--signal-blue);
   outline-offset: 2px;
-}
-
-.markerSelected .markerFace {
-  box-shadow: 0 0 0 3px var(--signal-yellow);
 }
 
 /* The tile clips its overflow, so its ring sits inside, on top of the photo. */
@@ -178,12 +188,6 @@
   border: 4px solid var(--signal-blue);
   box-shadow: inset 0 0 0 2px var(--cream);
   content: '';
-}
-
-.marker:global(.leaflet-div-icon) {
-  overflow: visible;
-  border: none;
-  background: transparent;
 }
 
 .mapView {
@@ -227,11 +231,12 @@
 
 .mapControls {
   position: absolute;
-  z-index: 1100;
+  z-index: 3;
   inset-block-start: var(--map-controls-inset);
   inset-inline-end: var(--map-controls-inset);
   display: grid;
   gap: 0.5rem;
+  width: var(--map-controls-width);
 }
 
 .mapPanel,
@@ -245,82 +250,124 @@
   isolation: isolate;
 }
 
+/* Space around the globe, with a soft light behind it. */
 .mapCanvas {
-  background: #0f1410;
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, #1c3340, #0b1319 62%);
+  user-select: none;
 }
 
-.mapCanvasSatellite :global(.leaflet-tile-pane) {
-  filter: brightness(0.86) contrast(1.08) saturate(1.04);
+/* The few layout rules MapLibre needs, instead of its whole stylesheet. */
+.mapCanvas :global(.maplibregl-canary) {
+  background-color: salmon;
 }
 
-.mapCanvasSatellite :global(.leaflet-control-zoom a) {
-  border: 2px solid var(--ink);
-  background: var(--cream);
-  color: var(--ink);
-  box-shadow: 0 2px 14px #000a;
-}
-
-.mapCanvasSatellite :global(.leaflet-control-zoom a:hover) {
-  background: var(--signal-yellow);
-}
-
-.mapCanvasSatellite :global(.leaflet-control-attribution) {
-  background: rgb(246 243 236 / 0.88);
-  color: var(--ink);
-  border-radius: 0.2rem;
-  box-shadow: 0 1px 8px #0006;
-}
-
-.mapCanvas :global(.leaflet-bottom.leaflet-right) {
-  bottom: env(safe-area-inset-bottom);
-}
-
-.mapCanvas :global(.leaflet-pane.leaflet-photo-heatmap-pane),
-.mapCanvas :global(.leaflet-pane.leaflet-photo-heatmap-pane canvas) {
-  pointer-events: none;
-}
-
-.photosOff :global(.leaflet-marker-pane) {
+.mapCanvas :global(.maplibregl-control-container) {
   display: none;
 }
 
+.mapCanvas :global(.maplibregl-canvas-container) {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  cursor: grab;
+  touch-action: none;
+}
+
+.mapCanvas :global(.maplibregl-canvas-container):active {
+  cursor: grabbing;
+}
+
+.mapCanvas :global(.maplibregl-canvas) {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.mapCanvas :global(.maplibregl-canvas):focus-visible {
+  outline: 3px solid var(--signal-blue);
+  outline-offset: -3px;
+}
+
 .mapLayers {
-  display: flex;
-  flex-wrap: wrap;
-  border: 2px solid var(--ink);
-  background: var(--cream);
-  color: var(--ink);
-  box-shadow: 0 2px 16px #000a;
-  font: 600 0.625rem var(--font-mono);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
 }
 
 .mapLayers label {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
-  min-height: 1.75rem;
-  padding: 0.2rem 0.5rem;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: var(--map-control-size);
+  font-size: 11px;
   cursor: pointer;
 }
 
-@media (hover: hover) {
-  .mapLayers label:hover {
-    background: var(--signal-yellow);
-  }
+.mapLayers label + label {
+  border-inline-start: 1.5px solid var(--ink);
 }
 
-.mapLayers label:has(:focus-visible) {
+.mapLayers label:has(:focus-visible),
+.mapZoom button:focus-visible {
   outline: 3px solid var(--signal-blue);
   outline-offset: -3px;
 }
 
 .mapLayers input {
-  width: 0.72rem;
-  height: 0.72rem;
+  width: 12px;
+  height: 12px;
   margin: 0;
+  padding: 1.5px;
+  border: 1.5px solid var(--ink);
   outline: none;
-  accent-color: var(--ink);
+  appearance: none;
   cursor: pointer;
+}
+
+/* An ink square with a cream gap around it. */
+.mapLayers input:checked {
+  background: var(--ink) content-box;
+}
+
+.mapZoom {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: var(--map-controls-inset);
+  inset-inline-start: var(--map-controls-inset);
+  display: grid;
+}
+
+.mapZoom button {
+  width: var(--map-control-size);
+  height: var(--map-control-size);
+  font: 500 20px/1 var(--font-mono);
+  cursor: pointer;
+}
+
+.mapZoom button + button {
+  border-block-start: 1.5px solid var(--ink);
+}
+
+.mapZoom button[aria-disabled='true'] {
+  color: color-mix(in srgb, var(--ink) 35%, transparent);
+  cursor: default;
+}
+
+.mapCredit {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: env(safe-area-inset-bottom, 0px);
+  padding: 0.05rem 0.35rem;
+  background: rgb(246 243 236 / 0.88);
+  color: var(--ink);
+  font: 0.6875rem/1.35 var(--font-sans, sans-serif);
+}
+
+.mapCredit a {
+  text-decoration: underline;
 }
 
 .mapPlaceholder {
@@ -332,7 +379,7 @@
 
 .mapStatus {
   position: absolute;
-  z-index: 1000;
+  z-index: 2;
   /* Below the map controls. */
   top: 10rem;
   left: 50%;
@@ -342,56 +389,141 @@
   pointer-events: none;
 }
 
-.markerFace {
-  position: relative;
+/* Clips instead of hiding, so focusing a pin can never scroll the map. */
+.pins {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+  transition: opacity 200ms, visibility 200ms;
+}
+
+.photosOff .pins {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Script moves the pin, so the point of its tail stands on the place. */
+.pin {
+  --pin-size: 52px;
+  position: absolute;
+  top: calc(-1 * var(--pin-size) - 6px);
+  left: calc(var(--pin-size) / -2);
+  width: var(--pin-size);
+  height: var(--pin-size);
+  outline: none;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: opacity 180ms, visibility 180ms;
+  will-change: transform;
+}
+
+.pin[data-size='s'] {
+  --pin-size: 44px;
+}
+
+.pin[data-size='l'] {
+  --pin-size: 60px;
+}
+
+.photosOff .pin,
+.pinFar {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.pinFace {
+  position: absolute;
+  inset: 0;
   display: block;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
   border: 2px solid var(--cream);
-  border-radius: 0.6rem;
+  border-radius: var(--photo-radius);
   background: var(--ink);
-  box-shadow: 0 2px 10px #0007;
+  box-shadow: 0 3px 12px #0009;
+  scale: 1;
+  transform-origin: 50% 100%;
+  transition: scale 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms, box-shadow 150ms;
 }
 
-.markerFace img {
+.pinFace::after {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 10px;
+  height: 6px;
+  translate: -50%;
+  background: var(--cream);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transition: background-color 150ms;
+  content: '';
+}
+
+.pinPhoto {
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: 0.45rem;
+  opacity: 0;
   object-fit: cover;
-  object-position: center;
+  transition: opacity 300ms;
 }
 
-.markerFace::after {
-  position: absolute;
-  left: 50%;
-  bottom: -5px;
-  width: 8px;
-  height: 8px;
-  translate: -50%;
-  rotate: 45deg;
-  background: var(--cream);
-  content: '';
-  z-index: -1;
+.pinLoaded {
+  opacity: 1;
 }
 
-.markerCount {
+.pinCount {
   position: absolute;
-  bottom: 3px;
-  left: 3px;
+  bottom: 0;
+  left: 0;
   min-width: 1.15rem;
-  padding: 0.08rem 0.25rem;
-  border-radius: 0.2rem;
+  padding: 0.1rem 0.3rem;
   background: var(--ink);
   color: var(--cream);
-  font: 700 0.7rem var(--font-mono);
+  font: 600 11px/1.2 var(--font-mono);
   text-align: center;
+}
+
+.pinCount:empty {
+  display: none;
+}
+
+.pinLit,
+.pinSelected,
+.pin:focus-visible,
+.pin:hover {
+  z-index: 10000 !important;
+}
+
+.pinLit .pinFace,
+.pinSelected .pinFace,
+.pin:hover .pinFace {
+  border-color: var(--signal-yellow);
+}
+
+.pinLit .pinFace::after,
+.pinSelected .pinFace::after,
+.pin:hover .pinFace::after {
+  background: var(--signal-yellow);
+}
+
+.pinLit .pinFace {
+  box-shadow: 0 0 0 2px var(--ink), 0 0 26px 4px color-mix(in srgb, var(--signal-yellow) 70%, transparent);
+  scale: 1.18;
+}
+
+.pin:hover .pinFace {
+  scale: 1.08;
+}
+
+.pin:focus-visible .pinFace {
+  outline: 3px solid var(--signal-blue);
+  outline-offset: 2px;
 }
 
 .clusterStrip {
   position: absolute;
-  z-index: 1001;
+  z-index: 2;
   /* Leave space for the map credit. */
   bottom: calc(env(safe-area-inset-bottom, 0px) + 1.25rem);
   left: 0.75rem;
@@ -437,8 +569,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 2.25rem;
-  min-height: 2.25rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
   padding: 0.25rem;
   border: 0;
   background: transparent;
@@ -491,9 +623,21 @@
   height: 100%;
   overflow: hidden;
   border: 2px solid var(--cream);
-  border-radius: 0.6rem;
+  border-radius: var(--photo-radius);
   background: var(--ink);
   cursor: zoom-in;
+  transition: border-color 150ms;
+}
+
+/* The photo the map moved to: the next press opens it. */
+.clusterCard[aria-current] {
+  border: 5px solid var(--signal-yellow);
+}
+
+@media (hover: hover) {
+  .clusterCard:hover {
+    border-color: var(--signal-yellow);
+  }
 }
 
 .clusterCard img {
@@ -543,11 +687,23 @@
   pointer-events: none;
 }
 
-.radarCanvasSatellite :global(.leaflet-tile-pane) {
+.radarCanvas img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 256px;
+  max-width: none;
+  height: 256px;
   filter: brightness(0.86) contrast(1.08) saturate(1.04);
 }
 
 .miniPin {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  translate: -50% -50%;
   border: 2px solid white;
   border-radius: 50%;
   background: var(--signal-red);
@@ -591,4 +747,13 @@
   background: #fffffff0;
   color: #17202a;
   font: 10px/1.25 sans-serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pins,
+  .pin,
+  .pinFace,
+  .pinPhoto {
+    transition: none;
+  }
 }

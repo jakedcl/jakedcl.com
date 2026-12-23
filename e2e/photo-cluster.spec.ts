@@ -1,4 +1,23 @@
-import {expect, test} from '@playwright/test'
+import {expect, test, type Locator} from '@playwright/test'
+
+/** Map pins are buttons with a size; the strip and the controls have none. */
+const PIN = 'button[data-size]'
+
+/** Counts the pink, red and orange heatmap pixels that are really drawn on the map. */
+async function glowPixels(canvas: Locator) {
+  const png = (await canvas.screenshot()).toString('base64')
+  return canvas.evaluate(async (_, data) => {
+    const picture = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob())
+    const context = new OffscreenCanvas(picture.width, picture.height).getContext('2d')!
+    context.drawImage(picture, 0, 0)
+    const {data: pixels} = context.getImageData(0, 0, picture.width, picture.height)
+    let glowing = 0
+    for (let i = 0; i < pixels.length; i += 4) {
+      if (pixels[i] > 190 && pixels[i + 1] < 130 && pixels[i + 2] < 150) glowing += 1
+    }
+    return glowing
+  }, png)
+}
 
 test('the strip follows the map, loads nearby thumbnails, and opens photos at their best fit', async ({page}) => {
   await page.goto('/photos')
@@ -13,7 +32,7 @@ test('the strip follows the map, loads nearby thumbnails, and opens photos at th
   expect(await strip.locator('img').count()).toBeLessThan(30)
 
   // Zooming into a cluster updates the same strip to the new map bounds.
-  const pins = map.locator('.leaflet-marker-icon')
+  const pins = map.locator(PIN)
   await expect(pins.first()).toBeVisible()
   const counts = await pins.evaluateAll((all) => all.map((pin) => parseInt(pin.getAttribute('aria-label') ?? '') || 0))
   await pins.nth(counts.indexOf(Math.max(...counts))).press('Enter')
@@ -37,6 +56,9 @@ test('the strip follows the map, loads nearby thumbnails, and opens photos at th
     name,
   )
   expect(position).toBeGreaterThanOrEqual(0)
+  // The photo stays in the row, marked, ready for the second press.
+  await expect(card).toHaveAttribute('aria-current', 'true')
+  await expect(card).toBeInViewport({ratio: 0.9})
   await card.click()
   await expect(viewer).toBeVisible()
   await expect(viewer.locator('.photo-lightbox__counter')).toHaveText(`${position + 1} / ${moved}`)
@@ -82,29 +104,26 @@ test('the map fits beside the navigation and keeps the view switches on the righ
   }
   expect(mapBounds.y + mapBounds.height).toBeCloseTo(height, 0)
 
-  // Grid view is sized to its label, under the layer checkboxes and flush with their right edge.
+  // One column of controls: Grid view on top, the layer checkboxes under it, equally wide.
   const backBounds = (await gridView.boundingBox())!
   const layers = map.getByRole('group', {name: 'Map layers'})
   const layerBounds = (await layers.boundingBox())!
-  const right = layerBounds.x + layerBounds.width
-  expect(backBounds.x + backBounds.width).toBeCloseTo(right, 0)
-  expect(backBounds.width).toBeLessThan(layerBounds.width)
-  expect(backBounds.y).toBeGreaterThan(layerBounds.y + layerBounds.height)
+  expect(backBounds.x).toBeCloseTo(layerBounds.x, 0)
+  expect(backBounds.width).toBeCloseTo(layerBounds.width, 0)
+  expect(layerBounds.y).toBeGreaterThan(backBounds.y + backBounds.height)
 
   // The photo row stays clear of the controls.
   const photosInView = map.getByRole('region', {name: 'Photos in view'})
   await expect(photosInView).toBeVisible()
   const strip = await photosInView.boundingBox()
-  expect(strip!.y).toBeGreaterThan(backBounds.y + backBounds.height)
+  expect(strip!.y).toBeGreaterThan(layerBounds.y + layerBounds.height)
 
   await gridView.click()
   await expect(map).toBeHidden()
   const mapView = page.getByRole('button', {name: 'Map view'})
   await expect(mapView).toBeFocused()
-  // Map view takes the top right corner, where the layer checkboxes are on the map.
-  const mapViewBounds = (await mapView.boundingBox())!
-  expect(mapViewBounds.x + mapViewBounds.width).toBeCloseTo(right, 0)
-  expect(mapViewBounds.y).toBeCloseTo(layerBounds.y, 0)
+  // The two switches share one spot, so the same place opens and closes the map.
+  expect(await mapView.boundingBox()).toEqual(backBounds)
 
   if (width >= 900) {
     await mapView.click()
@@ -121,11 +140,12 @@ test('the map layer checkboxes show and hide the photos and the heatmap', async 
   const layers = map.getByRole('group', {name: 'Map layers'})
   const photos = layers.getByRole('checkbox', {name: 'Photos'})
   const heatmap = layers.getByRole('checkbox', {name: 'Heatmap'})
-  const pins = map.locator('.leaflet-marker-icon')
-  const heat = map.locator('.leaflet-photo-heatmap-pane canvas.leaflet-heatmap-layer')
+  const pins = map.locator(PIN)
+  const panel = map.locator('[data-heatmap]')
+  const canvas = map.getByRole('region', {name: 'Photo locations'})
   await expect(photos).toBeChecked()
   await expect(heatmap).toBeChecked()
-  await expect(heat).toHaveCSS('opacity', '1', {timeout: 15_000})
+  await expect(panel).toHaveAttribute('data-heatmap', 'on', {timeout: 15_000})
 
   const strip = map.getByRole('region', {name: 'Photos in view'})
   await expect(strip).toBeVisible()
@@ -133,17 +153,24 @@ test('the map layer checkboxes show and hide the photos and the heatmap', async 
   await expect(strip).toHaveCount(0)
   await expect(photos).toBeFocused()
   await expect(pins.first()).toBeHidden()
-  await expect(heat).toHaveCSS('opacity', '1')
+  await expect(panel).toHaveAttribute('data-heatmap', 'on')
+  // With the photos off, only the heatmap can draw these colors.
+  await expect.poll(() => glowPixels(canvas), {timeout: 15_000}).toBeGreaterThan(300)
+  await heatmap.click()
+  await expect.poll(() => glowPixels(canvas), {timeout: 15_000}).toBeLessThan(30)
+  await heatmap.click()
+  await expect.poll(() => glowPixels(canvas), {timeout: 15_000}).toBeGreaterThan(300)
+  await photos.focus()
 
   await page.keyboard.press('Space')
   await expect(pins.first()).toBeVisible()
   await expect(strip).toBeVisible()
 
   await heatmap.click()
-  await expect(heat).toHaveCSS('opacity', '0')
+  await expect(panel).toHaveAttribute('data-heatmap', 'off')
   await expect(pins.first()).toBeVisible()
   await heatmap.click()
-  await expect(heat).toHaveCSS('opacity', '1')
+  await expect(panel).toHaveAttribute('data-heatmap', 'on')
 })
 
 test('leaving the map or the viewer while a map is moving throws nothing', async ({page}) => {
@@ -154,22 +181,24 @@ test('leaving the map or the viewer while a map is moving throws nothing', async
   const map = page.getByRole('region', {name: 'Photo map', exact: true})
   const gridView = page.getByRole('button', {name: 'Grid view'})
   const mapView = page.getByRole('button', {name: 'Map view'})
-  const clusters = map.locator('.leaflet-marker-icon[aria-label$=" photos"]')
+  const clusters = map.locator(`${PIN}[aria-label$=" photos"]`)
 
-  // Press clusters and leave mid-zoom. A cluster too far to animate to does not count.
+  // Press clusters and leave mid-zoom. A press that moves nothing does not count.
   let leftMidZoom = 0
   for (let i = 0; i < 12 && leftMidZoom < 4; i++) {
     await expect(clusters.first()).toBeVisible()
     const animated = await clusters.evaluateAll(async (pins, {i}) => {
-      pins[i % pins.length].dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true}))
-      for (let frame = 0; frame < 10 && !document.querySelector('.leaflet-zoom-anim'); frame++) {
+      const pin = pins[i % pins.length] as HTMLElement
+      const start = pin.style.transform
+      pin.click()
+      for (let frame = 0; frame < 10 && pin.style.transform === start; frame++) {
         await new Promise(requestAnimationFrame)
       }
-      return Boolean(document.querySelector('.leaflet-zoom-anim'))
+      return pin.style.transform !== start
     }, {i})
     await gridView.click()
     if (animated) leftMidZoom += 1
-    await page.waitForTimeout(400) // Leaflet ends a zoom on a 250ms timer.
+    await page.waitForTimeout(400) // Past the end of most of the move.
     await mapView.click()
   }
   expect(leftMidZoom).toBe(4)
@@ -184,12 +213,60 @@ test('leaving the map or the viewer while a map is moving throws nothing', async
   const tile = page.getByRole('region', {name: 'Photo gallery'}).getByRole('listitem').first().getByRole('button')
   const viewer = page.locator('dialog.photo-lightbox')
   await tile.click()
-  await expect(viewer.locator('.leaflet-container')).toBeVisible()
+  const smallMap = viewer.locator('.photo-lightbox__footer')
+  await expect(smallMap).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(viewer).toBeHidden()
   await tile.click()
-  await viewer.locator('.leaflet-container + button').click()
+  await smallMap.getByRole('button').click()
   await gridView.click()
   await page.waitForTimeout(400)
+  expect(pageErrors).toEqual([])
+})
+
+test('the map zooms out to a turning globe that rests when it is used', async ({page}) => {
+  await page.goto('/photos')
+  const map = page.getByRole('region', {name: 'Photo map', exact: true})
+  const pin = map.locator(PIN).first()
+  await expect(pin).toBeVisible()
+  const spot = () => pin.evaluate((element) => element.style.transform)
+
+  // The opening view never turns by itself.
+  await expect(map.locator('[data-heatmap=on]')).toBeVisible({timeout: 15_000})
+  const opening = await spot()
+  await page.waitForTimeout(4500)
+  expect(await spot()).toBe(opening)
+
+  const zoomOut = map.getByRole('button', {name: 'Zoom out'})
+  await expect(async () => {
+    if (await zoomOut.getAttribute('aria-disabled') !== 'true') await zoomOut.dispatchEvent('click')
+    await expect(zoomOut).toHaveAttribute('aria-disabled', 'true', {timeout: 700})
+  }).toPass()
+  await page.mouse.move(0, 0)
+  const still = await spot()
+  await expect.poll(spot, {timeout: 10_000}).not.toBe(still)
+
+  // Keyboard focus on a control stops it for as long as the focus is there.
+  await page.keyboard.press('Tab')
+  await zoomOut.focus()
+  await page.waitForTimeout(200)
+  const stopped = await spot()
+  await page.waitForTimeout(4500)
+  expect(await spot()).toBe(stopped)
+})
+
+test('without WebGL the page shows the grid and says why', async ({page}) => {
+  const pageErrors: Error[] = []
+  page.on('pageerror', (error) => pageErrors.push(error))
+  await page.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
+      return type === 'webgl2' ? null : getContext.call(this, type as '2d', ...rest as [])
+    } as typeof getContext
+  })
+  await page.goto('/photos')
+  await expect(page.getByRole('region', {name: 'Photo gallery'})).toBeVisible()
+  await expect(page.getByRole('status').filter({hasText: 'WebGL'})).toBeVisible()
+  await expect(page.getByRole('button', {name: 'Map view'})).toHaveCount(0)
   expect(pageErrors).toEqual([])
 })
