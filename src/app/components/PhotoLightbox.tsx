@@ -261,8 +261,8 @@ export default function PhotoLightbox({
           ) : (
             <span className="photo-lightbox__nav-spacer" aria-hidden />
           )}
+          {footer ? <div className="photo-lightbox__footer">{footer}</div> : null}
         </div>
-        {footer ? <div className="photo-lightbox__footer">{footer}</div> : null}
       </div>
     </dialog>
   )
