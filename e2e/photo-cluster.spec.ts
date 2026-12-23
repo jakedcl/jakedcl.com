@@ -38,6 +38,8 @@ test('a map cluster shows its photos in a row that scrolls, opens photos and clo
 
 
 test('the map fits beside the navigation and keeps the grid toggle in place', async ({page}) => {
+  const pageErrors: Error[] = []
+  page.on('pageerror', (error) => pageErrors.push(error))
   await page.goto('/photos')
   const open = page.getByRole('button', {name: 'Map view'})
   await expect(open).toBeInViewport()
@@ -81,6 +83,7 @@ test('the map fits beside the navigation and keeps the grid toggle in place', as
     await sidebar.getByRole('link', {name: 'About'}).click()
     await expect(page).toHaveURL(/\/about$/)
   }
+  expect(pageErrors).toEqual([])
 })
 
 test('the map layer checkboxes show and hide the photos and the heatmap', async ({page}) => {

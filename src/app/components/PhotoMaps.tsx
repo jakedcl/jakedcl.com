@@ -360,6 +360,7 @@ export function PhotoMap({
 
     return () => {
       heatmapCancelled = true
+      map.off('moveend', renderMarkers)
       heatmapRef.current?.destroy()
       heatmapRef.current = null
       observer.disconnect()
