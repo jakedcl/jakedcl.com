@@ -181,7 +181,7 @@ export function attachPhotoMapHeatmap(
       renderer: trackRenderer,
       color: '#e9662e',
       weight: 22,
-      opacity: 0.4,
+      opacity: 0.48,
       lineCap: 'round',
       lineJoin: 'round',
       interactive: false,

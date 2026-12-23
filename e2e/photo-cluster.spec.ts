@@ -1,49 +1,58 @@
 import {expect, test} from '@playwright/test'
 
-test('a map cluster shows its photos in a row that scrolls, opens photos and closes', async ({page}) => {
+test('the strip follows the map, loads nearby thumbnails, and opens photos at their best fit', async ({page}) => {
   await page.goto('/photos')
   await page.getByRole('button', {name: 'Map view'}).click()
-  const map = page.getByRole('region', {name: 'Photo map'})
+  const map = page.getByRole('region', {name: 'Photo map', exact: true})
+  const strip = map.getByRole('region', {name: 'Photos in view'})
+  const heading = strip.getByRole('heading')
+  const items = strip.getByRole('listitem')
+  await expect(strip).toBeVisible()
+  const initial = await items.count()
+  expect(initial).toBeGreaterThan(30)
+  expect(await strip.locator('img').count()).toBeLessThan(30)
+
+  // Zooming into a cluster updates the same strip to the new map bounds.
   const pins = map.locator('.leaflet-marker-icon')
   await expect(pins.first()).toBeVisible()
-
-  // The largest cluster on screen, opened from the keyboard like a pin.
   const counts = await pins.evaluateAll((all) => all.map((pin) => parseInt(pin.getAttribute('aria-label') ?? '') || 0))
-  const total = Math.max(...counts)
-  await pins.nth(counts.indexOf(total)).press('Enter')
-
-  const strip = map.getByRole('region', {name: `${total} photos here`})
-  const heading = strip.getByRole('heading')
+  await pins.nth(counts.indexOf(Math.max(...counts))).press('Enter')
+  await expect.poll(() => items.count()).toBeLessThan(initial)
+  const total = await items.count()
   await expect(heading).toBeFocused()
-  await expect(strip.getByRole('listitem')).toHaveCount(total)
-  await expect(heading).toHaveText(new RegExp(`^1–\\d+ of ${total}`))
 
   await strip.getByRole('button', {name: 'Next photos'}).click()
   await expect(heading).not.toHaveText(/^1–/)
 
-  const card = strip.getByRole('listitem').first().getByRole('button')
+  const card = items.first().getByRole('button')
   await card.click()
   const viewer = page.locator('dialog.photo-lightbox')
   await expect(viewer).toBeVisible()
+  await expect(viewer.locator('.photo-lightbox__counter')).toHaveText(`1 / ${total}`)
+  const photo = viewer.locator('.photo-lightbox__image')
+  await expect(photo).toBeVisible()
+  const {actualWidth, bestFit} = await photo.evaluate((image) => {
+    const fit = image.parentElement!.getBoundingClientRect()
+    const width = Number(image.getAttribute('width'))
+    const height = Number(image.getAttribute('height'))
+    return {actualWidth: image.clientWidth, bestFit: Math.min(width, fit.width, fit.height * width / height)}
+  })
+  expect(Math.abs(actualWidth - bestFit)).toBeLessThan(4)
+  await viewer.getByRole('button', {name: 'Next', exact: true}).click()
+  await expect(viewer.locator('.photo-lightbox__counter')).toHaveText(`2 / ${total}`)
   await page.keyboard.press('Escape')
   await expect(viewer).toBeHidden()
   await expect(strip).toBeVisible()
   await expect(card).toBeFocused()
-
-  await page.keyboard.press('Escape')
-  await expect(strip).toHaveCount(0)
-  await expect(map).toBeVisible()
-  await expect(map.locator('.leaflet-marker-icon:focus, .leaflet-container:focus')).toHaveCount(1)
 })
 
-
-test('the map fits beside the navigation and keeps the grid toggle in place', async ({page}) => {
+test('the map fits beside the navigation and keeps the view switches on the right', async ({page}) => {
   const pageErrors: Error[] = []
   page.on('pageerror', (error) => pageErrors.push(error))
   await page.goto('/photos')
   const open = page.getByRole('button', {name: 'Map view'})
   await expect(open).toBeInViewport()
-  const place = await open.boundingBox()
+  const place = (await open.boundingBox())!
   await open.click()
   const map = page.getByRole('region', {name: 'Photo map', exact: true})
   const canvas = map.getByRole('region', {name: 'Photo locations'})
@@ -65,15 +74,21 @@ test('the map fits beside the navigation and keeps the grid toggle in place', as
 
   const back = page.getByRole('button', {name: 'Back to grid'})
   await expect(back).toBeVisible()
-  expect(await back.boundingBox()).toEqual(place)
+  const backBounds = (await back.boundingBox())!
+  const layers = map.getByRole('group', {name: 'Map layers'})
+  const layerBounds = (await layers.boundingBox())!
+  expect(backBounds.x).toBeCloseTo(place.x, 0)
+  expect(backBounds.x).toBeCloseTo(layerBounds.x, 0)
+  expect(backBounds.width).toBeCloseTo(layerBounds.width, 0)
+  expect(backBounds.y).toBeGreaterThan(layerBounds.y + layerBounds.height)
 
-  // The photo row opens above it.
-  await page.locator('.leaflet-marker-icon[aria-label$=" photos"]').first().press('Enter')
-  const strip = await page.getByRole('region', {name: /photos here$/}).boundingBox()
-  expect(strip!.y + strip!.height).toBeLessThan(place!.y)
-  expect(await back.boundingBox()).toEqual(place)
+  // The photo row stays clear of the controls.
+  const photosInView = map.getByRole('region', {name: 'Photos in view'})
+  await expect(photosInView).toBeVisible()
+  const strip = await photosInView.boundingBox()
+  expect(strip!.y).toBeGreaterThan(backBounds.y + backBounds.height)
 
-  await page.mouse.click(place!.x + place!.width / 2, place!.y + place!.height / 2)
+  await back.click()
   await expect(map).toBeHidden()
   await expect(open).toBeFocused()
   expect(await open.boundingBox()).toEqual(place)
@@ -99,8 +114,7 @@ test('the map layer checkboxes show and hide the photos and the heatmap', async 
   await expect(heatmap).toBeChecked()
   await expect(heat).toHaveCSS('opacity', '1', {timeout: 15_000})
 
-  const strip = map.getByRole('region', {name: /photos here$/})
-  await map.locator('.leaflet-marker-icon[aria-label$=" photos"]').first().press('Enter')
+  const strip = map.getByRole('region', {name: 'Photos in view'})
   await expect(strip).toBeVisible()
   await photos.click()
   await expect(strip).toHaveCount(0)
@@ -110,6 +124,7 @@ test('the map layer checkboxes show and hide the photos and the heatmap', async 
 
   await page.keyboard.press('Space')
   await expect(pins.first()).toBeVisible()
+  await expect(strip).toBeVisible()
 
   await heatmap.click()
   await expect(heat).toHaveCSS('opacity', '0')

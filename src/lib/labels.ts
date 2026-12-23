@@ -35,6 +35,7 @@ export const PHOTO_MAP_LABELS = {
   layersAriaLabel: 'Map layers',
   photosLayerLabel: 'Photos',
   heatmapLayerLabel: 'Heatmap',
+  photosInViewLabel: 'Photos in view',
 } as const
 
 export const WORK_FILTER_LABELS = {
