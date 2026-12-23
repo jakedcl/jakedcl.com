@@ -2118,6 +2118,10 @@ body.sidebar-menu-open {
   margin-bottom: 0.85rem;
 }
 
+.opt1-section__head--end {
+  justify-content: flex-end;
+}
+
 .opt1-section__title,
 .opt1-page-title {
   font-size: 1.25rem;
@@ -2179,7 +2183,7 @@ body.sidebar-menu-open {
 }
 
 .work-explained-card:first-child {
-  border-top: 3px solid var(--ink);
+  border-top: none;
 }
 
 @media (min-width: 700px) {
