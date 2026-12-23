@@ -266,7 +266,7 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
             <button
               ref={backButton}
               type="button"
-              className={`${styles.viewButton} ${styles.floating} ${styles.viewSwitch}`}
+              className={`${styles.viewButton} ${styles.floating} ${styles.mapGridView}`}
               onClick={() => setShowMap(false)}
             >
               <span aria-hidden>▦</span> Grid view

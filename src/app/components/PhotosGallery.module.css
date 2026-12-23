@@ -50,6 +50,11 @@
   white-space: nowrap;
 }
 
+.mapGridView {
+  justify-self: end;
+  white-space: nowrap;
+}
+
 .mapIsland {
   position: sticky;
   z-index: 5;
