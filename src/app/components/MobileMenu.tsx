@@ -1,6 +1,15 @@
 'use client'
 
-import {createContext, useContext, useId, useMemo, useState, type ReactNode} from 'react'
+import {
+  createContext,
+  useContext,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 
 import HeaderGlobe from '@/app/components/HeaderGlobe'
 
@@ -26,7 +35,7 @@ export function useMobileMenu(): MobileMenuState {
   return menu
 }
 
-/** The net globe and menu lines as one button. Narrow screens only (see `.globe-menu-btn`). */
+/** The net globe as the menu button; `GlobeCloseButton` takes its place while the menu is open. Narrow screens only (see `.globe-menu-btn`). */
 export function GlobeMenuButton({
   label,
   zap = false,
@@ -53,9 +62,45 @@ export function GlobeMenuButton({
       }}
     >
       <HeaderGlobe zap={zap} zapDelaySeconds={zapDelaySeconds} spinBurst={taps} />
-      <svg viewBox="0 0 18 16" fill="none" aria-hidden className="globe-menu-btn__lines">
-        <path d="M1 2h16M1 8h16M1 14h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      </svg>
+    </button>
+  )
+}
+
+/**
+ * The same globe above the open menu, exactly where the button that opened it sits on screen.
+ * That button may be inside the page (homepage hero), which can never paint above the menu.
+ */
+export function GlobeCloseButton({label}: {label: string}) {
+  const {setOpen, dialogId} = useMobileMenu()
+  const ref = useRef<HTMLButtonElement>(null)
+
+  useLayoutEffect(() => {
+    const place = () => {
+      const opener = document.querySelector(`button[aria-controls="${dialogId}"]`)
+      if (!ref.current || !opener) return
+      const {top, left} = opener.getBoundingClientRect()
+      ref.current.style.top = `${top}px`
+      ref.current.style.left = `${left}px`
+    }
+    place()
+    ref.current?.focus({preventScroll: true})
+    window.addEventListener('resize', place)
+    window.addEventListener('scroll', place, {passive: true})
+    return () => {
+      window.removeEventListener('resize', place)
+      window.removeEventListener('scroll', place)
+    }
+  }, [dialogId])
+
+  return (
+    <button
+      ref={ref}
+      type="button"
+      className="globe-menu-btn globe-menu-btn--close"
+      aria-label={label}
+      onClick={() => setOpen(false)}
+    >
+      <HeaderGlobe zap={false} zapDelaySeconds={0} spinBurst={1} />
     </button>
   )
 }
