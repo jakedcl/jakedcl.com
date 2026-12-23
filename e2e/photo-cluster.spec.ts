@@ -2,8 +2,8 @@ import {expect, test} from '@playwright/test'
 
 test('the strip follows the map, loads nearby thumbnails, and opens photos at their best fit', async ({page}) => {
   await page.goto('/photos')
-  await page.getByRole('button', {name: 'Map view'}).click()
   const map = page.getByRole('region', {name: 'Photo map', exact: true})
+  await expect(map).toBeVisible()
   const strip = map.getByRole('region', {name: 'Photos in view'})
   const heading = strip.getByRole('heading')
   const items = strip.getByRole('listitem')
@@ -25,6 +25,8 @@ test('the strip follows the map, loads nearby thumbnails, and opens photos at th
   await expect(heading).not.toHaveText(/^1–/)
 
   const card = items.first().getByRole('button')
+  await card.click()
+  await expect(page.locator('dialog.photo-lightbox')).toHaveCount(0)
   await card.click()
   const viewer = page.locator('dialog.photo-lightbox')
   await expect(viewer).toBeVisible()
@@ -50,11 +52,11 @@ test('the map fits beside the navigation and keeps the view switches on the righ
   const pageErrors: Error[] = []
   page.on('pageerror', (error) => pageErrors.push(error))
   await page.goto('/photos')
-  const open = page.getByRole('button', {name: 'Map view'})
-  await expect(open).toBeInViewport()
-  const place = (await open.boundingBox())!
-  await open.click()
   const map = page.getByRole('region', {name: 'Photo map', exact: true})
+  await expect(map).toBeVisible()
+  const gridView = page.getByRole('button', {name: 'Grid view'})
+  await expect(gridView).toBeInViewport()
+  const place = (await gridView.boundingBox())!
   const canvas = map.getByRole('region', {name: 'Photo locations'})
   await expect(canvas).toBeVisible()
   const mapBounds = (await canvas.boundingBox())!
@@ -72,7 +74,7 @@ test('the map fits beside the navigation and keeps the view switches on the righ
   }
   expect(mapBounds.y + mapBounds.height).toBeCloseTo(height, 0)
 
-  const back = page.getByRole('button', {name: 'Back to grid'})
+  const back = page.getByRole('button', {name: 'Grid view'})
   await expect(back).toBeVisible()
   const backBounds = (await back.boundingBox())!
   const layers = map.getByRole('group', {name: 'Map layers'})
@@ -90,11 +92,13 @@ test('the map fits beside the navigation and keeps the view switches on the righ
 
   await back.click()
   await expect(map).toBeHidden()
-  await expect(open).toBeFocused()
-  expect(await open.boundingBox()).toEqual(place)
+  const mapView = page.getByRole('button', {name: 'Map view'})
+  await expect(mapView).toBeFocused()
+  expect(await mapView.boundingBox()).toEqual(place)
 
   if (width >= 900) {
-    await open.click()
+    await mapView.click()
+    await expect(map).toBeVisible()
     await sidebar.getByRole('link', {name: 'About'}).click()
     await expect(page).toHaveURL(/\/about$/)
   }
@@ -103,7 +107,6 @@ test('the map fits beside the navigation and keeps the view switches on the righ
 
 test('the map layer checkboxes show and hide the photos and the heatmap', async ({page}) => {
   await page.goto('/photos')
-  await page.getByRole('button', {name: 'Map view'}).click()
   const map = page.getByRole('region', {name: 'Photo map'})
   const layers = map.getByRole('group', {name: 'Map layers'})
   const photos = layers.getByRole('checkbox', {name: 'Photos'})

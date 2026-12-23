@@ -184,26 +184,93 @@ export function PhotoMap({
   onOpen,
   photosOn,
   heatmapOn,
+  onRequestPhotosOn,
 }: {
   photos: GalleryPhoto[]
   focus: PhotoLocation | null
   onOpen: (index: number, visibleIndexes: number[]) => void
   photosOn: boolean
   heatmapOn: boolean
+  onRequestPhotosOn: () => void
 }) {
   const canvas = useRef<HTMLDivElement>(null)
   const strip = useRef<HTMLElement>(null)
   const [visibleIndexes, setVisibleIndexes] = useState<number[]>([])
+  const [stripFocusIndex, setStripFocusIndex] = useState<number | null>(null)
   const reducedMotion = useReducedMotion()
   const [tilesState, setTilesState] = useState<'loading' | 'ready' | 'error'>('loading')
   const heatmapOnRef = useRef(heatmapOn)
   const heatmapRef = useRef<PhotoMapHeatmapHandle | null>(null)
+  const mapRef = useRef<ReturnType<typeof leafletMap> | null>(null)
+  const clustersRef = useRef<Supercluster<{photoIndex: number}, Record<never, never>> | null>(null)
+  const locatedRef = useRef<MappedPhoto[]>([])
+  const renderMarkersRef = useRef<(() => void) | null>(null)
+  const stripFocusRef = useRef<number | null>(null)
 
   useEffect(() => {
     heatmapOnRef.current = heatmapOn
   }, [heatmapOn])
 
-  const openFromStrip = useCallback((index: number) => onOpen(index, visibleIndexes), [onOpen, visibleIndexes])
+  useEffect(() => {
+    stripFocusRef.current = stripFocusIndex
+    renderMarkersRef.current?.()
+  }, [stripFocusIndex])
+
+  const navigateToPhoto = useCallback((index: number) => {
+    const map = mapRef.current
+    const clusters = clustersRef.current
+    const entry = locatedRef.current.find((item) => item.index === index)
+    if (!map || !clusters || !entry) return
+
+    const point = mapPoint(entry.location)
+    let targetZoom = Math.max(map.getZoom(), 16)
+    for (let z = map.getZoom(); z <= PHOTO_MAP_MAX_ZOOM; z++) {
+      const hit = clusters.getClusters([-180, -85, 180, 85], z).find((candidate) => {
+        const properties = candidate.properties
+        if ('cluster' in properties) {
+          const {cluster_id: id, point_count: count} = properties
+          return clusters.getLeaves(id, count).some((leaf) => leaf.properties.photoIndex === index)
+        }
+        return properties.photoIndex === index
+      })
+      if (!hit) continue
+      if ('cluster' in hit.properties) {
+        targetZoom = Math.min(
+          PHOTO_MAP_MAX_ZOOM,
+          clusters.getClusterExpansionZoom(hit.properties.cluster_id) + 1,
+        )
+      } else {
+        targetZoom = Math.max(z, 16)
+      }
+      break
+    }
+
+    const {y: height} = map.getSize()
+    const stripTop = strip.current?.offsetTop ?? height
+    map.flyToBounds(latLngBounds([point, point]), {
+      paddingTopLeft: [48, Math.min(120, height * 0.15)],
+      paddingBottomRight: [48, height - stripTop + 32],
+      maxZoom: targetZoom,
+      animate: !reducedMotion,
+    })
+  }, [reducedMotion])
+
+  const openFromStrip = useCallback((index: number) => {
+    const photo = photos[index]
+    if (!photo.location) {
+      onOpen(index, visibleIndexes)
+      return
+    }
+    if (stripFocusIndex === index) {
+      onOpen(index, visibleIndexes)
+      return
+    }
+    onRequestPhotosOn()
+    stripFocusRef.current = index
+    setStripFocusIndex(index)
+    renderMarkersRef.current?.()
+    navigateToPhoto(index)
+  }, [navigateToPhoto, onOpen, onRequestPhotosOn, photos, stripFocusIndex, visibleIndexes])
 
   useEffect(() => {
     heatmapRef.current?.setEnabled(heatmapOn)
@@ -222,14 +289,17 @@ export function PhotoMap({
       worldCopyJump: true,
     })
     map.attributionControl.setPrefix(false)
+    mapRef.current = map
 
-    if (focus) map.setView(mapPoint(focus), 13)
-    else {
-      const {center, zoom} = DEFAULT_VIEWS.findLast(({minWidth}) => map.getSize().x >= minWidth)!
-      map.setView(center, zoom)
-      const view = map.getBounds()
-      if (!located.some(({location}) => view.contains(mapPoint(location)))) {
-        map.fitBounds(photoBounds(located), {padding: [62, 76], maxZoom: 12})
+    const applyInitialView = () => {
+      if (focus) map.setView(mapPoint(focus), 13)
+      else {
+        const {center, zoom} = DEFAULT_VIEWS.findLast(({minWidth}) => map.getSize().x >= minWidth)!
+        map.setView(center, zoom)
+        const view = map.getBounds()
+        if (!located.some(({location}) => view.contains(mapPoint(location)))) {
+          map.fitBounds(photoBounds(located), {padding: [62, 76], maxZoom: 12})
+        }
       }
     }
 
@@ -256,6 +326,8 @@ export function PhotoMap({
         properties: {photoIndex: index},
       }
     }))
+    clustersRef.current = clusters
+    locatedRef.current = located
 
     const markers = featureGroup().addTo(map)
     const renderMarkers = () => {
@@ -314,12 +386,22 @@ export function PhotoMap({
             autoPanOnFocus: false,
           }).addTo(markers)
           pin.getElement()?.setAttribute('aria-label', label)
+          if (stripFocusRef.current === index) pin.getElement()?.classList.add(styles.markerSelected)
           onPinPress(pin, () => onOpen(index, inView))
         }
       }
     }
+    renderMarkersRef.current = renderMarkers
 
-    renderMarkers()
+    let layoutFrame = 0
+    layoutFrame = requestAnimationFrame(() => {
+      layoutFrame = 0
+      if (mapRef.current !== map) return
+      map.invalidateSize()
+      applyInitialView()
+      renderMarkers()
+    })
+
     map.on('moveend', renderMarkers)
 
     let heatmapCancelled = false
@@ -341,8 +423,13 @@ export function PhotoMap({
     observer.observe(canvas.current)
 
     return () => {
+      if (layoutFrame) cancelAnimationFrame(layoutFrame)
       heatmapCancelled = true
       map.off('moveend', renderMarkers)
+      renderMarkersRef.current = null
+      clustersRef.current = null
+      locatedRef.current = []
+      mapRef.current = null
       heatmapRef.current?.destroy()
       heatmapRef.current = null
       observer.disconnect()
