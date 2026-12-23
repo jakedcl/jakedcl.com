@@ -35,13 +35,19 @@
   box-shadow: 0 2px 16px #000a;
 }
 
+/* Map view and Back to grid: the same size in the same spot, so one replaces the other. */
+.viewSwitch {
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  justify-content: center;
+  width: 10rem;
+  white-space: nowrap;
+}
+
 .mapIsland {
   position: sticky;
   z-index: 5;
-  bottom: max(1rem, env(safe-area-inset-bottom));
   align-self: end;
   justify-self: center;
-  padding-inline: 1.15rem;
 }
 
 /* Masonry in reading order: each photo spans rows by its shape, and auto-placement puts the next
@@ -178,8 +184,7 @@
 .backToGrid {
   position: absolute;
   z-index: 1100;
-  top: max(0.75rem, env(safe-area-inset-top));
-  right: max(0.75rem, env(safe-area-inset-right));
+  left: var(--map-button-left);
 }
 
 .mapPanel,
@@ -234,37 +239,62 @@
   pointer-events: none;
 }
 
-.mapCornerControls {
+.photosOff :global(.leaflet-marker-pane) {
+  display: none;
+}
+
+.mapLayers {
   position: absolute;
   z-index: 1050;
-  top: calc(max(0.75rem, env(safe-area-inset-top)) + 3.35rem);
+  top: max(0.75rem, env(safe-area-inset-top));
   right: max(0.75rem, env(safe-area-inset-right));
-  display: flex;
-  gap: 0.5rem;
-}
-
-.heatmapToggle {
-  min-height: 2.25rem;
-  padding: 0.3rem 0.7rem;
-  border-width: 2px;
+  border: 2px solid var(--ink);
+  background: var(--cream);
+  color: var(--ink);
   box-shadow: 0 2px 16px #000a;
+  font: 600 0.75rem var(--font-mono);
 }
 
-.heatmapToggleOn {
-  background: var(--signal-yellow);
+.mapLayers label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0 0.85rem;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .mapLayers label:hover {
+    background: var(--signal-yellow);
+  }
+}
+
+.mapLayers label:has(:focus-visible) {
+  outline: 3px solid var(--signal-blue);
+  outline-offset: -3px;
+}
+
+.mapLayers input {
+  width: 1.1rem;
+  height: 1.1rem;
+  outline: none;
+  accent-color: var(--ink);
+  cursor: pointer;
 }
 
 .mapPlaceholder {
   display: grid;
   place-items: center;
-  padding: 3.75rem 1rem 1rem;
+  padding: 1rem;
   text-align: center;
 }
 
 .mapStatus {
   position: absolute;
   z-index: 1000;
-  top: calc(max(0.75rem, env(safe-area-inset-top)) + 3rem);
+  /* Below the layer checkboxes. */
+  top: calc(max(0.75rem, env(safe-area-inset-top)) + 6.5rem);
   left: 50%;
   translate: -50%;
   padding: 0.4rem 0.65rem;
@@ -322,8 +352,8 @@
 .clusterStrip {
   position: absolute;
   z-index: 1001;
-  /* Leaves the map credit visible underneath. */
-  bottom: calc(env(safe-area-inset-bottom) + 1.5rem);
+  /* Sits above the Back to grid button and the map credit. */
+  bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 3.5rem);
   left: max(0.75rem, env(safe-area-inset-left));
   right: max(0.75rem, env(safe-area-inset-right));
   /* The map stays usable between the buttons. */

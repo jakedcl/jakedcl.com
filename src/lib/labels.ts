@@ -31,6 +31,12 @@ export const PHOTO_VIEWER_LABELS = {
 
 export const PHOTOS_LABELS = {galleryAriaLabel: 'Photo gallery', ...PHOTO_VIEWER_LABELS} as const
 
+export const PHOTO_MAP_LABELS = {
+  layersAriaLabel: 'Map layers',
+  photosLayerLabel: 'Photos',
+  heatmapLayerLabel: 'Heatmap',
+} as const
+
 export const WORK_FILTER_LABELS = {
   traitFilterAllLabel: 'All',
   traitFilterBusinessLabel: 'Business',

@@ -7,6 +7,7 @@ import {useCallback, useEffect, useRef, useState} from 'react'
 import Supercluster from 'supercluster'
 
 import type {GalleryPhoto} from '@/lib/content'
+import {PHOTO_MAP_LABELS as labels} from '@/lib/labels'
 import {
   addPhotoMapSatelliteBasemap,
   ESRI_ATTRIBUTION_URL,
@@ -32,6 +33,14 @@ import useReducedMotion from './useReducedMotion'
 const MAP_PIN_THUMB_PX = 160
 /** The heatmap does not wait longer than this for slow pin photos. */
 const HEATMAP_WAIT_MS = 2000
+
+/** Where the map opens, by map width: the last entry that fits. North America on wide maps, the central and eastern US on phones. */
+const DEFAULT_VIEWS: {minWidth: number; center: [number, number]; zoom: number}[] = [
+  {minWidth: 0, center: [40.5, -85.5], zoom: 4}, // Farther east, so New York stays on small phones.
+  {minWidth: 430, center: [40.5, -89.3], zoom: 4},
+  {minWidth: 700, center: [43.5, -97.7], zoom: 4},
+  {minWidth: 2200, center: [43.5, -97.7], zoom: 5},
+]
 
 /** The photos of a clicked cluster, and where its pin was. */
 type Group = {id: number; indexes: number[]; at: [number, number]; pin: HTMLElement | null}
@@ -186,6 +195,7 @@ export function PhotoMap({
   const [group, setGroup] = useState<Group | null>(null)
   const reducedMotion = useReducedMotion()
   const [tilesState, setTilesState] = useState<'loading' | 'ready' | 'error'>('loading')
+  const [photosOn, setPhotosOn] = useState(true)
   const [heatmapOn, setHeatmapOn] = useState(true)
   const heatmapOnRef = useRef(heatmapOn)
   const heatmapRef = useRef<PhotoMapHeatmapHandle | null>(null)
@@ -205,9 +215,10 @@ export function PhotoMap({
       return [[lat, lng + 360 * Math.round((group.at[1] - lng) / 360)] as [number, number]]
     }))
     const {y: height} = map.getSize()
+    const stripTop = strip.current?.offsetTop ?? height
     map.fitBounds(bounds, {
       paddingTopLeft: [48, Math.min(120, height * 0.15)],
-      paddingBottomRight: [48, (strip.current?.offsetHeight ?? 0) + 56],
+      paddingBottomRight: [48, height - stripTop + 32],
       maxZoom: Math.max(map.getZoom(), 15),
       animate: !reducedMotion,
     })
@@ -244,7 +255,14 @@ export function PhotoMap({
     map.attributionControl.setPrefix(false)
 
     if (focus) map.setView(mapPoint(focus), 13)
-    else map.fitBounds(photoBounds(located), {padding: [62, 76], maxZoom: 12})
+    else {
+      const {center, zoom} = DEFAULT_VIEWS.findLast(({minWidth}) => map.getSize().x >= minWidth)!
+      map.setView(center, zoom)
+      const view = map.getBounds()
+      if (!located.some(({location}) => view.contains(mapPoint(location)))) {
+        map.fitBounds(photoBounds(located), {padding: [62, 76], maxZoom: 12})
+      }
+    }
 
     let tileLoaded = false
     const {imagery: tiles} = addPhotoMapSatelliteBasemap(map)
@@ -352,16 +370,29 @@ export function PhotoMap({
   }, [photos, focus, onOpen])
 
   return (
-    <div className={styles.mapPanel}>
-      <div className={styles.mapCornerControls}>
-        <button
-          type="button"
-          className={`${styles.viewButton} ${styles.heatmapToggle} ${heatmapOn ? styles.heatmapToggleOn : ''}`}
-          aria-pressed={heatmapOn}
-          onClick={() => setHeatmapOn((on) => !on)}
-        >
-          Heatmap
-        </button>
+    <div className={`${styles.mapPanel} ${photosOn ? '' : styles.photosOff}`}>
+      <div role="group" aria-label={labels.layersAriaLabel} className={styles.mapLayers}>
+        <label>
+          <input
+            type="checkbox"
+            checked={photosOn}
+            onChange={({currentTarget}) => {
+              setPhotosOn(currentTarget.checked)
+              setGroup(null)
+              // Safari does not focus a clicked checkbox, and the focused photo row may have just closed.
+              currentTarget.focus()
+            }}
+          />
+          {labels.photosLayerLabel}
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={heatmapOn}
+            onChange={({currentTarget}) => setHeatmapOn(currentTarget.checked)}
+          />
+          {labels.heatmapLayerLabel}
+        </label>
       </div>
       <div ref={canvas} className={`${styles.mapCanvas} ${styles.mapCanvasSatellite}`} role="region" aria-label="Photo locations" />
       {tilesState !== 'ready' && (
