@@ -78,20 +78,15 @@ export default async function HomePage() {
         </header>
       ) : null}
 
-      {home.workExplainedHeading || home.featured.length > 0 ? (
-        <section className="opt1-section" aria-labelledby="home-work-explained">
-          <div className="opt1-section__head">
-            {home.workExplainedHeading ? (
-              <h2 id="home-work-explained" className="opt1-section__title">
-                {home.workExplainedHeading}
-              </h2>
-            ) : null}
-            {home.allProjectsLinkLabel ? (
+      {home.featured.length > 0 || home.allProjectsLinkLabel ? (
+        <section className="opt1-section">
+          {home.allProjectsLinkLabel ? (
+            <div className="opt1-section__head opt1-section__head--end">
               <Link href="/work" className={contentLinkClass}>
                 {home.allProjectsLinkLabel}
               </Link>
-            ) : null}
-          </div>
+            </div>
+          ) : null}
           <div className="work-explained-list">
             {home.featured.map((project) => (
               <WorkExplainedCard
