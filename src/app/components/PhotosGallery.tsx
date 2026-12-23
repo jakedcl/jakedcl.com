@@ -3,6 +3,7 @@
 import {memo, useCallback, useEffect, useRef, useState, type CSSProperties} from 'react'
 
 import type {GalleryPhoto} from '@/lib/content'
+import {PHOTO_MAP_LABELS as mapLabels} from '@/lib/labels'
 import {photoPosition, photoTileImage} from '@/lib/photo'
 import type {PhotoLocation} from '@/lib/photoLocation'
 import type {GalleryLabels} from './ProjectGallery'
@@ -138,6 +139,8 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
   const [openIndex, setOpenIndex] = useState<number | null>(null)
   const [mapSelection, setMapSelection] = useState<GalleryPhoto[] | null>(null)
   const [showMap, setShowMap] = useState(false)
+  const [photosOn, setPhotosOn] = useState(true)
+  const [heatmapOn, setHeatmapOn] = useState(true)
   // Not next/dynamic: React holds a loading state for 300ms, even when the map code is already here.
   const [maps, setMaps] = useState<Maps | 'failed' | null>(null)
   const [mapFocus, setMapFocus] = useState<PhotoLocation | null>(null)
@@ -186,8 +189,14 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
 
   if (photos.length === 0) return null
 
+  const PhotoMap = hasLocations && maps && maps !== 'failed' ? maps.PhotoMap : null
+
   function openMap(point: PhotoLocation | null, opener: HTMLButtonElement | null) {
-    if (!showMap) gridReturn.current = {opener, scrollTop: window.scrollY}
+    if (!showMap) {
+      gridReturn.current = {opener, scrollTop: window.scrollY}
+      setPhotosOn(true)
+      setHeatmapOn(true)
+    }
     setOpenIndex(null)
     setMapFocus(point)
     setShowMap(true)
@@ -230,16 +239,41 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
             if (event.key === 'Escape' && !event.defaultPrevented) setShowMap(false)
           }}
         >
-          <button
-            ref={backButton}
-            type="button"
-            className={`${styles.viewButton} ${styles.floating} ${styles.viewSwitch} ${styles.backToGrid}`}
-            onClick={() => setShowMap(false)}
-          >
-            <span aria-hidden>▦</span> Back to grid
-          </button>
-          {hasLocations && maps && maps !== 'failed' ? (
-            <maps.PhotoMap photos={photos} focus={mapFocus} onOpen={openPhoto} />
+          <div className={styles.mapControls}>
+            {PhotoMap && (
+              <div role="group" aria-label={mapLabels.layersAriaLabel} className={styles.mapLayers}>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={photosOn}
+                    onChange={({currentTarget}) => {
+                      setPhotosOn(currentTarget.checked)
+                      currentTarget.focus()
+                    }}
+                  />
+                  {mapLabels.photosLayerLabel}
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={heatmapOn}
+                    onChange={({currentTarget}) => setHeatmapOn(currentTarget.checked)}
+                  />
+                  {mapLabels.heatmapLayerLabel}
+                </label>
+              </div>
+            )}
+            <button
+              ref={backButton}
+              type="button"
+              className={`${styles.viewButton} ${styles.floating} ${styles.viewSwitch}`}
+              onClick={() => setShowMap(false)}
+            >
+              <span aria-hidden>▦</span> Back to grid
+            </button>
+          </div>
+          {PhotoMap ? (
+            <PhotoMap photos={photos} focus={mapFocus} onOpen={openPhoto} photosOn={photosOn} heatmapOn={heatmapOn} />
           ) : (
             <p className={styles.mapPlaceholder} role="status">
               {!hasLocations

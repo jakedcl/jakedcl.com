@@ -46,13 +46,13 @@ test('the strip follows the map, loads nearby thumbnails, and opens photos at th
   await expect(card).toBeFocused()
 })
 
-test('the map fits beside the navigation and keeps the grid toggle in place', async ({page}) => {
+test('the map fits beside the navigation and keeps the view switches on the right', async ({page}) => {
   const pageErrors: Error[] = []
   page.on('pageerror', (error) => pageErrors.push(error))
   await page.goto('/photos')
   const open = page.getByRole('button', {name: 'Map view'})
   await expect(open).toBeInViewport()
-  const place = await open.boundingBox()
+  const place = (await open.boundingBox())!
   await open.click()
   const map = page.getByRole('region', {name: 'Photo map', exact: true})
   const canvas = map.getByRole('region', {name: 'Photo locations'})
@@ -74,16 +74,21 @@ test('the map fits beside the navigation and keeps the grid toggle in place', as
 
   const back = page.getByRole('button', {name: 'Back to grid'})
   await expect(back).toBeVisible()
-  expect(await back.boundingBox()).toEqual(place)
+  const backBounds = (await back.boundingBox())!
+  const layers = map.getByRole('group', {name: 'Map layers'})
+  const layerBounds = (await layers.boundingBox())!
+  expect(backBounds.x).toBeCloseTo(place.x, 0)
+  expect(backBounds.x).toBeCloseTo(layerBounds.x, 0)
+  expect(backBounds.width).toBeCloseTo(layerBounds.width, 0)
+  expect(backBounds.y).toBeGreaterThan(layerBounds.y + layerBounds.height)
 
-  // The photo row sits above it.
+  // The photo row stays clear of the controls.
   const photosInView = map.getByRole('region', {name: 'Photos in view'})
   await expect(photosInView).toBeVisible()
   const strip = await photosInView.boundingBox()
-  expect(strip!.y + strip!.height).toBeLessThan(place!.y)
-  expect(await back.boundingBox()).toEqual(place)
+  expect(strip!.y).toBeGreaterThan(backBounds.y + backBounds.height)
 
-  await page.mouse.click(place!.x + place!.width / 2, place!.y + place!.height / 2)
+  await back.click()
   await expect(map).toBeHidden()
   await expect(open).toBeFocused()
   expect(await open.boundingBox()).toEqual(place)

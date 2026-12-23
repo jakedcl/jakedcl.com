@@ -2,6 +2,11 @@
   container-type: inline-size;
 }
 
+.stage,
+.mapView {
+  --map-controls-inset: 0.75rem;
+}
+
 /* The button and the grid share one cell, so the button can stick over the photos while staying
    ahead of them in tab order. */
 .stage {
@@ -39,9 +44,7 @@
   box-shadow: 0 2px 16px #000a;
 }
 
-/* Map view and Back to grid: the same size in the same spot, so one replaces the other. */
 .viewSwitch {
-  bottom: max(1rem, env(safe-area-inset-bottom));
   justify-content: center;
   width: 10rem;
   white-space: nowrap;
@@ -50,8 +53,17 @@
 .mapIsland {
   position: sticky;
   z-index: 5;
-  align-self: end;
-  justify-self: center;
+  top: var(--map-controls-inset);
+  align-self: start;
+  justify-self: end;
+  margin-block-start: var(--map-controls-inset);
+  margin-inline-end: var(--map-controls-inset);
+}
+
+@media (max-width: 899.98px) {
+  .mapIsland {
+    top: calc(4.25rem + env(safe-area-inset-top, 0px));
+  }
 }
 
 /* Masonry in reading order: each photo spans rows by its shape, and auto-placement puts the next
@@ -65,8 +77,6 @@
   grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
   grid-auto-rows: calc((100cqw - (var(--columns) - 1) * var(--gap)) / var(--columns) / var(--rows-per-column));
   column-gap: var(--gap);
-  /* Lets the last photos scroll clear of the floating button. */
-  padding-bottom: 4.5rem;
 }
 
 @container (min-width: 480px) {
@@ -205,11 +215,13 @@
   display: none;
 }
 
-.backToGrid {
+.mapControls {
   position: absolute;
   z-index: 1100;
-  left: 50%;
-  translate: -50%;
+  inset-block-start: var(--map-controls-inset);
+  inset-inline-end: var(--map-controls-inset);
+  display: grid;
+  gap: 0.5rem;
 }
 
 .mapPanel,
@@ -263,10 +275,6 @@
 }
 
 .mapLayers {
-  position: absolute;
-  z-index: 1050;
-  top: 0.75rem;
-  right: 0.75rem;
   border: 2px solid var(--ink);
   background: var(--cream);
   color: var(--ink);
@@ -312,8 +320,8 @@
 .mapStatus {
   position: absolute;
   z-index: 1000;
-  /* Below the layer checkboxes. */
-  top: 7.25rem;
+  /* Below the map controls. */
+  top: 10rem;
   left: 50%;
   translate: -50%;
   padding: 0.4rem 0.65rem;
@@ -371,8 +379,8 @@
 .clusterStrip {
   position: absolute;
   z-index: 1001;
-  /* Sits above the Back to grid button and the map credit. */
-  bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 3.5rem);
+  /* Leave space for the map credit. */
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 1.25rem);
   left: 0.75rem;
   right: 0.75rem;
   /* The map stays usable between the buttons. */

@@ -7,7 +7,6 @@ import {useCallback, useEffect, useRef, useState} from 'react'
 import Supercluster from 'supercluster'
 
 import type {GalleryPhoto} from '@/lib/content'
-import {PHOTO_MAP_LABELS as labels} from '@/lib/labels'
 import {
   addPhotoMapSatelliteBasemap,
   ESRI_ATTRIBUTION_URL,
@@ -183,18 +182,20 @@ export function PhotoMap({
   photos,
   focus,
   onOpen,
+  photosOn,
+  heatmapOn,
 }: {
   photos: GalleryPhoto[]
   focus: PhotoLocation | null
   onOpen: (index: number, visibleIndexes: number[]) => void
+  photosOn: boolean
+  heatmapOn: boolean
 }) {
   const canvas = useRef<HTMLDivElement>(null)
   const strip = useRef<HTMLElement>(null)
   const [visibleIndexes, setVisibleIndexes] = useState<number[]>([])
   const reducedMotion = useReducedMotion()
   const [tilesState, setTilesState] = useState<'loading' | 'ready' | 'error'>('loading')
-  const [photosOn, setPhotosOn] = useState(true)
-  const [heatmapOn, setHeatmapOn] = useState(true)
   const heatmapOnRef = useRef(heatmapOn)
   const heatmapRef = useRef<PhotoMapHeatmapHandle | null>(null)
 
@@ -351,28 +352,6 @@ export function PhotoMap({
 
   return (
     <div className={`${styles.mapPanel} ${photosOn ? '' : styles.photosOff}`}>
-      <div role="group" aria-label={labels.layersAriaLabel} className={styles.mapLayers}>
-        <label>
-          <input
-            type="checkbox"
-            checked={photosOn}
-            onChange={({currentTarget}) => {
-              setPhotosOn(currentTarget.checked)
-              // Safari does not focus a clicked checkbox, and the focused photo row may have just closed.
-              currentTarget.focus()
-            }}
-          />
-          {labels.photosLayerLabel}
-        </label>
-        <label>
-          <input
-            type="checkbox"
-            checked={heatmapOn}
-            onChange={({currentTarget}) => setHeatmapOn(currentTarget.checked)}
-          />
-          {labels.heatmapLayerLabel}
-        </label>
-      </div>
       <div ref={canvas} className={`${styles.mapCanvas} ${styles.mapCanvasSatellite}`} role="region" aria-label="Photo locations" />
       {tilesState !== 'ready' && (
         <p className={styles.mapStatus} role="status">
