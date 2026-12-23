@@ -3191,7 +3191,9 @@ body.sidebar-menu-open {
 }
 
 .photo-lightbox--gallery .photo-lightbox__footer {
-  margin-inline-start: auto;
+  display: flex;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 @media (max-width: 39.99rem) {
