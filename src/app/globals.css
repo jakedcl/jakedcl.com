@@ -2352,14 +2352,6 @@ body.sidebar-menu-open {
   min-width: 0;
 }
 
-.work-e2e-fixture .work-project-list {
-  display: block;
-  flex: 1;
-  width: 100%;
-  max-width: 24rem;
-  margin: 0 auto;
-}
-
 .work-project-list,
 .work-project-list-spacer {
   display: none;
@@ -2519,6 +2511,17 @@ body.sidebar-menu-open {
   font-family: var(--font-mono);
   line-height: 1.45;
   color: color-mix(in srgb, var(--ink) 58%, transparent);
+}
+
+/* Test fixture page: show its list at every width. The list is portalled out; its spacer stays. */
+.work-e2e-fixture .work-project-list-spacer {
+  display: block;
+  flex: 1;
+}
+
+.work-list-fisheye-slot .work-project-list:has(a[href^='/work/e2e-']) {
+  display: block;
+  width: 100%;
 }
 
 .work-project-list {

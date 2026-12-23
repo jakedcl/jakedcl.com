@@ -1,10 +1,13 @@
 import {expect, test} from '@playwright/test'
-import path from 'node:path'
 
 const fixturePath = '/work/e2e-fixture'
 
+/**
+ * The fixture's list. Lists are portalled out of the page markup, and the Work layout adds its own
+ * list of real projects beside it, so it is picked by its fixture project links.
+ */
 function fixtureRoot(page: import('@playwright/test').Page) {
-  return page.locator('.work-e2e-fixture')
+  return page.locator('.work-list-fisheye-slot').filter({has: page.locator('a[href^="/work/e2e-"]')})
 }
 
 test.describe('Work trait filters', () => {
@@ -43,8 +46,8 @@ test.describe('Work trait filters', () => {
   test('screenshots for desktop and mobile', async ({page}, testInfo) => {
     await page.goto(`${fixturePath}?trait=business`)
     const root = fixtureRoot(page)
-    const out = path.join('/opt/cursor/artifacts', `work-filters-${testInfo.project.name}.png`)
-    await root.screenshot({path: out})
+    await expect(root.getByRole('button', {name: 'Business', pressed: true})).toBeVisible()
+    await root.screenshot({path: testInfo.outputPath('work-filters.png')})
     await expect(root.locator('.work-trait-pills')).toHaveCount(0)
     await expect(root.getByRole('link', {name: /America's Clean Team/i})).toBeVisible()
   })

@@ -433,6 +433,9 @@ export function PhotoMap({
       heatmapRef.current?.destroy()
       heatmapRef.current = null
       observer.disconnect()
+      // remove() leaves the zoom animation's timer running, and it would then read the removed pane.
+      // Clearing Leaflet's own flag makes that timer return early.
+      ;(map as unknown as {_animatingZoom: boolean})._animatingZoom = false
       map.remove()
     }
   }, [photos, focus, onOpen, reducedMotion])
