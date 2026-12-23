@@ -141,7 +141,7 @@ export default function PhotoClusterStrip({
           <div className={styles.clusterArrows}>
             <button
               type="button"
-              className={`${styles.viewButton} ${styles.floating}`}
+              className={styles.clusterArrowBtn}
               aria-label="Previous photos"
               aria-disabled={first === 0}
               onClick={() => scrollScreen(-1)}
@@ -150,7 +150,7 @@ export default function PhotoClusterStrip({
             </button>
             <button
               type="button"
-              className={`${styles.viewButton} ${styles.floating}`}
+              className={styles.clusterArrowBtn}
               aria-label="Next photos"
               aria-disabled={last === total}
               onClick={() => scrollScreen(1)}

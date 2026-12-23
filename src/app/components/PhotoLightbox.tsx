@@ -204,7 +204,6 @@ export default function PhotoLightbox({
           ) : (
             <span />
           )}
-          {galleryMode && footer ? <div className="photo-lightbox__footer">{footer}</div> : null}
           {labels.closeLabel ? (
             <button
               ref={closeRef}
@@ -263,7 +262,7 @@ export default function PhotoLightbox({
             <span className="photo-lightbox__nav-spacer" aria-hidden />
           )}
         </div>
-        {!galleryMode && footer ? <div className="photo-lightbox__footer">{footer}</div> : null}
+        {footer ? <div className="photo-lightbox__footer">{footer}</div> : null}
       </div>
     </dialog>
   )
