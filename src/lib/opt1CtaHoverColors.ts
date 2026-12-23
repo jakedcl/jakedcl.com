@@ -1,4 +1,5 @@
 import {INK, PAPER, SIGNAL_COLORS, type SignalColor} from '@/lib/signalPalette'
+import {shuffle} from '@/lib/shuffle'
 
 const WCAG_AA = 4.5
 
@@ -34,15 +35,6 @@ const TEXT_POOL = [...SIGNAL_COLORS, INK, PAPER] as const
 
 function pickRandom<T>(items: readonly T[], rng: () => number): T {
   return items[Math.floor(rng() * items.length)]!
-}
-
-function shuffle<T>(items: readonly T[], rng: () => number): T[] {
-  const out = [...items]
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1))
-    ;[out[i], out[j]] = [out[j]!, out[i]!]
-  }
-  return out
 }
 
 /** Fill = one signal color; text = another pool color with WCAG AA 4.5:1 on that fill. */
