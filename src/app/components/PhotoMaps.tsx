@@ -354,7 +354,7 @@ export function PhotoMap({
         if (removed || !map.style) return
         addPhotoMapHeatmap(map, points, latest.current.heatmapOn, PLACE_NAMES)
         const onHeat = ({sourceId}: {sourceId?: string}) => {
-          if (sourceId !== 'heat' || !map.isSourceLoaded('heat')) return
+          if (sourceId !== 'heat-far' || !map.isSourceLoaded('heat-far')) return
           map.off('sourcedata', onHeat)
           setHeatmapReady(true)
         }

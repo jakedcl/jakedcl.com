@@ -173,6 +173,48 @@ test('the map layer checkboxes show and hide the photos and the heatmap', async 
   await expect(panel).toHaveAttribute('data-heatmap', 'on')
 })
 
+test('the heatmap still glows softly at street level', async ({page}) => {
+  test.slow() // Several flights, drawn in software.
+  let tileLevel = 0
+  page.on('request', (request) => {
+    tileLevel = Math.max(tileLevel, Number(request.url().match(/World_Imagery\/MapServer\/tile\/(\d+)/)?.[1] ?? 0))
+  })
+  await page.goto('/photos')
+  const map = page.getByRole('region', {name: 'Photo map', exact: true})
+  const canvas = map.getByRole('region', {name: 'Photo locations'})
+  await expect(map.locator('[data-heatmap=on]')).toBeVisible({timeout: 15_000})
+
+  // Into the biggest group again and again, down to its streets.
+  const pins = map.locator(`${PIN}:not([aria-hidden])`)
+  await expect(async () => {
+    await pins.evaluateAll((all) => {
+      const size = (pin: Element) => parseInt(pin.getAttribute('aria-label') ?? '') || 0
+      const biggest = all.reduce((a, b) => (size(b) > size(a) ? b : a))
+      if (size(biggest) > 1) (biggest as HTMLElement).click()
+    })
+    await page.waitForTimeout(1500)
+    expect(tileLevel).toBeGreaterThanOrEqual(16)
+  }).toPass({timeout: 60_000, intervals: [100]})
+
+  await map.getByRole('checkbox', {name: 'Photos'}).click()
+  const warmth = async () => {
+    const png = (await canvas.screenshot()).toString('base64')
+    return canvas.evaluate(async (_, data) => {
+      const picture = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob())
+      const context = new OffscreenCanvas(picture.width, picture.height).getContext('2d')!
+      context.drawImage(picture, 0, 0)
+      const {data: pixels} = context.getImageData(0, 0, picture.width, picture.height)
+      let sum = 0
+      for (let i = 0; i < pixels.length; i += 4) sum += pixels[i] - pixels[i + 1]
+      return sum / (pixels.length / 4)
+    }, png)
+  }
+  const heatmap = map.getByRole('checkbox', {name: 'Heatmap'})
+  await expect.poll(warmth, {timeout: 20_000}).toBeGreaterThan(25)
+  await heatmap.click()
+  await expect.poll(warmth, {timeout: 20_000}).toBeLessThan(10)
+})
+
 test('leaving the map or the viewer while a map is moving throws nothing', async ({page}) => {
   test.slow() // Builds the map and the whole grid several times over.
   const pageErrors: Error[] = []
