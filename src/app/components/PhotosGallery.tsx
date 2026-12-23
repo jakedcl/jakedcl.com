@@ -138,7 +138,8 @@ const PhotoTile = memo(function PhotoTile({
 export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[]; labels: GalleryLabels}) {
   const [openIndex, setOpenIndex] = useState<number | null>(null)
   const [mapSelection, setMapSelection] = useState<GalleryPhoto[] | null>(null)
-  const [showMap, setShowMap] = useState(false)
+  const hasLocations = photos.some((photo) => photo.location)
+  const [showMap, setShowMap] = useState(hasLocations)
   const [photosOn, setPhotosOn] = useState(true)
   const [heatmapOn, setHeatmapOn] = useState(true)
   // Not next/dynamic: React holds a loading state for 300ms, even when the map code is already here.
@@ -167,13 +168,12 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
     )
   }, [])
 
-  const hasLocations = photos.some((photo) => photo.location)
   const viewerPhotos = mapSelection ?? photos
   const location = openIndex === null ? undefined : viewerPhotos[openIndex]?.location
 
   useEffect(() => {
-    if (location) loadMaps()
-  }, [location, loadMaps])
+    if (location || (hasLocations && showMap)) loadMaps()
+  }, [hasLocations, location, loadMaps, showMap])
 
   useEffect(() => {
     if (showMap) {
@@ -269,11 +269,18 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
               className={`${styles.viewButton} ${styles.floating} ${styles.viewSwitch}`}
               onClick={() => setShowMap(false)}
             >
-              <span aria-hidden>▦</span> Back to grid
+              <span aria-hidden>▦</span> Grid view
             </button>
           </div>
           {PhotoMap ? (
-            <PhotoMap photos={photos} focus={mapFocus} onOpen={openPhoto} photosOn={photosOn} heatmapOn={heatmapOn} />
+            <PhotoMap
+              photos={photos}
+              focus={mapFocus}
+              onOpen={openPhoto}
+              photosOn={photosOn}
+              heatmapOn={heatmapOn}
+              onRequestPhotosOn={() => setPhotosOn(true)}
+            />
           ) : (
             <p className={styles.mapPlaceholder} role="status">
               {!hasLocations

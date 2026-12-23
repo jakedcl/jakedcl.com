@@ -152,9 +152,14 @@
 
 .viewButton:focus-visible,
 .radarButton:focus-visible,
-.marker:focus-visible {
+.marker:focus-visible,
+.markerSelected {
   outline: 3px solid var(--signal-blue);
   outline-offset: 2px;
+}
+
+.markerSelected .markerFace {
+  box-shadow: 0 0 0 3px var(--signal-yellow);
 }
 
 /* The tile clips its overflow, so its ring sits inside, on top of the photo. */
