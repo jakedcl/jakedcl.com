@@ -29,14 +29,18 @@ const Card = memo(function Card({
   width,
   near,
   place,
+  chosen,
   onOpen,
+  onHighlight,
 }: {
   photo: GalleryPhoto
   index: number
   width: number
   near: boolean
   place: string
+  chosen: boolean
   onOpen: (index: number) => void
+  onHighlight: (index: number | null) => void
 }) {
   const name = photo.alt || photo.caption || `Photo ${index + 1}`
   return (
@@ -46,7 +50,12 @@ const Card = memo(function Card({
         className={styles.clusterCard}
         style={{backgroundColor: photo.color}}
         aria-label={place ? `${name}, ${place}` : name}
+        aria-current={chosen || undefined}
         onClick={() => onOpen(index)}
+        onPointerEnter={() => onHighlight(index)}
+        onPointerLeave={() => onHighlight(null)}
+        onFocus={() => onHighlight(index)}
+        onBlur={() => onHighlight(null)}
       >
         {near ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -69,12 +78,18 @@ export default function PhotoClusterStrip({
   ref,
   photos,
   group,
+  chosen,
   onOpen,
+  onHighlight,
 }: {
   ref: Ref<HTMLElement>
   photos: GalleryPhoto[]
   group: number[]
+  /** The photo the map moved to. A second press opens it, so it stays in view. */
+  chosen: number | null
   onOpen: (index: number) => void
+  /** The photo being pointed at or focused, so the map can light up its pin. */
+  onHighlight: (index: number | null) => void
 }) {
   const row = useRef<HTMLUListElement>(null)
   const [rowWidth, setRowWidth] = useState(0)
@@ -107,9 +122,15 @@ export default function PhotoClusterStrip({
     return () => observer.disconnect()
   }, [])
 
+  // A new set of photos starts at the chosen one, or else at the beginning.
+  const step = cardWidth + GAP
+  const scrolledGroup = useRef<number[] | null>(null)
   useLayoutEffect(() => {
-    row.current?.scrollTo({left: 0, behavior: 'instant'})
-  }, [group])
+    if (scrolledGroup.current === group || rowWidth === 0) return
+    scrolledGroup.current = group
+    const position = chosen === null ? 0 : Math.max(0, group.indexOf(chosen))
+    row.current?.scrollTo({left: position * step, behavior: 'instant'})
+  }, [chosen, group, rowWidth, step])
 
   const scrollScreen = (direction: number) => {
     row.current?.scrollBy({
@@ -171,8 +192,10 @@ export default function PhotoClusterStrip({
                   index={index}
                   width={cardWidth}
                   near={near}
+                  chosen={index === chosen}
                   place={photos[index].location?.label ?? ''}
                   onOpen={onOpen}
+                  onHighlight={onHighlight}
                 />
               )
             })

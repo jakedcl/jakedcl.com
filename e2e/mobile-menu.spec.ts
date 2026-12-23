@@ -94,7 +94,7 @@ test.describe('mobile globe menu', () => {
       }
       if (path === '/photos') {
         // The page opens on the map, which fills the screen; only the grid scrolls.
-        await expect(page.locator('.leaflet-container')).toBeVisible()
+        await expect(page.locator('.maplibregl-canvas')).toBeVisible()
         await page.getByRole('button', {name: 'Grid view'}).click()
         await expect(page.getByRole('button', {name: 'Map view'})).toBeVisible()
       }

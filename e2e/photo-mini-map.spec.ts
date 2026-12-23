@@ -1,6 +1,7 @@
 import {expect, test} from '@playwright/test'
 
 test('the small map sits in the bottom right corner, clear of the viewer controls', async ({page}) => {
+  test.slow() // Test machines draw the large map behind the viewer without a graphics card, once per size.
   await page.goto('/photos')
   const card = page.getByRole('region', {name: 'Photos in view'}).getByRole('listitem').first().getByRole('button')
   // The first press centers the photo's pin, the second opens the photo.
