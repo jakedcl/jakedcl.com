@@ -140,6 +140,7 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
   // Not next/dynamic: React holds a loading state for 300ms, even when the map code is already here.
   const [maps, setMaps] = useState<Maps | 'failed' | null>(null)
   const [mapFocus, setMapFocus] = useState<PhotoLocation | null>(null)
+  const mapButton = useRef<HTMLButtonElement>(null)
   const grid = useRef<HTMLUListElement>(null)
   const mapDialog = useRef<HTMLDialogElement>(null)
   const gridOpener = useRef<HTMLButtonElement | null>(null)
@@ -165,12 +166,25 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
     if (location) loadMaps()
   }, [location, loadMaps])
 
+  // The map covers the sidebar too, so its button is told where the grid's button is.
+  const alignBackToGrid = useCallback(() => {
+    if (!mapButton.current) return
+    mapDialog.current?.style.setProperty('--map-button-left', `${mapButton.current.getBoundingClientRect().left}px`)
+  }, [])
+
+  useEffect(() => {
+    if (!showMap) return
+    window.addEventListener('resize', alignBackToGrid)
+    return () => window.removeEventListener('resize', alignBackToGrid)
+  }, [showMap, alignBackToGrid])
+
   if (photos.length === 0) return null
 
   function openMap(point: PhotoLocation | null, opener: HTMLButtonElement | null) {
     const dialog = mapDialog.current
     if (dialog && !dialog.open) {
       mapOpener.current = opener
+      alignBackToGrid()
       dialog.showModal()
     }
     setOpenIndex(null)
@@ -183,8 +197,9 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
     <section aria-label={labels.ariaLabel || undefined}>
       <div className={styles.stage}>
         <button
+          ref={mapButton}
           type="button"
-          className={`${styles.viewButton} ${styles.floating} ${styles.mapIsland}`}
+          className={`${styles.viewButton} ${styles.floating} ${styles.viewSwitch} ${styles.mapIsland}`}
           aria-haspopup="dialog"
           onPointerEnter={loadMaps}
           onFocus={loadMaps}
@@ -219,7 +234,7 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
       >
         <button
           type="button"
-          className={`${styles.viewButton} ${styles.floating} ${styles.backToGrid}`}
+          className={`${styles.viewButton} ${styles.floating} ${styles.viewSwitch} ${styles.backToGrid}`}
           onClick={() => mapDialog.current?.close()}
         >
           <span aria-hidden>▦</span> Back to grid
