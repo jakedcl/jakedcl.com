@@ -95,6 +95,22 @@ function waveLife(): number {
   return Math.hypot(window.innerWidth, window.innerHeight) + T.waveLifePadding
 }
 
+/**
+ * WebKit/Safari intermittently blanks and flickers large subtrees with a live
+ * SVG feImage + feDisplacementMap filter (especially when swapping data: PNG hrefs).
+ * Skip the SVG displacement filter on Safari and iOS WebKit while keeping the warp grid.
+ */
+export function shouldSkipSvgFisheyeFilter(
+  userAgent = typeof navigator === 'undefined' ? '' : navigator.userAgent,
+): boolean {
+  if (!userAgent) return false
+  if (/iP(hone|ad|od)/i.test(userAgent)) return true
+  return (
+    /AppleWebKit/i.test(userAgent) &&
+    !/Chrome\/|Chromium\/|Edg\/|OPR\/|Firefox\//i.test(userAgent)
+  )
+}
+
 export function startPointerFisheye({
   gridMount,
   surfaces,
@@ -128,6 +144,7 @@ export function startPointerFisheye({
     return () => {}
   }
   const gridCtx: CanvasRenderingContext2D = gridPaintCtx
+  const allowSvgFilter = !shouldSkipSvgFisheyeFilter()
 
   let touchActive = false
   let pressTarget = 0
@@ -227,19 +244,31 @@ export function startPointerFisheye({
     feImage.setAttribute('height', String(surfH))
   }
 
-  function layoutGridViewport() {
-    gridCanvas.style.left = '0'
-    gridCanvas.style.top = '0'
-    gridCanvas.style.width = '100%'
-    gridCanvas.style.height = '100%'
+  let lastBandTop = -1
+  let lastBandH = -1
+
+  function layoutGridViewport(bandTop: number, bandH: number) {
+    if (bandH !== lastBandH) {
+      lastBandH = bandH
+      gridCanvas.style.left = '0'
+      gridCanvas.style.top = '0'
+      gridCanvas.style.right = 'auto'
+      gridCanvas.style.bottom = 'auto'
+      gridCanvas.style.width = '100%'
+      gridCanvas.style.height = `${bandH}px`
+    }
+    if (bandTop !== lastBandTop) {
+      lastBandTop = bandTop
+      gridCanvas.style.transform = `translate3d(0, ${bandTop}px, 0)`
+    }
   }
 
-  function sizeGridViewport() {
+  function sizeGridViewport(bandTop: number, bandH: number, surfaceW: number) {
     const nextDpr = Math.min(window.devicePixelRatio || 1, 2)
-    const w = Math.max(Math.round(surface.clientWidth), 1)
-    const h = Math.max(Math.round(surface.clientHeight), 1)
-    layoutGridViewport()
-  if (
+    const w = Math.max(Math.round(surfaceW), 1)
+    const h = Math.max(Math.round(bandH), 1)
+    layoutGridViewport(bandTop, h)
+    if (
       w !== gridViewW ||
       h !== gridViewH ||
       nextDpr !== gridDpr
@@ -258,10 +287,11 @@ export function startPointerFisheye({
   function applyPresence() {
     const strength = Math.max(0, Math.min(1, presence))
     const needsFilter =
-      strength > 0.02 ||
-      pressEasing() ||
-      pressTarget > 0 ||
-      touchActive
+      allowSvgFilter &&
+      (strength > 0.02 ||
+        pressEasing() ||
+        pressTarget > 0 ||
+        touchActive)
     if (filterOn !== needsFilter) {
       filterOn = needsFilter
       for (const el of surfaces) {
@@ -464,10 +494,13 @@ export function startPointerFisheye({
   function paintGrid(rect: DOMRect, mx: number, my: number, pullMul: number) {
     const h = Math.max(surface.clientHeight, 1)
     const vis = viewportDrawBounds(rect, h)
+    const pad = T.waveBandWidth + T.gridSpacing * 3
+    const bandH = Math.max(1, Math.min(h, Math.ceil(window.innerHeight + pad * 2)))
+    const bandTop = Math.max(0, Math.min(h - bandH, Math.floor(vis.top)))
     const gap = T.gridSpacing
-    const yOff = 0
+    const yOff = -bandTop
 
-    sizeGridViewport()
+    sizeGridViewport(bandTop, bandH, surface.clientWidth)
     gridCtx.setTransform(gridDpr, 0, 0, gridDpr, 0, 0)
     gridCtx.clearRect(0, 0, gridViewW, gridViewH)
 
@@ -553,16 +586,15 @@ export function startPointerFisheye({
           gridCtx.beginPath()
           gridCtx.arc(cx, cy, s / 2, 0, Math.PI * 2)
           gridCtx.fill()
-          gridCtx.globalAlpha = 1
         } else if (p.disp > T.dotSquareThreshold) {
           gridCtx.fillStyle = SIG[((gi + gj) % 4 + 4) % 4]
           const s = T.dotSquareBase + p.disp / T.dotSquareSizeDiv
           gridCtx.globalAlpha = Math.min(0.55, 0.25 + p.disp / 180) * la * presence
           gridCtx.fillRect(cx - s / 2, cy - s / 2, s, s)
-          gridCtx.globalAlpha = 1
         }
       }
     }
+    gridCtx.globalAlpha = 1
   }
 
   function updateWaves(dt: number) {
@@ -751,10 +783,12 @@ export function startPointerFisheye({
 
     if (animating || paintKey !== lastPaintKey) {
       lastPaintKey = paintKey
-      sizeMapFor()
-      const fRect = filterTarget.getBoundingClientRect()
-      paintDisplacement(fRect)
-      syncFeImageIfNeeded()
+      if (allowSvgFilter) {
+        sizeMapFor()
+        const fRect = filterTarget.getBoundingClientRect()
+        paintDisplacement(fRect)
+        syncFeImageIfNeeded()
+      }
       paintGrid(rect, mx, my, pullMul)
     }
     applyPresence()
