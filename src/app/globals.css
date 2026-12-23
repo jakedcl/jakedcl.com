@@ -1470,9 +1470,11 @@ body::before {
 }
 
 /* Signal Cursor lab trail (native cursor unchanged; canvas is pointer-events: none) */
+/* Only as wide as the sidebar (set in signalCursorTrail.ts), so drawing it never repaints the page. */
 .signal-cursor-trail {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
   pointer-events: none;
   z-index: 9;
 }
@@ -1562,7 +1564,6 @@ body::before {
   pointer-events: none;
   z-index: 8;
   opacity: 0.052;
-  mix-blend-mode: multiply;
   background-repeat: repeat;
 }
 

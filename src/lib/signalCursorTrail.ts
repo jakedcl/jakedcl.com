@@ -1,6 +1,6 @@
 /** Signal Cursor lab Trail (mode 2); drawn behind the native system cursor. */
 
-import { isPointInSidebarRail } from '@/lib/portfolioPointerZones'
+import { isPointInSidebarRail, portfolioSidebarElement } from '@/lib/portfolioPointerZones'
 
 const SIG = ['#f5c518', '#0066ff', '#e10600', '#00a651'] as const
 const HIST_MAX = 24
@@ -19,7 +19,7 @@ export function shouldClearTrailOnZoneEnter(
 }
 
 export function startSignalCursorTrail(canvas: HTMLCanvasElement): () => void {
-  const paintCtx = canvas.getContext('2d', { alpha: true, desynchronized: true })
+  const paintCtx = canvas.getContext('2d', { alpha: true })
   if (!paintCtx) return () => {}
   const paint: CanvasRenderingContext2D = paintCtx
 
@@ -40,7 +40,7 @@ export function startSignalCursorTrail(canvas: HTMLCanvasElement): () => void {
 
   function size() {
     dpr = Math.min(window.devicePixelRatio || 1, 2)
-    w = window.innerWidth
+    w = Math.ceil(portfolioSidebarElement()?.getBoundingClientRect().right ?? 0)
     h = window.innerHeight
     canvas.width = Math.round(w * dpr)
     canvas.height = Math.round(h * dpr)
@@ -211,6 +211,9 @@ export function startSignalCursorTrail(canvas: HTMLCanvasElement): () => void {
 
   exposeDebug()
   size()
+  const sidebar = portfolioSidebarElement()
+  const sidebarObserver = new ResizeObserver(size)
+  if (sidebar) sidebarObserver.observe(sidebar)
   window.addEventListener('resize', size, touchOpts)
   window.addEventListener('pointermove', onPointerMove, touchOpts)
   window.addEventListener('pointerdown', onPointerDown, touchOpts)
@@ -219,6 +222,7 @@ export function startSignalCursorTrail(canvas: HTMLCanvasElement): () => void {
 
   return () => {
     cancelAnimationFrame(raf)
+    sidebarObserver.disconnect()
     window.removeEventListener('resize', size)
     window.removeEventListener('pointermove', onPointerMove)
     window.removeEventListener('pointerdown', onPointerDown)
