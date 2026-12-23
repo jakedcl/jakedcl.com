@@ -135,3 +135,51 @@ test('the map layer checkboxes show and hide the photos and the heatmap', async 
   await heatmap.click()
   await expect(heat).toHaveCSS('opacity', '1')
 })
+
+test('leaving the map or the viewer while a map is moving throws nothing', async ({page}) => {
+  test.slow() // Builds the map and the whole grid several times over.
+  const pageErrors: Error[] = []
+  page.on('pageerror', (error) => pageErrors.push(error))
+  await page.goto('/photos')
+  const map = page.getByRole('region', {name: 'Photo map', exact: true})
+  const gridView = page.getByRole('button', {name: 'Grid view'})
+  const mapView = page.getByRole('button', {name: 'Map view'})
+  const clusters = map.locator('.leaflet-marker-icon[aria-label$=" photos"]')
+
+  // Press clusters and leave mid-zoom. A cluster too far to animate to does not count.
+  let leftMidZoom = 0
+  for (let i = 0; i < 12 && leftMidZoom < 4; i++) {
+    await expect(clusters.first()).toBeVisible()
+    const animated = await clusters.evaluateAll(async (pins, {i}) => {
+      pins[i % pins.length].dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true}))
+      for (let frame = 0; frame < 10 && !document.querySelector('.leaflet-zoom-anim'); frame++) {
+        await new Promise(requestAnimationFrame)
+      }
+      return Boolean(document.querySelector('.leaflet-zoom-anim'))
+    }, {i})
+    await gridView.click()
+    if (animated) leftMidZoom += 1
+    await page.waitForTimeout(400) // Leaflet ends a zoom on a 250ms timer.
+    await mapView.click()
+  }
+  expect(leftMidZoom).toBe(4)
+
+  // The same while the map flies to a photo from the strip.
+  await expect(clusters.first()).toBeVisible()
+  await map.getByRole('region', {name: 'Photos in view'}).getByRole('listitem').first().getByRole('button').click()
+  await gridView.click()
+  await page.waitForTimeout(400)
+
+  // The viewer's small map: closed as it appears, then used to open the large map and left at once.
+  const tile = page.getByRole('region', {name: 'Photo gallery'}).getByRole('listitem').first().getByRole('button')
+  const viewer = page.locator('dialog.photo-lightbox')
+  await tile.click()
+  await expect(viewer.locator('.leaflet-container')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(viewer).toBeHidden()
+  await tile.click()
+  await viewer.locator('.leaflet-container + button').click()
+  await gridView.click()
+  await page.waitForTimeout(400)
+  expect(pageErrors).toEqual([])
+})
