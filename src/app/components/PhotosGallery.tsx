@@ -233,7 +233,7 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
 
       {showMap && (
         <section
-          className={styles.mapView}
+          className={`${styles.mapView} photo-map-view`}
           aria-label="Photo map"
           onKeyDown={(event) => {
             if (event.key === 'Escape' && !event.defaultPrevented) setShowMap(false)

@@ -23,15 +23,15 @@ const PHOTO_BUCKET_DECIMALS = 4
 const TRACKS_BLEND_START = 11
 const TRACKS_BLEND_END = 14.5
 
-/** Warm shadows and amber peaks let the satellite texture show through. */
+/** Electric fire/plasma ramp tuned for Esri satellite (no pale muddy edges). */
 const HEAT_GRADIENT = {
   0.0: 'rgba(0, 0, 0, 0)',
-  0.1: '#542637',
-  0.28: '#9a3932',
-  0.48: '#c65328',
-  0.68: '#dc7628',
-  0.85: '#e99534',
-  1.0: '#f3b74f',
+  0.06: 'rgba(110, 0, 215, 0.92)',
+  0.22: 'rgba(255, 20, 120, 0.98)',
+  0.4: '#ff3344',
+  0.58: '#ff6a00',
+  0.78: '#ffd824',
+  1.0: '#ffffff',
 } as const
 
 let dataPromise: Promise<[HeatmapPointCell[], HeatmapTrack[]]> | null = null
@@ -171,29 +171,43 @@ export function attachPhotoMapHeatmap(
   }) as HeatLayer & Layer
   heat.addTo(map)
 
-  const trackRenderer = canvas({pane: paneId, padding: 0.2})
-  const trackHeat = layerGroup()
+  const trackRenderer = canvas({pane: paneId, padding: 0.5})
+  const glowTracks = layerGroup()
+  const coreTracks = layerGroup()
 
   for (const track of tracks) {
     const latlngs = trackLatLngs(track)
     polyline(latlngs, {
       pane: paneId,
       renderer: trackRenderer,
-      color: '#e9662e',
-      weight: 22,
-      opacity: 0.48,
+      color: '#ff2d88',
+      weight: 11,
+      opacity: 0.24,
       lineCap: 'round',
       lineJoin: 'round',
       interactive: false,
-    }).addTo(trackHeat)
+    }).addTo(glowTracks)
+    polyline(latlngs, {
+      pane: paneId,
+      renderer: trackRenderer,
+      color: '#fffaeb',
+      weight: 3,
+      opacity: 0.62,
+      lineCap: 'round',
+      lineJoin: 'round',
+      interactive: false,
+    }).addTo(coreTracks)
   }
 
-  trackHeat.addTo(map)
-  const trackCanvas = (trackRenderer as typeof trackRenderer & {_container?: HTMLCanvasElement})._container
-  // Blur the combined strokes so overlapping routes build up without a traced centerline.
-  trackCanvas?.style.setProperty('filter', 'blur(10px)')
+  glowTracks.addTo(map)
+  coreTracks.addTo(map)
 
   let enabled = true
+
+  const trackCanvas = () => {
+    const container = (trackRenderer as typeof trackRenderer & {_container?: HTMLElement})._container
+    return container ?? null
+  }
 
   const heatCanvas = () => (heat as HeatLayer & {_canvas?: HTMLCanvasElement})._canvas ?? null
 
@@ -202,7 +216,7 @@ export function attachPhotoMapHeatmap(
     const mix = enabled ? blendMix(zoom) : 0
     heatCanvas()?.style.setProperty('opacity', enabled ? String(1 - mix) : '0')
     heat.setOptions({...heatPaintForZoom(zoom)})
-    trackCanvas?.style.setProperty('opacity', enabled ? String(mix) : '0')
+    trackCanvas()?.style.setProperty('opacity', enabled ? String(mix) : '0')
   }
 
   applyZoomBlend()
@@ -218,7 +232,8 @@ export function attachPhotoMapHeatmap(
       map.off('zoomend', applyZoomBlend)
       map.off('zoom', applyZoomBlend)
       heat.remove()
-      trackHeat.remove()
+      glowTracks.remove()
+      coreTracks.remove()
       trackRenderer.remove()
     },
   }

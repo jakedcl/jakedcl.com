@@ -1512,7 +1512,8 @@ body::before {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .portfolio-fisheye-filter-target
+  /* Cream halo is for ink-on-paper only; skip light-on-dark UI and the photo map overlay. */
+  .portfolio-fisheye-filter-target:not(:has(.photo-map-view))
     :where(
       h1,
       h2,
@@ -1539,12 +1540,22 @@ body::before {
       .portfolio-text-body,
       .portfolio-text-secondary,
       .portfolio-text-meta
-    ):not(.opt1-btn):not(.built-with-pills):not(.built-with-pills *),
-  .portfolio-fisheye-filter-target :where(a:not(.opt1-btn)) {
+    ):not(.opt1-btn):not(.built-with-pills):not(.built-with-pills *):not(
+      .portfolio-action-btn--primary
+    ):not(.portfolio-action-btn--primary *),
+  .portfolio-fisheye-filter-target:not(:has(.photo-map-view))
+    :where(a:not(.opt1-btn):not(.portfolio-action-btn--primary)) {
     text-shadow: var(--warp-text-halo);
   }
 
-  .portfolio-fisheye-filter-target :is(.opt1-btn, .built-with-pills, .built-with-pills *) {
+  .portfolio-fisheye-filter-target
+    :is(
+      .opt1-btn,
+      .built-with-pills,
+      .built-with-pills *,
+      .portfolio-action-btn--primary,
+      .portfolio-action-btn--primary *
+    ) {
     text-shadow: none;
   }
 }
