@@ -3,7 +3,7 @@ import {expect, test} from '@playwright/test'
 test('a map cluster shows its photos in a row that scrolls, opens photos and closes', async ({page}) => {
   await page.goto('/photos')
   await page.getByRole('button', {name: 'Map view'}).click()
-  const map = page.getByRole('dialog', {name: 'Photo map'})
+  const map = page.getByRole('region', {name: 'Photo map'})
   const pins = map.locator('.leaflet-marker-icon')
   await expect(pins.first()).toBeVisible()
 
@@ -37,12 +37,30 @@ test('a map cluster shows its photos in a row that scrolls, opens photos and clo
 })
 
 
-test('Back to grid takes the exact place of the Map view button', async ({page}) => {
+test('the map fits beside the navigation and keeps the grid toggle in place', async ({page}) => {
   await page.goto('/photos')
   const open = page.getByRole('button', {name: 'Map view'})
   await expect(open).toBeInViewport()
   const place = await open.boundingBox()
   await open.click()
+  const map = page.getByRole('region', {name: 'Photo map', exact: true})
+  const canvas = map.getByRole('region', {name: 'Photo locations'})
+  await expect(canvas).toBeVisible()
+  const mapBounds = (await canvas.boundingBox())!
+  const {width, height} = page.viewportSize()!
+  const sidebar = page.locator('.portfolio-sidebar')
+  if (width >= 900) {
+    await expect(sidebar).toBeVisible()
+    const rail = (await sidebar.boundingBox())!
+    expect(mapBounds.x).toBeCloseTo(rail.x + rail.width, 0)
+  } else {
+    const topbar = page.locator('.mobile-topbar')
+    await expect(topbar).toBeVisible()
+    const bar = (await topbar.boundingBox())!
+    expect(mapBounds.y).toBeCloseTo(bar.y + bar.height, 0)
+  }
+  expect(mapBounds.y + mapBounds.height).toBeCloseTo(height, 0)
+
   const back = page.getByRole('button', {name: 'Back to grid'})
   await expect(back).toBeVisible()
   expect(await back.boundingBox()).toEqual(place)
@@ -54,15 +72,21 @@ test('Back to grid takes the exact place of the Map view button', async ({page})
   expect(await back.boundingBox()).toEqual(place)
 
   await page.mouse.click(place!.x + place!.width / 2, place!.y + place!.height / 2)
-  await expect(page.getByRole('dialog', {name: 'Photo map'})).toBeHidden()
+  await expect(map).toBeHidden()
   await expect(open).toBeFocused()
   expect(await open.boundingBox()).toEqual(place)
+
+  if (width >= 900) {
+    await open.click()
+    await sidebar.getByRole('link', {name: 'About'}).click()
+    await expect(page).toHaveURL(/\/about$/)
+  }
 })
 
 test('the map layer checkboxes show and hide the photos and the heatmap', async ({page}) => {
   await page.goto('/photos')
   await page.getByRole('button', {name: 'Map view'}).click()
-  const map = page.getByRole('dialog', {name: 'Photo map'})
+  const map = page.getByRole('region', {name: 'Photo map'})
   const layers = map.getByRole('group', {name: 'Map layers'})
   const photos = layers.getByRole('checkbox', {name: 'Photos'})
   const heatmap = layers.getByRole('checkbox', {name: 'Heatmap'})
