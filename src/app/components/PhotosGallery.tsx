@@ -146,6 +146,7 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
   const [maps, setMaps] = useState<Maps | 'failed' | null>(null)
   const [mapFocus, setMapFocus] = useState<PhotoLocation | null>(null)
   const backButton = useRef<HTMLButtonElement>(null)
+  const mapViewButton = useRef<HTMLButtonElement>(null)
   const grid = useRef<HTMLUListElement>(null)
   const gridOpener = useRef<HTMLButtonElement | null>(null)
   const gridReturn = useRef<{opener: HTMLButtonElement | null; scrollTop: number} | null>(null)
@@ -189,6 +190,12 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
 
   if (photos.length === 0) return null
 
+  // The page opens on the map, so there may be nothing to go back to: focus Map view then.
+  function closeMap() {
+    gridReturn.current ??= {opener: mapViewButton.current, scrollTop: 0}
+    setShowMap(false)
+  }
+
   const PhotoMap = hasLocations && maps && maps !== 'failed' ? maps.PhotoMap : null
 
   function openMap(point: PhotoLocation | null, opener: HTMLButtonElement | null) {
@@ -207,6 +214,7 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
     <>
       <section aria-label={labels.ariaLabel || undefined} className={styles.stage} hidden={showMap}>
         <button
+          ref={mapViewButton}
           type="button"
           className={`${styles.viewButton} ${styles.floating} ${styles.viewSwitch} ${styles.mapIsland}`}
           onPointerEnter={loadMaps}
@@ -236,7 +244,7 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
           className={`${styles.mapView} photo-map-view`}
           aria-label="Photo map"
           onKeyDown={(event) => {
-            if (event.key === 'Escape' && !event.defaultPrevented) setShowMap(false)
+            if (event.key === 'Escape' && !event.defaultPrevented) closeMap()
           }}
         >
           <div className={styles.mapControls}>
@@ -267,7 +275,7 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
               ref={backButton}
               type="button"
               className={`${styles.viewButton} ${styles.floating} ${styles.mapGridView}`}
-              onClick={() => setShowMap(false)}
+              onClick={closeMap}
             >
               <span aria-hidden>▦</span> Grid view
             </button>
