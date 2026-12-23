@@ -122,10 +122,7 @@ export function startPointerFisheye({
   }
   surface.insertBefore(gridCanvas, surface.firstChild)
 
-  const gridPaintCtx = gridCanvas.getContext('2d', {
-    alpha: true,
-    desynchronized: true,
-  })
+  const gridPaintCtx = gridCanvas.getContext('2d', { alpha: true })
   if (!gridPaintCtx) {
     gridCanvas.remove()
     return () => {}
