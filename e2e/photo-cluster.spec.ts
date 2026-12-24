@@ -19,6 +19,11 @@ async function glowPixels(canvas: Locator) {
   }, png)
 }
 
+/** How many photos the strip has. It builds only the cards near the visible ones. */
+async function photoCount(strip: Locator) {
+  return Number(await strip.getByRole('listitem').first().getAttribute('aria-setsize'))
+}
+
 test('the strip follows the map, loads nearby thumbnails, and opens photos at their best fit', async ({page}) => {
   await page.goto('/photos')
   const map = page.getByRole('region', {name: 'Photo map', exact: true})
@@ -27,8 +32,9 @@ test('the strip follows the map, loads nearby thumbnails, and opens photos at th
   const heading = strip.getByRole('heading')
   const items = strip.getByRole('listitem')
   await expect(strip).toBeVisible()
-  const initial = await items.count()
+  const initial = await photoCount(strip)
   expect(initial).toBeGreaterThan(30)
+  await expect(heading).toHaveText(new RegExp(`^1–\\d+ of ${initial} photos$`))
   expect(await strip.locator('img').count()).toBeLessThan(30)
 
   // Zooming into a cluster updates the same strip to the new map bounds.
@@ -36,8 +42,8 @@ test('the strip follows the map, loads nearby thumbnails, and opens photos at th
   await expect(pins.first()).toBeVisible()
   const counts = await pins.evaluateAll((all) => all.map((pin) => parseInt(pin.getAttribute('aria-label') ?? '') || 0))
   await pins.nth(counts.indexOf(Math.max(...counts))).press('Enter')
-  await expect.poll(() => items.count()).toBeLessThan(initial)
-  const total = await items.count()
+  await expect.poll(() => photoCount(strip)).toBeLessThan(initial)
+  const total = await photoCount(strip)
   await expect(heading).toBeFocused()
 
   await strip.getByRole('button', {name: 'Next photos'}).click()
@@ -48,13 +54,10 @@ test('the strip follows the map, loads nearby thumbnails, and opens photos at th
   const card = strip.getByRole('button', {name, exact: true}).first()
   const viewer = page.locator('dialog.photo-lightbox')
   await card.click()
-  await expect.poll(() => items.count()).not.toBe(total)
+  await expect.poll(() => photoCount(strip)).not.toBe(total)
   await expect(viewer).toBeHidden()
-  const moved = await items.count()
-  const position = await items.locator('button').evaluateAll(
-    (buttons, label) => buttons.findIndex((button) => button.getAttribute('aria-label') === label),
-    name,
-  )
+  const moved = await photoCount(strip)
+  const position = Number(await card.locator('xpath=..').getAttribute('aria-posinset')) - 1
   expect(position).toBeGreaterThanOrEqual(0)
   // The photo stays in the row, marked, ready for the second press.
   await expect(card).toHaveAttribute('aria-current', 'true')
@@ -77,6 +80,42 @@ test('the strip follows the map, loads nearby thumbnails, and opens photos at th
   await expect(viewer).toBeHidden()
   await expect(strip).toBeVisible()
   await expect(card).toBeFocused()
+})
+
+test('the strip builds only nearby cards, and every photo can still be reached', async ({page}) => {
+  await page.goto('/photos')
+  const strip = page.getByRole('region', {name: 'Photos in view'})
+  const items = strip.getByRole('listitem')
+  const heading = strip.getByRole('heading')
+  await expect(items.first()).toBeVisible()
+  const total = await photoCount(strip)
+  expect(total).toBeGreaterThan(100)
+  expect(await items.count()).toBeLessThan(50)
+
+  // The arrow keys go on to cards that were not built at first.
+  const focusedPosition = () => page.evaluate(
+    () => Number(document.activeElement?.closest('li')?.getAttribute('aria-posinset')),
+  )
+  await items.first().getByRole('button').focus()
+  for (let position = 2; position <= 45; position++) {
+    await page.keyboard.press('ArrowRight')
+    expect(await focusedPosition()).toBe(position)
+  }
+  // The card peeking in at the edge counts as in view: focusing it does not scroll the row.
+  await expect(page.locator(':focus')).toBeInViewport({ratio: 0.3})
+  expect(await items.count()).toBeLessThan(50)
+
+  // Scrolling far away keeps the focus, and the arrow keys go on from there.
+  const row = strip.locator('ul').locator('..')
+  await row.evaluate((element) => element.scrollTo({left: element.scrollWidth, behavior: 'instant'}))
+  await expect(heading).toHaveText(new RegExp(`–${total} of ${total} photos$`))
+  await expect(items.last()).toHaveAttribute('aria-posinset', String(total))
+  await expect(items.last()).toBeInViewport({ratio: 0.9})
+  expect(await items.count()).toBeLessThan(50)
+  expect(await focusedPosition()).toBe(45)
+  await page.keyboard.press('ArrowLeft')
+  expect(await focusedPosition()).toBe(44)
+  await expect(page.locator(':focus')).toBeInViewport({ratio: 0.3})
 })
 
 test('the map fits beside the navigation and keeps the view switches on the right', async ({page}) => {
