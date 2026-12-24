@@ -74,6 +74,19 @@ export function cameraFor(points: Point[], {width, height}: Size, padding: Paddi
   }
 }
 
+/** The satellite tiles in the middle of the opening view, by screen width, so the page can ask for them before the map runs. */
+export function openingTiles(): {media: string; tiles: {z: number; x: number; y: number}[]}[] {
+  const tiles = (width: number, reach: {x: number; y: number}) => {
+    const {center, zoom} = DEFAULT_VIEWS.findLast(({minWidth}) => width >= minWidth) ?? DEFAULT_VIEWS[0]
+    return mapTiles(center, zoom + 1, reach).map(({z, x, y}) => ({z, x, y}))
+  }
+  return [
+    {media: '(max-width: 699px)', tiles: tiles(390, {x: 180, y: 300})},
+    // Very large maps open closer, on other tiles.
+    {media: '(min-width: 900px) and (max-height: 1200px)', tiles: tiles(1100, {x: 420, y: 300})},
+  ]
+}
+
 export function openingCamera(points: Point[], size: Size): Camera {
   const view = DEFAULT_VIEWS.findLast(({minWidth}) => size.width >= minWidth) ?? DEFAULT_VIEWS[0]
   const {center} = view

@@ -41,10 +41,12 @@ import useReducedMotion from './useReducedMotion'
 // The worker is a file of this site, not a blob, and MapLibre cannot find it by itself in a bundle.
 setWorkerUrl(new URL('maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url).href)
 
-/** The heatmap does not wait longer than this for slow pin photos. */
+/** The street-level heatmap does not wait longer than this for slow pin photos. */
 const HEATMAP_WAIT_MS = 2000
 /** While the map moves, pins that come into view are looked up this often. */
 const PIN_SYNC_MS = 140
+/** The photo row waits this long after a move, so zooming in several steps does not rebuild it at every one. */
+const STRIP_WAIT_MS = 200
 /** A lost graphics context gets this long to come back. */
 const CONTEXT_WAIT_MS = 4000
 /** This close to the smallest zoom counts as the whole globe. */
@@ -52,6 +54,11 @@ const GLOBE_SLACK = 0.35
 /** The small map in the viewer: tile level, and pixels to cover on each side of the photo's place. */
 const MINI_MAP_LEVEL = 13
 const MINI_MAP_REACH = {x: 120, y: 90}
+
+/** Only for the preload in PhotosGallery. */
+export default function Nothing() {
+  return null
+}
 
 export function PhotoMiniMap({location, onOpen}: {location: PhotoLocation; onOpen: () => void}) {
   const {lat, lng, label: manualLabel} = location
@@ -207,11 +214,12 @@ export function PhotoMap({
     })
     if (located.length === 0) return
 
-    const size = () => ({width: container.clientWidth, height: container.clientHeight})
+    // Kept, because asking the page after pins change makes the browser lay everything out at once.
+    let size = {width: container.clientWidth, height: container.clientHeight}
     const points = located.map(({point}) => point)
     const start = latest.current.focus
       ? {center: mapPoint(latest.current.focus), zoom: PLACE_ZOOM}
-      : openingCamera(points, size())
+      : openingCamera(points, size)
     let map: MapLibreMap
     try {
       map = new MapLibreMap({
@@ -219,7 +227,7 @@ export function PhotoMap({
         style: PHOTO_MAP_STYLE,
         center: start.center,
         zoom: start.zoom,
-        minZoom: globeZoom(size()),
+        minZoom: globeZoom(size),
         maxZoom: PHOTO_MAP_MAX_ZOOM,
         maxPitch: 0,
         pixelRatio: Math.min(2, window.devicePixelRatio), // Finer pixels cost a lot and the pictures have no more detail.
@@ -254,13 +262,14 @@ export function PhotoMap({
         pinLoaded: styles.pinLoaded,
       },
       layer,
+      size: () => size,
       onPress: openGroup,
       reducedMotion: () => latest.current.reducedMotion,
     })
     pinsRef.current = pins
 
     const photosInView = () => {
-      const {width, height} = size()
+      const {width, height} = size
       const {lng, lat} = map.getCenter()
       const faces = facingTest([lng, lat], map.getZoom(), height)
       return located.flatMap(({index, point, vector}) => {
@@ -275,7 +284,7 @@ export function PhotoMap({
         latest.current.onOpen(members[0], photosInView())
         return
       }
-      const {width, height} = size()
+      const {width, height} = size
       const places = members.map((index) => {
         const [lng, lat] = mapPoint(photos[index].location!)
         return [longitudeNear(lng, point[0]), lat] as [number, number]
@@ -294,12 +303,17 @@ export function PhotoMap({
       syncedAt = performance.now()
       pins.sync(groups.at(map.getZoom()))
     }
-    const settle = () => {
-      if (!map.style?.projection) return
-      syncPins()
+    let stripTimer = 0
+    const updateStrip = () => {
       const inView = photosInView()
       setVisibleIndexes((previous) => previous.length === inView.length
         && previous.every((index, position) => index === inView[position]) ? previous : inView)
+    }
+    const settle = () => {
+      if (!map.style?.projection) return
+      syncPins()
+      clearTimeout(stripTimer)
+      stripTimer = window.setTimeout(updateStrip, STRIP_WAIT_MS)
       const zoom = map.getZoom()
       const smallest = zoomAtLatitude(map.getMinZoom(), map.getCenter().lat)
       setZoomLimit(zoom <= smallest + 0.01 ? 'out' : zoom >= PHOTO_MAP_MAX_ZOOM - 0.01 ? 'in' : null)
@@ -307,6 +321,7 @@ export function PhotoMap({
     map.on('move', () => {
       if (performance.now() - syncedAt > PIN_SYNC_MS) syncPins()
     })
+    map.on('movestart', () => clearTimeout(stripTimer))
     map.on('moveend', (event) => {
       if (!isSpin(event)) settle()
     })
@@ -314,7 +329,8 @@ export function PhotoMap({
     map.on('resize', () => {
       // Zero while the page is being left.
       if (!container.clientWidth || !container.clientHeight) return
-      map.setMinZoom(globeZoom(size()))
+      size = {width: container.clientWidth, height: container.clientHeight}
+      map.setMinZoom(globeZoom(size))
       settle()
     })
 
@@ -340,25 +356,27 @@ export function PhotoMap({
     let stopSpin = () => {}
     map.once('style.load', () => {
       settle()
+      updateStrip()
       stopSpin = attachIdleSpin(map, root, {
         canSpin: () => !latest.current.reducedMotion
           && map.getZoom() <= zoomAtLatitude(map.getMinZoom(), map.getCenter().lat) + GLOBE_SLACK
           && !panel.current?.querySelector(':focus-visible'),
         onStop: settle,
       })
-      // The photos on the map go first.
+      const onHeat = ({sourceId}: {sourceId?: string}) => {
+        if (sourceId !== 'heat-far' || !map.isSourceLoaded('heat-far')) return
+        map.off('sourcedata', onHeat)
+        setHeatmapReady(true)
+      }
+      map.on('sourcedata', onHeat)
+      addPhotoMapHeatmap(map, 'far', points, latest.current.heatmapOn, PLACE_NAMES)
+      // The photos on the map go before the larger street-level data.
       void Promise.race([
         pins.photosReady(),
         new Promise((resolve) => setTimeout(resolve, HEATMAP_WAIT_MS)),
       ]).then(() => {
         if (removed || !map.style) return
-        addPhotoMapHeatmap(map, points, latest.current.heatmapOn, PLACE_NAMES)
-        const onHeat = ({sourceId}: {sourceId?: string}) => {
-          if (sourceId !== 'heat-far' || !map.isSourceLoaded('heat-far')) return
-          map.off('sourcedata', onHeat)
-          setHeatmapReady(true)
-        }
-        map.on('sourcedata', onHeat)
+        addPhotoMapHeatmap(map, 'near', points, latest.current.heatmapOn, PLACE_NAMES)
       })
     })
 
@@ -366,6 +384,7 @@ export function PhotoMap({
       removed = true
       clearTimeout(contextTimer)
       stopSpin()
+      clearTimeout(stripTimer) // Stopping the spin sets it again.
       pins.destroy()
       home.append(layer)
       pinsRef.current = null

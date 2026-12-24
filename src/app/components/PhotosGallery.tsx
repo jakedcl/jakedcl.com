@@ -1,5 +1,6 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import {memo, useCallback, useEffect, useRef, useState, type CSSProperties} from 'react'
 
 import type {GalleryPhoto} from '@/lib/content'
@@ -11,6 +12,13 @@ import PhotoLightbox from './PhotoLightbox'
 import styles from './PhotosGallery.module.css'
 
 type Maps = typeof import('./PhotoMaps')
+
+/**
+ * Draws nothing. Rendered on the server, it makes the page ask for the map code right away instead
+ * of after the page has started. Both must share this one import, or the browser loads an extra file.
+ */
+let importMaps!: () => Promise<Maps>
+const MapCodePreload = dynamic(importMaps = () => import('./PhotoMaps'))
 
 /** Grid rows per column width. Must match `--rows-per-column` in PhotosGallery.module.css. */
 const ROWS_PER_COLUMN = 12
@@ -140,6 +148,9 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
   const [mapSelection, setMapSelection] = useState<GalleryPhoto[] | null>(null)
   const hasLocations = photos.some((photo) => photo.location)
   const [showMap, setShowMap] = useState(hasLocations)
+  // Well over a thousand tiles: not before they are asked for, and kept from then on.
+  const [gridOpened, setGridOpened] = useState(!hasLocations)
+  if (!showMap && !gridOpened) setGridOpened(true)
   const [photosOn, setPhotosOn] = useState(true)
   const [heatmapOn, setHeatmapOn] = useState(true)
   // Not next/dynamic: React holds a loading state for 300ms, even when the map code is already here.
@@ -174,7 +185,7 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
       queueMicrotask(onMapUnavailable)
       return
     }
-    import('./PhotoMaps').then(
+    importMaps().then(
       (loaded) => setMaps(loaded),
       () => setMaps('failed'),
     )
@@ -196,15 +207,16 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
       const {opener, scrollTop} = gridReturn.current
       gridReturn.current = null
       window.scrollTo({top: scrollTop, behavior: 'instant'})
-      opener?.focus({preventScroll: true})
+      // The page opens on the map, so there may be nothing to go back to.
+      const back = opener ?? mapViewButton.current
+      back?.focus({preventScroll: true})
     }
   }, [showMap])
 
   if (photos.length === 0) return null
 
-  // The page opens on the map, so there may be nothing to go back to: focus Map view then.
   function closeMap() {
-    gridReturn.current ??= {opener: mapViewButton.current, scrollTop: 0}
+    gridReturn.current ??= {opener: null, scrollTop: 0}
     setShowMap(false)
   }
 
@@ -224,7 +236,8 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
 
   return (
     <>
-      <section aria-label={labels.ariaLabel || undefined} className={styles.stage} hidden={showMap}>
+      {hasLocations && typeof window === 'undefined' && <MapCodePreload />}
+      {gridOpened && <section aria-label={labels.ariaLabel || undefined} className={styles.stage} hidden={showMap}>
         {mapUnavailable ? (
           <p className={`${styles.mapNote} ${styles.mapIsland}`} role="status">{mapLabels.unavailableNote}</p>
         ) : (
@@ -253,7 +266,7 @@ export default function PhotosGallery({photos, labels}: {photos: GalleryPhoto[];
             ))}
           </ul>
         </div>
-      </section>
+      </section>}
 
       {showMap && (
         <section

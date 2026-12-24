@@ -32,13 +32,15 @@ describe('the heatmap data', () => {
 
 it('draws the heatmap as a glow at every zoom, without lines', () => {
   const layers: {type: string; minzoom?: number; maxzoom?: number}[] = []
-  addPhotoMapHeatmap({
+  const map = {
     addSource: vi.fn(),
     getSource: vi.fn(),
     addLayer: (layer: (typeof layers)[number]) => layers.push(layer),
     getLayer: vi.fn(),
     setPaintProperty: vi.fn(),
-  } as unknown as MapLibreMap, [[-74, 40.7]], true, 'place-names')
+  } as unknown as MapLibreMap
+  addPhotoMapHeatmap(map, 'far', [[-74, 40.7]], true, 'place-names')
+  addPhotoMapHeatmap(map, 'near', [[-74, 40.7]], true, 'place-names')
   expect(new Set(layers.map(({type}) => type))).toEqual(new Set(['heatmap']))
   for (let zoom = 0; zoom <= 18; zoom++) {
     expect(layers.some(({minzoom = 0, maxzoom = 24}) => zoom >= minzoom && zoom < maxzoom)).toBe(true)

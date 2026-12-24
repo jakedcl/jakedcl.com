@@ -663,6 +663,9 @@ export async function getAboutPage(): Promise<AboutPage> {
   }
 }
 
+/** About a meter. More digits only make the page heavier. */
+const roundPlace = (degrees: number | null | undefined) => degrees == null ? degrees : Number(degrees.toFixed(5))
+
 /** `color` is the photo's main colour, shown in its place until the thumbnail arrives. */
 export type GalleryPhoto = Image & {id: string; color?: string; location?: PhotoLocation}
 
@@ -683,9 +686,9 @@ export async function getPhotosPage(): Promise<PhotosPage> {
         if (!image) return []
         return [{
           ...image,
-          id: item._key ?? `${image.url}-${index}`,
+          id: String(index), // Short, because the page carries well over a thousand of them.
           ...(item.color && /^#[0-9a-f]{6}$/i.test(item.color) ? {color: item.color} : {}),
-          location: photoLocationFrom(item.location?.lat, item.location?.lng, item.locationLabel),
+          location: photoLocationFrom(roundPlace(item.location?.lat), roundPlace(item.location?.lng), item.locationLabel),
         }]
       }),
     }
