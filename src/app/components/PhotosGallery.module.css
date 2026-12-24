@@ -601,8 +601,8 @@
 }
 
 .clusterRow {
-  display: flex;
-  overflow-x: auto;
+  position: relative;
+  overflow: auto hidden;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
@@ -612,11 +612,23 @@
   display: none;
 }
 
-.clusterRow li {
-  flex: none;
+.clusterRow ul {
+  position: relative;
+}
+
+/* Placed by their number, so the row can leave out the cards far away. */
+.clusterRow li,
+.clusterPlaceholders span {
+  position: absolute;
   aspect-ratio: 4 / 3;
   /* One card never makes the browser measure the others. */
   contain: strict;
+}
+
+.clusterPlaceholders span {
+  border: 2px solid transparent;
+  border-radius: var(--photo-radius);
+  background: var(--ink) padding-box;
   scroll-snap-align: start;
 }
 
