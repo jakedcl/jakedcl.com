@@ -6,7 +6,11 @@ import {usePathname} from 'next/navigation'
 import {useEffect, useMemo, useState, type CSSProperties, type ReactNode} from 'react'
 
 import HeaderGlobe from '@/app/components/HeaderGlobe'
-import {GlobeCloseButton, GlobeMenuButton, useMobileMenu} from '@/app/components/MobileMenu'
+import {
+  GlobeCloseButton,
+  HamburgerMenuButton,
+  useMobileMenu,
+} from '@/app/components/MobileMenu'
 import NewTabNote from '@/app/components/NewTabNote'
 import type {Link as ContentLink, Site} from '@/lib/content'
 import {contentLinkClass} from '@/lib/contentLink'
@@ -141,6 +145,7 @@ export default function PortfolioSidebar({
   const active = activeSlug(pathname)
   const {open, setOpen, dialogId} = useMobileMenu()
   const [hoverNavIndex, setHoverNavIndex] = useState<number | null>(null)
+  const [menuSpinBurst, setMenuSpinBurst] = useState(0)
 
   const activeNavIndex = useMemo(
     () => navItems.findIndex((item) => item.slug === active),
@@ -185,10 +190,16 @@ export default function PortfolioSidebar({
       {hideHomeBrand ? null : (
         <header className="mobile-topbar">
           <Link href="/" className="mobile-topbar__brand">
-            {site.menuOpenLabel ? null : <HeaderGlobe zap={false} zapDelaySeconds={0} />}
             <span className="font-display">{site.bigTitle}</span>
+            <HeaderGlobe zap={false} zapDelaySeconds={0} spinBurst={menuSpinBurst} />
           </Link>
-          {site.menuOpenLabel ? <GlobeMenuButton label={site.menuOpenLabel} /> : null}
+          {site.menuOpenLabel ? (
+            <HamburgerMenuButton
+              openLabel={site.menuOpenLabel}
+              closeLabel={site.menuCloseLabel || site.menuOpenLabel}
+              onOpen={() => setMenuSpinBurst((count) => count + 1)}
+            />
+          ) : null}
         </header>
       )}
 
@@ -211,16 +222,10 @@ export default function PortfolioSidebar({
         inert={!open}
         aria-label={site.navAriaLabel}
       >
-        {open && site.menuCloseLabel ? <GlobeCloseButton label={site.menuCloseLabel} /> : null}
+        {open && hideHomeBrand && site.menuCloseLabel ? (
+          <GlobeCloseButton label={site.menuCloseLabel} />
+        ) : null}
         <div className={`sidebar-drawer${open ? ' sidebar-drawer--open' : ''}`}>
-          {hideHomeBrand ? null : (
-            <div className="sidebar-drawer__head">
-              <Link href="/" className="mobile-topbar__brand" onClick={() => setOpen(false)}>
-                <HeaderGlobe zap={false} zapDelaySeconds={0} />
-                <span className="font-display">{site.bigTitle}</span>
-              </Link>
-            </div>
-          )}
           <div className="sidebar-drawer__body">{panel}</div>
         </div>
       </div>

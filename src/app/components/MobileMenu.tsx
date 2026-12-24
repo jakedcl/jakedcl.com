@@ -35,6 +35,45 @@ export function useMobileMenu(): MobileMenuState {
   return menu
 }
 
+/** Black three-line icon for inner-page top bars; toggles the drawer open and closed. */
+export function HamburgerMenuButton({
+  openLabel,
+  closeLabel,
+  onOpen,
+}: {
+  openLabel: string
+  closeLabel: string
+  /** Runs when the drawer opens from this button (not when it closes). */
+  onOpen?: () => void
+}) {
+  const {open, setOpen, dialogId} = useMobileMenu()
+
+  return (
+    <button
+      type="button"
+      className="mobile-menu-btn"
+      aria-label={open ? closeLabel : openLabel}
+      aria-haspopup="dialog"
+      aria-expanded={open}
+      aria-controls={dialogId}
+      onClick={() => {
+        if (!open) onOpen?.()
+        setOpen(!open)
+      }}
+    >
+      <svg
+        className="mobile-menu-btn__lines"
+        width="22"
+        height="16"
+        viewBox="0 0 22 16"
+        aria-hidden
+      >
+        <path d="M0 1.25h22M0 8h22M0 14.75h22" stroke="currentColor" strokeWidth="2" />
+      </svg>
+    </button>
+  )
+}
+
 /** The net globe as the menu button; `GlobeCloseButton` takes its place while the menu is open. Narrow screens only (see `.globe-menu-btn`). */
 export function GlobeMenuButton({
   label,
