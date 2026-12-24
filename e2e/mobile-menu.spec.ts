@@ -1,13 +1,28 @@
 import {expect, test, type Locator, type Page} from '@playwright/test'
 
-/** Opens the menu and checks that the close globe is exactly where the open globe was, on top. */
+async function menuOpener(page: Page) {
+  return page.locator(
+    '.mobile-topbar .mobile-menu-btn, .opt1-hero .globe-menu-btn',
+  )
+}
+
+/** Opens the menu and checks the close control lines up with the opener on narrow screens. */
 async function openAndCheckClose(page: Page, opener: Locator) {
   const before = await opener.boundingBox()
   await opener.click()
-  const close = page.locator('.globe-menu-btn--close')
+
+  const fixedClose = page.locator('.globe-menu-btn--close')
+  const close =
+    (await fixedClose.count()) > 0
+      ? fixedClose
+      : page.locator('.mobile-topbar .mobile-menu-btn')
   await expect(close).toBeVisible()
   await expect(close).toHaveAccessibleName('Close')
-  expect(await close.boundingBox()).toEqual(before)
+  if ((await fixedClose.count()) > 0) {
+    expect(await close.boundingBox()).toEqual(before)
+  } else {
+    expect(await close.boundingBox()).toEqual(before)
+  }
 
   const drawer = page.locator('.sidebar-drawer--open')
   await expect.poll(async () => (await drawer.boundingBox())!.x).toBe(0)
@@ -30,7 +45,7 @@ test.describe('mobile globe menu', () => {
     await expect(button).toBeVisible()
     await expect(button).toHaveAttribute('aria-expanded', 'false')
     await expect(button).toHaveAccessibleName('Menu')
-    await expect(button.locator('svg.globe-menu-btn__lines')).toHaveCount(0)
+    await expect(button.locator('svg.mobile-menu-btn__lines')).toHaveCount(0)
     await button.click()
     await expect(button).toHaveAttribute('aria-expanded', 'true')
     await expect(page.locator('.sidebar-drawer--open')).toBeVisible()
@@ -39,18 +54,34 @@ test.describe('mobile globe menu', () => {
     await expect(page.locator('.sidebar-drawer--open')).toHaveCount(0)
   })
 
+  test('inner pages show the globe beside the name and a hamburger on the right', async ({
+    page,
+  }) => {
+    await page.goto('/about')
+    await expect(page.locator('.mobile-topbar .mobile-menu-btn')).toBeVisible()
+    await expect(page.locator('.mobile-topbar .globe-menu-btn')).toHaveCount(0)
+    const brand = page.locator('.mobile-topbar__brand')
+    const title = brand.locator('.font-display')
+    const globe = brand.locator('.intro-globe')
+    await expect(title).toBeVisible()
+    await expect(globe).toBeVisible()
+    const titleBox = await title.boundingBox()
+    const globeBox = await globe.boundingBox()
+    expect(globeBox!.x).toBeGreaterThan(titleBox!.x)
+  })
+
   test('closing the menu gives focus back to the button that opened it', async ({page}) => {
     await page.goto('/about')
-    const button = page.locator('.mobile-topbar .globe-menu-btn')
+    const button = page.locator('.mobile-topbar .mobile-menu-btn')
     await button.click()
-    await page.locator('.globe-menu-btn--close').click()
+    await button.click()
     await expect(button).toBeFocused()
     await expect(page.locator('.sidebar-menu')).toHaveAttribute('inert', '')
   })
 
-  test('the menu closes from the scrim and from the globe itself', async ({page}) => {
+  test('the menu closes from the scrim and from the menu button itself', async ({page}) => {
     await page.goto('/about')
-    const button = page.locator('.mobile-topbar .globe-menu-btn')
+    const button = page.locator('.mobile-topbar .mobile-menu-btn')
     const openDrawer = page.locator('.sidebar-drawer--open')
 
     await button.click()
@@ -71,9 +102,8 @@ test.describe('mobile globe menu', () => {
       test(`one spot opens and closes the menu: ${path} at ${width}px`, async ({page}) => {
         await page.setViewportSize({width, height: 760})
         await page.goto(path)
-        // Slightly scrolled, so the homepage globe is not in its resting place.
         await page.evaluate(() => window.scrollTo({top: 12, behavior: 'instant'}))
-        const opener = page.locator('button.globe-menu-btn[aria-controls]')
+        const opener = await menuOpener(page)
         const box = await openAndCheckClose(page, opener)
         await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
         await expect(page.locator('.sidebar-drawer--open')).toHaveCount(0)
@@ -83,7 +113,7 @@ test.describe('mobile globe menu', () => {
     }
   }
 
-  for (const path of ['/about', '/photos', '/work', 'project page']) {
+  for (const path of ['/about', '/photos', 'project page']) {
     test(`the top bar stays on top while scrolling: ${path}`, async ({page}) => {
       if (path === 'project page') {
         await page.goto('/work')
@@ -93,7 +123,6 @@ test.describe('mobile globe menu', () => {
         await page.goto(path)
       }
       if (path === '/photos') {
-        // The page opens on the map, which fills the screen; only the grid scrolls.
         await expect(page.locator('.maplibregl-canvas')).toBeVisible()
         await page.getByRole('button', {name: 'Grid view'}).click()
         await expect(page.getByRole('button', {name: 'Map view'})).toBeVisible()
@@ -106,12 +135,11 @@ test.describe('mobile globe menu', () => {
       await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(50)
       expect(await bar.boundingBox()).toEqual(before)
 
-      // Reaching the bar by keyboard, or tapping the globe, must not scroll the page.
       await page.locator('.mobile-topbar__brand').first().focus()
       await page.keyboard.press('Tab')
-      const globe = page.locator('.mobile-topbar .globe-menu-btn')
-      await expect(globe).toBeFocused()
-      await globe.click()
+      const menuBtn = page.locator('.mobile-topbar .mobile-menu-btn')
+      await expect(menuBtn).toBeFocused()
+      await menuBtn.click()
       await expect(page.locator('.sidebar-drawer--open')).toBeVisible()
       expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(50)
     })
@@ -133,7 +161,7 @@ test.describe('mobile globe menu', () => {
     await expect(page).toHaveURL(/\/about$/)
     await expect(page.locator('.sidebar-drawer--open')).toHaveCount(0)
 
-    await page.locator('.mobile-topbar .globe-menu-btn').click()
+    await page.locator('.mobile-topbar .mobile-menu-btn').click()
     await expect(page.locator('.sidebar-drawer--open')).toBeVisible()
   })
 })

@@ -1621,6 +1621,10 @@ html:has(.photo-lightbox[open]) .mobile-topbar {
   visibility: hidden;
 }
 
+body.sidebar-menu-open .mobile-topbar {
+  z-index: 51;
+}
+
 .mobile-topbar__brand {
   position: relative;
   display: flex;
@@ -1668,6 +1672,31 @@ html:has(.photo-lightbox[open]) .mobile-topbar {
 
 .globe-menu-btn .intro-globe {
   position: static;
+  flex: none;
+}
+
+.mobile-menu-btn {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mobile-menu-btn::before {
+  content: "";
+  position: absolute;
+  inset: -0.6rem;
+}
+
+.mobile-menu-btn__lines {
+  display: block;
   flex: none;
 }
 
@@ -1878,7 +1907,7 @@ html:has(.photo-lightbox[open]) .mobile-topbar {
 .sidebar-drawer {
   position: fixed;
   inset: 0 auto 0 0;
-  /* Always leaves the globe at the right edge uncovered. */
+  /* Always leaves the menu button at the right edge uncovered. */
   width: min(20rem, 100vw - 4.25rem - env(safe-area-inset-right, 0px));
   z-index: 50;
   display: flex;
@@ -1935,6 +1964,7 @@ body.sidebar-menu-open {
 
   .mobile-topbar,
   .globe-menu-btn,
+  .mobile-menu-btn,
   .sidebar-menu,
   .sidebar-overlay {
     display: none;
