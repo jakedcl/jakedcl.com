@@ -54,6 +54,20 @@ test.describe('mobile globe menu', () => {
     await expect(page.locator('.sidebar-drawer--open')).toHaveCount(0)
   })
 
+  test('open menu clears the sticky top bar before the first nav item', async ({page}) => {
+    await page.goto('/about')
+    const bar = page.locator('.mobile-topbar')
+    await page.locator('.mobile-topbar .mobile-menu-btn').click()
+    await expect(page.locator('.sidebar-drawer--open')).toBeVisible()
+    await page.waitForTimeout(250)
+
+    const barBox = (await bar.boundingBox())!
+    const firstNav = page.locator('.sidebar-drawer--open .sidebar-bar-nav__item').first()
+    await expect(firstNav).toBeVisible()
+    const navBox = (await firstNav.boundingBox())!
+    expect(navBox.y).toBeGreaterThanOrEqual(barBox.y + barBox.height - 1)
+  })
+
   test('inner pages show the globe beside the name and a hamburger on the right', async ({
     page,
   }) => {

@@ -1924,6 +1924,15 @@ body.sidebar-menu-open .mobile-topbar {
   pointer-events: auto;
 }
 
+/* Inner pages: sticky top bar stays above the drawer; nav starts below it. */
+body:has(.mobile-topbar) {
+  --mobile-topbar-size: calc(3.6rem + 1px + env(safe-area-inset-top, 0px));
+}
+
+body:has(.mobile-topbar) .sidebar-drawer {
+  top: var(--mobile-topbar-size);
+}
+
 .sidebar-drawer__head {
   display: flex;
   align-items: center;
@@ -1946,6 +1955,10 @@ body.sidebar-menu-open .mobile-topbar {
 /* Homepage: no head row in the drawer. */
 .sidebar-drawer__body:first-child {
   padding-top: calc(0.85rem + env(safe-area-inset-top, 0px));
+}
+
+body:has(.mobile-topbar) .sidebar-drawer__body:first-child {
+  padding-top: 0.5rem;
 }
 
 body.sidebar-menu-open {
