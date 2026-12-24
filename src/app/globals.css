@@ -1512,8 +1512,9 @@ body::before {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Cream halo is for ink-on-paper only; skip light-on-dark UI and the photo map overlay. */
-  .portfolio-fisheye-filter-target:not(:has(.photo-map-view))
+  /* Cream halo is for ink-on-paper only; skip light-on-dark UI and the photo map overlay.
+     Not with :has(), which restyles the whole page whenever a map pin comes or goes. */
+  .portfolio-fisheye-filter-target
     :where(
       h1,
       h2,
@@ -1542,9 +1543,9 @@ body::before {
       .portfolio-text-meta
     ):not(.opt1-btn):not(.built-with-pills):not(.built-with-pills *):not(
       .portfolio-action-btn--primary
-    ):not(.portfolio-action-btn--primary *),
-  .portfolio-fisheye-filter-target:not(:has(.photo-map-view))
-    :where(a:not(.opt1-btn):not(.portfolio-action-btn--primary)) {
+    ):not(.portfolio-action-btn--primary *):not(.photo-map-view *),
+  .portfolio-fisheye-filter-target
+    :where(a:not(.opt1-btn):not(.portfolio-action-btn--primary)):not(.photo-map-view *) {
     text-shadow: var(--warp-text-halo);
   }
 
