@@ -1,7 +1,7 @@
 import type {Map as MapLibreMap} from 'maplibre-gl'
 
 import type {GalleryPhoto} from '@/lib/content'
-import {facingTest, longitudeNear, type GroupLevel, type PhotoGroup, type Point} from '@/lib/photoMapView'
+import {facingTest, longitudeNear, type GroupLevel, type PhotoGroup, type Point, type Size} from '@/lib/photoMapView'
 import {sanityCdnImageSrc} from '@/lib/safeWeb'
 
 /** 2× retina square thumb for map pins */
@@ -39,10 +39,11 @@ export type PhotoPins = {
 }
 
 /** Photo pins as real buttons over the map, moved with transforms only. */
-export function createPhotoPins(map: MapLibreMap, {photos, classes, layer, onPress, reducedMotion}: {
+export function createPhotoPins(map: MapLibreMap, {photos, classes, layer, size, onPress, reducedMotion}: {
   photos: GalleryPhoto[]
   classes: PinClasses
   layer: HTMLElement
+  size: () => Size
   onPress: (group: PhotoGroup) => void
   reducedMotion: () => boolean
 }): PhotoPins {
@@ -114,7 +115,7 @@ export function createPhotoPins(map: MapLibreMap, {photos, classes, layer, onPre
     const now = performance.now()
     const {lng, lat} = map.getCenter()
     const zoom = map.getZoom()
-    const faces = facingTest([lng, lat], zoom, map.getCanvas().clientHeight)
+    const faces = facingTest([lng, lat], zoom, size().height)
     // Whole pixels keep a still pin sharp; a moving one needs the fractions.
     const settled = camera === `${lng} ${lat} ${zoom}`
     camera = `${lng} ${lat} ${zoom}`
@@ -182,7 +183,7 @@ export function createPhotoPins(map: MapLibreMap, {photos, classes, layer, onPre
     const before = level
     level = next
     const {lng, lat} = map.getCenter()
-    const {clientWidth: width, clientHeight: height} = map.getCanvas()
+    const {width, height} = size()
     const faces = facingTest([lng, lat], map.getZoom(), height)
 
     const wanted = new Map<number, {group: PhotoGroup; inside: boolean}>()

@@ -82,26 +82,30 @@ export function setPhotoMapHeatmap(map: MapLibreMap, on: boolean) {
   }
 }
 
-/** Adds the glow under the layer `below`. */
-export function addPhotoMapHeatmap(map: MapLibreMap, photoPoints: Point[], on: boolean, below: string) {
-  const photos = photoHeat(photoPoints)
-  for (const [grid, id] of [['far', 'heat-far'], ['near', 'heat-near']] as const) {
-    map.addSource(id, {type: 'geojson', data: GRIDS[grid], maxzoom: grid === 'far' ? NEAR_ZOOM - 1 : 12, buffer: 0})
-    void map.getSource<GeoJSONSource>(id)?.updateData({add: photos})
-    map.addLayer({
-      id,
-      type: 'heatmap',
-      source: id,
-      ...(grid === 'far' ? {maxzoom: NEAR_ZOOM + 1} : {minzoom: NEAR_ZOOM - 1}),
-      paint: {
-        'heatmap-weight': grid === 'far' ? WEIGHT : NEAR_WEIGHT,
-        'heatmap-color': HEAT_COLOR,
-        'heatmap-radius': RADIUS,
-        'heatmap-intensity': INTENSITY,
-        'heatmap-opacity': 0,
-        'heatmap-opacity-transition': {duration: 500, delay: 0},
-      },
-    }, below)
-  }
+/** Adds one of the two grids as a glow under the layer `below`. The near one is much larger and can wait. */
+export function addPhotoMapHeatmap(
+  map: MapLibreMap,
+  grid: 'far' | 'near',
+  photoPoints: Point[],
+  on: boolean,
+  below: string,
+) {
+  const id = `heat-${grid}`
+  map.addSource(id, {type: 'geojson', data: GRIDS[grid], maxzoom: grid === 'far' ? NEAR_ZOOM - 1 : 12, buffer: 0})
+  void map.getSource<GeoJSONSource>(id)?.updateData({add: photoHeat(photoPoints)})
+  map.addLayer({
+    id,
+    type: 'heatmap',
+    source: id,
+    ...(grid === 'far' ? {maxzoom: NEAR_ZOOM + 1} : {minzoom: NEAR_ZOOM - 1}),
+    paint: {
+      'heatmap-weight': grid === 'far' ? WEIGHT : NEAR_WEIGHT,
+      'heatmap-color': HEAT_COLOR,
+      'heatmap-radius': RADIUS,
+      'heatmap-intensity': INTENSITY,
+      'heatmap-opacity': 0,
+      'heatmap-opacity-transition': {duration: 500, delay: 0},
+    },
+  }, below)
   setPhotoMapHeatmap(map, on)
 }

@@ -1,7 +1,8 @@
 import {describe, expect, it} from 'vitest'
 
 import {
-  acrossDateLine, cameraFor, facingTest, globeZoom, groupPhotos, mapTiles, openingCamera, unitVector, zoomAtLatitude, type Point,
+  acrossDateLine, cameraFor, facingTest, globeZoom, groupPhotos, mapTiles, openingCamera, openingTiles, unitVector,
+  zoomAtLatitude, type Point,
 } from './photoMapView'
 
 const size = {width: 1100, height: 880}
@@ -59,4 +60,11 @@ describe('photo map view', () => {
     expect(groups.at(3.2)).toBe(groups.at(3.8))
     expect(groups.zoomFor(1, 3)).toBeGreaterThan(7)
   })
+})
+
+it('asks early for a handful of opening tiles, not a whole map', () => {
+  for (const {tiles} of openingTiles()) {
+    expect(tiles.length).toBeGreaterThan(4)
+    expect(tiles.length).toBeLessThanOrEqual(24)
+  }
 })
