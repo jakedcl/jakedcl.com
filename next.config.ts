@@ -19,6 +19,20 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'dcldev.com' }],
+        destination: 'https://www.jakedcl.com/work',
+        statusCode: 302,
+        basePath: false,
+      },
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'www.dcldev.com' }],
+        destination: 'https://www.jakedcl.com/work',
+        statusCode: 302,
+        basePath: false,
+      },
+      {
         source: '/projects',
         destination: '/work',
         permanent: true,
