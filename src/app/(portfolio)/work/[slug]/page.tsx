@@ -3,7 +3,6 @@ import {notFound} from 'next/navigation'
 
 import BuiltWithPills from '@/app/components/BuiltWithPills'
 import ProjectTraitPills from '@/app/components/ProjectTraitPills'
-import FlowDiagram from '@/app/components/FlowDiagram'
 import LoadError, {WORK_LOAD_ERROR} from '@/app/components/LoadError'
 import ProjectDetails from '@/app/components/ProjectDetails'
 import ProjectGallery from '@/app/components/ProjectGallery'
@@ -107,13 +106,6 @@ export default async function ProjectPage({params}: Params) {
       ) : null}
 
       {demo ? <DemoEmbed demo={demo} /> : null}
-
-      {project.howItWorks.length > 0 ? (
-        <section className="work-project-page__block">
-          <h2 className="work-project-page__subhead">{labels.howItWorksHeading}</h2>
-          <FlowDiagram steps={project.howItWorks} size="md" />
-        </section>
-      ) : null}
 
       {project.details.length > 0 ? (
         <div className="work-project-page__block">
