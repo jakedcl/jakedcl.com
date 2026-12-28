@@ -34,7 +34,6 @@ function SidebarPanel({
   navGlobeIndex,
   onNavGlobeIndex,
   footer,
-  hideHomeBrand,
 }: {
   site: Site
   navItems: SectionNavItem[]
@@ -43,28 +42,24 @@ function SidebarPanel({
   navGlobeIndex: number
   onNavGlobeIndex: (index: number | null) => void
   footer?: ReactNode
-  /** Homepage: no globe or title in the sidebar (hero owns the brand). */
-  hideHomeBrand?: boolean
 }) {
   const contactLinks = site.footerLinks
   const navSectionCount = navItems.length
 
   return (
     <>
-      {hideHomeBrand ? null : (
-        <Link href="/" className="sidebar-brand" onClick={onNavigate}>
-          <HeaderGlobe
-            zap={false}
-            zapDelaySeconds={0}
-            navSpinIndex={navGlobeIndex}
-            navSectionCount={navSectionCount}
-          />
-          <span className="sidebar-brand__title font-display">{site.bigTitle}</span>
-        </Link>
-      )}
+      <Link href="/" className="sidebar-brand" onClick={onNavigate}>
+        <HeaderGlobe
+          zap={false}
+          zapDelaySeconds={0}
+          navSpinIndex={navGlobeIndex}
+          navSectionCount={navSectionCount}
+        />
+        <span className="sidebar-brand__title font-display">{site.bigTitle}</span>
+      </Link>
 
       <nav
-        className={`sidebar-bar-nav${hideHomeBrand ? ' sidebar-bar-nav--home-top' : ''}`}
+        className="sidebar-bar-nav"
         aria-label={site.navAriaLabel}
         onPointerLeave={() => onNavGlobeIndex(null)}
         onBlur={(e) => {
@@ -141,7 +136,8 @@ export default function PortfolioSidebar({
   navItems: SectionNavItem[]
 }) {
   const pathname = publicPathname(usePathname())
-  const hideHomeBrand = pathname === '/'
+  /** Homepage: no mobile top bar — the hero globe is the menu button. */
+  const isHomepage = pathname === '/'
   const active = activeSlug(pathname)
   const {open, setOpen, dialogId} = useMobileMenu()
   const [hoverNavIndex, setHoverNavIndex] = useState<number | null>(null)
@@ -180,14 +176,13 @@ export default function PortfolioSidebar({
       onNavigate={closeMenu}
       navGlobeIndex={navGlobeIndex}
       onNavGlobeIndex={setHoverNavIndex}
-      hideHomeBrand={hideHomeBrand}
     />
   )
 
   return (
     <>
       {/* Homepage: no bar, the hero title carries the menu button. */}
-      {hideHomeBrand ? null : (
+      {isHomepage ? null : (
         <header className="mobile-topbar">
           <Link href="/" className="mobile-topbar__brand">
             <span className="font-display">{site.bigTitle}</span>
@@ -203,10 +198,7 @@ export default function PortfolioSidebar({
         </header>
       )}
 
-      <aside
-        className={`portfolio-sidebar${hideHomeBrand ? ' portfolio-sidebar--home' : ''}`}
-        aria-label={site.navAriaLabel}
-      >
+      <aside className="portfolio-sidebar" aria-label={site.navAriaLabel}>
         <div className="portfolio-sidebar__inner">{panel}</div>
       </aside>
 
@@ -222,7 +214,7 @@ export default function PortfolioSidebar({
         inert={!open}
         aria-label={site.navAriaLabel}
       >
-        {open && hideHomeBrand && site.menuCloseLabel ? (
+        {open && isHomepage && site.menuCloseLabel ? (
           <GlobeCloseButton label={site.menuCloseLabel} />
         ) : null}
         <div className={`sidebar-drawer${open ? ' sidebar-drawer--open' : ''}`}>
