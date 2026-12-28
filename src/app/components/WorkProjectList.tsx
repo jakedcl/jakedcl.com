@@ -7,6 +7,7 @@ import {useMemo} from 'react'
 import type {ProjectRow, WorkFilterLabels} from '@/lib/content'
 import {filterWorkProjects, parseWorkFilterState, projectCountLine, workFilterSearch} from '@/lib/workFilters'
 
+import ProjectMotion from './ProjectMotion'
 import SanityImage from './SanityImage'
 import WorkListFisheyePortal from './WorkListFisheyePortal'
 import WorkTraitFilters from './WorkTraitFilters'
@@ -44,28 +45,34 @@ export default function WorkProjectList({
         <p className="work-project-list__empty">{filterLabels.traitFilterEmptyMessage}</p>
       ) : null}
       <ul className="work-project-list__items">
-        {visibleProjects.map((project) => {
+        {visibleProjects.map((project, index) => {
           const on = project.slug === activeSlug
           const thumb = project.photos[0]
           return (
-            <li key={project._id}>
+            <ProjectMotion
+              as="li"
+              key={project._id}
+              delayMs={Math.min(index * 35, 280)}
+            >
               <Link
                 href={`/work/${project.slug}${searchSuffix}`}
                 className={`work-project-list__link${on ? ' work-project-list__link--on' : ''}`}
                 aria-current={on ? 'page' : undefined}
               >
-                {thumb ? (
-                  <SanityImage
-                    src={thumb.url}
-                    alt=""
-                    width={56}
-                    height={42}
-                    sizes="56px"
-                    className="work-project-list__thumb"
-                  />
-                ) : (
-                  <span className="work-project-list__thumb work-project-list__thumb--empty" aria-hidden />
-                )}
+                <span className="work-project-list__thumb-wrap" aria-hidden={thumb ? undefined : true}>
+                  {thumb ? (
+                    <SanityImage
+                      src={thumb.url}
+                      alt=""
+                      width={56}
+                      height={42}
+                      sizes="56px"
+                      className="work-project-list__thumb"
+                    />
+                  ) : (
+                    <span className="work-project-list__thumb work-project-list__thumb--empty" />
+                  )}
+                </span>
                 <span className="work-project-list__copy">
                   <span className="work-project-list__name">{project.name}</span>
                   {project.description ? (
@@ -73,7 +80,7 @@ export default function WorkProjectList({
                   ) : null}
                 </span>
               </Link>
-            </li>
+            </ProjectMotion>
           )
         })}
       </ul>

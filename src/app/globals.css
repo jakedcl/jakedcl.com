@@ -681,6 +681,76 @@ body::before {
     transform: none !important;
     opacity: 1 !important;
   }
+
+  .project-motion {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* Featured + work list: scroll-in once, hover/focus polish. No lift or shadows. */
+@media (prefers-reduced-motion: no-preference) {
+  .project-motion--watch:not(.project-motion--in) {
+    opacity: 0;
+    transform: translate3d(0, 0.45rem, 0);
+  }
+
+  .project-motion--watch {
+    transition:
+      opacity 0.55s ease-out,
+      transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--project-motion-delay, 0ms);
+  }
+
+  .project-motion--in {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  .work-explained-card__media {
+    display: block;
+    overflow: hidden;
+  }
+
+  .work-explained-card__img {
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .work-explained-card:has(.work-explained-card__media:hover) .work-explained-card__img,
+  .work-explained-card:focus-within .work-explained-card__img {
+    transform: scale(1.018);
+  }
+
+  .work-project-list__link:not(.work-project-list__link--on) {
+    transition:
+      border-color 0.22s ease,
+      background 0.22s ease;
+  }
+
+  .work-project-list__link:not(.work-project-list__link--on):hover,
+  .work-project-list__link:not(.work-project-list__link--on):focus-visible {
+    border-color: color-mix(in srgb, var(--ink) 22%, transparent);
+    background: color-mix(in srgb, var(--cream) 35%, var(--work-list-surface));
+  }
+
+  .work-project-list__thumb-wrap {
+    flex: none;
+    width: 3.5rem;
+    height: 2.65rem;
+    overflow: hidden;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 13%, transparent);
+  }
+
+  .work-project-list__thumb-wrap .work-project-list__thumb {
+    box-shadow: none;
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .work-project-list__link:hover .work-project-list__thumb-wrap .work-project-list__thumb,
+  .work-project-list__link:focus-visible .work-project-list__thumb-wrap .work-project-list__thumb {
+    transform: scale(1.04);
+  }
 }
 
 /* Homepage featured project: each turn fades in. */
@@ -2250,6 +2320,10 @@ body.sidebar-menu-open {
 
 .work-explained-card__body {
   min-width: 0;
+}
+
+.work-explained-card__media {
+  display: block;
 }
 
 .work-explained-card__img {
