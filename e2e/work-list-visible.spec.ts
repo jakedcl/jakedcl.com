@@ -10,9 +10,23 @@ async function expectEveryProjectOnScreen(page: Page) {
       page.locator(LINKS).evaluateAll((links) =>
         links
           .filter((link) => {
-            // Scroll the window only: scrollIntoView would also scroll the clipped box itself.
-            const pageTop = link.getBoundingClientRect().top + window.scrollY
-            window.scrollTo({top: pageTop - window.innerHeight / 2, behavior: 'instant'})
+            const slot = link.closest('.work-list-fisheye-slot')
+            if (slot instanceof HTMLElement) {
+              const overflowY = getComputedStyle(slot).overflowY
+              if (overflowY === 'auto' || overflowY === 'scroll') {
+                const linkTop =
+                  link.getBoundingClientRect().top -
+                  slot.getBoundingClientRect().top +
+                  slot.scrollTop
+                slot.scrollTop = linkTop - slot.clientHeight / 2
+              } else {
+                const pageTop = link.getBoundingClientRect().top + window.scrollY
+                window.scrollTo({top: pageTop - window.innerHeight / 2, behavior: 'instant'})
+              }
+            } else {
+              const pageTop = link.getBoundingClientRect().top + window.scrollY
+              window.scrollTo({top: pageTop - window.innerHeight / 2, behavior: 'instant'})
+            }
             const {left, top, width, height} = link.getBoundingClientRect()
             const hit = document.elementFromPoint(left + width / 2, top + height / 2)
             return !hit || !link.contains(hit)

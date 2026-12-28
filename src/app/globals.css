@@ -2458,6 +2458,51 @@ body.sidebar-menu-open {
   min-width: 0;
 }
 
+/* Desktop /work: list + detail scroll in their own columns; page body stays put. */
+@media (min-width: 900px) {
+  .portfolio-opt1:has(.work-shell) {
+    height: 100vh;
+    max-height: 100vh;
+    overflow: hidden;
+  }
+
+  .portfolio-fisheye-surface:has(.work-shell) {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .portfolio-fisheye-filter-target:has(.work-shell) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .portfolio-fisheye-filter-target:has(.work-shell) > .portfolio-page-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .work-shell {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .work-detail {
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
 .work-project-list,
 .work-project-list-spacer {
   display: none;
@@ -2735,6 +2780,15 @@ body.sidebar-menu-open {
   overflow: hidden;
   display: flex;
   flex-direction: column;
+}
+
+@media (min-width: 900px) {
+  .work-list-fisheye-slot {
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
 }
 
 .work-list-fisheye-slot .work-project-list {
