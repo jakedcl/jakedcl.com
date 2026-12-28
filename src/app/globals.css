@@ -1858,6 +1858,10 @@ body.sidebar-menu-open .mobile-topbar {
   max-width: 100%;
 }
 
+.sidebar-bar-nav__face b::before {
+  content: attr(data-nav-label);
+}
+
 .sidebar-bar-nav__face--front {
   background: var(--background);
   transform: translateZ(calc(var(--bar-h) / 2));
