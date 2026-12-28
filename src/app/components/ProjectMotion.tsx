@@ -15,11 +15,26 @@ type Props<T extends ElementType> = {
 const IO_ROOT_MARGIN = '0px 0px -4% 0px'
 const IO_THRESHOLD = 0.08
 
-function intersectsViewport(el: HTMLElement) {
+function scrollRootFor(el: HTMLElement): Element | null {
+  let node: HTMLElement | null = el.parentElement
+  while (node) {
+    const {overflowY} = getComputedStyle(node)
+    if (overflowY === 'auto' || overflowY === 'scroll' || overflowY === 'overlay') return node
+    node = node.parentElement
+  }
+  return null
+}
+
+function intersectsVisibleRegion(el: HTMLElement, root: Element | null) {
   const rect = el.getBoundingClientRect()
   if (rect.width <= 0 || rect.height <= 0) return false
-  const viewportBottom = window.innerHeight * (1 - 0.04)
-  return rect.top < viewportBottom && rect.bottom > 0
+  if (!root) {
+    const viewportBottom = window.innerHeight * (1 - 0.04)
+    return rect.top < viewportBottom && rect.bottom > 0
+  }
+  const bounds = root.getBoundingClientRect()
+  const bottomInset = bounds.height * 0.04
+  return rect.top < bounds.bottom - bottomInset && rect.bottom > bounds.top
 }
 
 /**
@@ -52,9 +67,11 @@ export default function ProjectMotion<T extends ElementType = 'div'>({
       el.classList.add('project-motion--in')
     }
 
+    const scrollRoot = scrollRootFor(el)
+
     const tryReveal = () => {
       if (done) return false
-      if (intersectsViewport(el)) {
+      if (intersectsVisibleRegion(el, scrollRoot)) {
         reveal()
         return true
       }
@@ -63,7 +80,7 @@ export default function ProjectMotion<T extends ElementType = 'div'>({
 
     el.classList.add('project-motion--watch')
 
-    if (intersectsViewport(el)) {
+    if (intersectsVisibleRegion(el, scrollRoot)) {
       const introFrame = window.requestAnimationFrame(() => reveal())
       return () => {
         done = true
@@ -75,7 +92,11 @@ export default function ProjectMotion<T extends ElementType = 'div'>({
       ([entry]) => {
         if (entry.isIntersecting) reveal()
       },
-      {rootMargin: IO_ROOT_MARGIN, threshold: IO_THRESHOLD},
+      {
+        root: scrollRoot,
+        rootMargin: IO_ROOT_MARGIN,
+        threshold: IO_THRESHOLD,
+      },
     )
     observer.observe(el)
 
@@ -83,6 +104,7 @@ export default function ProjectMotion<T extends ElementType = 'div'>({
       tryReveal()
     }
     window.addEventListener('scroll', onMotion, {passive: true, capture: true})
+    scrollRoot?.addEventListener('scroll', onMotion, {passive: true})
     window.addEventListener('resize', onMotion, {passive: true})
 
     const layoutTimers = [0, 80, 240, 600].map((ms) =>
@@ -99,6 +121,7 @@ export default function ProjectMotion<T extends ElementType = 'div'>({
       done = true
       observer.disconnect()
       window.removeEventListener('scroll', onMotion, true)
+      scrollRoot?.removeEventListener('scroll', onMotion)
       window.removeEventListener('resize', onMotion)
       layoutTimers.forEach((id) => window.clearTimeout(id))
       window.cancelAnimationFrame(raf)
