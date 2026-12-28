@@ -717,7 +717,7 @@ body::before {
     transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .work-explained-card:has(.work-explained-card__media:hover) .work-explained-card__img,
+  .work-explained-card:hover .work-explained-card__img,
   .work-explained-card:focus-within .work-explained-card__img {
     transform: scale(1.018);
   }
