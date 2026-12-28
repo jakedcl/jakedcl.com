@@ -232,7 +232,7 @@ export const siteGlobalsType = defineType({
       name: 'bigTitle',
       title: 'Logo text',
       type: 'string',
-      description: 'JAKE DCL at the top of the menu, on the link preview card, and under the phone home-screen icon.',
+      description: 'DCL DEV at the top of the menu, on the link preview card, and under the phone home-screen icon.',
       validation: (rule) => rule.required(),
     }),
     defineField({
