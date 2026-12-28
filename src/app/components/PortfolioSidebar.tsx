@@ -48,7 +48,7 @@ function SidebarPanel({
 
   return (
     <>
-      <Link href="/" className="sidebar-brand" onClick={onNavigate}>
+      <Link href="/" className="sidebar-brand" onClick={onNavigate} data-nosnippet>
         <HeaderGlobe
           zap={false}
           zapDelaySeconds={0}
@@ -61,6 +61,7 @@ function SidebarPanel({
       <nav
         className="sidebar-bar-nav"
         aria-label={site.navAriaLabel}
+        data-nosnippet
         onPointerLeave={() => onNavGlobeIndex(null)}
         onBlur={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget as Node | null)) onNavGlobeIndex(null)
@@ -76,6 +77,7 @@ function SidebarPanel({
               style={
                 {'--bar-accent': navBarAccentCssVar(item.accentDecoration)} as CSSProperties
               }
+              aria-label={item.label}
               aria-current={on ? 'page' : undefined}
               onClick={onNavigate}
               onPointerEnter={() => onNavGlobeIndex(index)}
@@ -83,13 +85,12 @@ function SidebarPanel({
             >
               <div className="sidebar-bar-nav__cube" aria-hidden>
                 <div className="sidebar-bar-nav__face sidebar-bar-nav__face--front">
-                  <b>{item.label}</b>
+                  <b data-nav-label={item.label} />
                 </div>
                 <div className="sidebar-bar-nav__face sidebar-bar-nav__face--under">
-                  <b>{item.label}</b>
+                  <b data-nav-label={item.label} />
                 </div>
               </div>
-              <span className="sr-only">{item.label}</span>
             </Link>
           )
         })}
@@ -183,8 +184,8 @@ export default function PortfolioSidebar({
     <>
       {/* Homepage: no bar, the hero title carries the menu button. */}
       {isHomepage ? null : (
-        <header className="mobile-topbar">
-          <Link href="/" className="mobile-topbar__brand">
+        <header className="mobile-topbar" data-nosnippet>
+          <Link href="/" className="mobile-topbar__brand" data-nosnippet>
             <span className="font-display">{site.bigTitle}</span>
             <HeaderGlobe zap={false} zapDelaySeconds={0} spinBurst={menuSpinBurst} />
           </Link>
@@ -198,7 +199,7 @@ export default function PortfolioSidebar({
         </header>
       )}
 
-      <aside className="portfolio-sidebar" aria-label={site.navAriaLabel}>
+      <aside className="portfolio-sidebar" aria-label={site.navAriaLabel} data-nosnippet>
         <div className="portfolio-sidebar__inner">{panel}</div>
       </aside>
 
@@ -213,12 +214,13 @@ export default function PortfolioSidebar({
         aria-modal={open}
         inert={!open}
         aria-label={site.navAriaLabel}
+        data-nosnippet
       >
         {open && isHomepage && site.menuCloseLabel ? (
           <GlobeCloseButton label={site.menuCloseLabel} />
         ) : null}
         <div className={`sidebar-drawer${open ? ' sidebar-drawer--open' : ''}`}>
-          <div className="sidebar-drawer__body">{panel}</div>
+          <div className="sidebar-drawer__body">{open ? panel : null}</div>
         </div>
       </div>
     </>
