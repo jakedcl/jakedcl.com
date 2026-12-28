@@ -21,14 +21,14 @@ const nextConfig: NextConfig = {
       {
         source: '/:path*',
         has: [{ type: 'host', value: 'dcldev.com' }],
-        destination: 'https://www.jakedcl.com/work',
+        destination: 'https://www.jakedcl.com/work?client=1',
         statusCode: 302,
         basePath: false,
       },
       {
         source: '/:path*',
         has: [{ type: 'host', value: 'www.dcldev.com' }],
-        destination: 'https://www.jakedcl.com/work',
+        destination: 'https://www.jakedcl.com/work?client=1',
         statusCode: 302,
         basePath: false,
       },
