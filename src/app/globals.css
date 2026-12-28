@@ -689,7 +689,7 @@ body::before {
   }
 }
 
-/* Featured + work list: scroll-in once, hover/focus polish. No lift or shadows. */
+/* Featured + work list: scroll-in once; whole-card hover lift when revealed. */
 @media (prefers-reduced-motion: no-preference) {
   .project-motion--watch:not(.project-motion--in) {
     opacity: 0;
@@ -700,38 +700,41 @@ body::before {
     transition:
       opacity 0.55s ease-out,
       transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .project-motion--watch:not(.project-motion--in) {
     transition-delay: var(--project-motion-delay, 0ms);
   }
 
   .project-motion--in {
     opacity: 1;
     transform: translate3d(0, 0, 0);
+    transition-delay: 0ms;
   }
 
-  .work-explained-card__media {
-    display: block;
-    overflow: hidden;
+  .project-motion--in.work-explained-card {
+    transition:
+      opacity 0.55s ease-out,
+      transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .work-explained-card__img {
-    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .work-explained-card:hover .work-explained-card__img,
-  .work-explained-card:focus-within .work-explained-card__img {
-    transform: scale(1.018);
+  .project-motion--in.work-explained-card:hover,
+  .project-motion--in.work-explained-card:focus-within {
+    transform: translate3d(0, -0.28rem, 0);
   }
 
   .work-project-list__link:not(.work-project-list__link--on) {
     transition:
+      transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
       border-color 0.22s ease,
       background 0.22s ease;
   }
 
   .work-project-list__link:not(.work-project-list__link--on):hover,
   .work-project-list__link:not(.work-project-list__link--on):focus-visible {
-    border-color: color-mix(in srgb, var(--ink) 22%, transparent);
-    background: color-mix(in srgb, var(--cream) 35%, var(--work-list-surface));
+    transform: translate3d(0, -2px, 0);
+    border-color: color-mix(in srgb, var(--ink) 20%, transparent);
+    background: color-mix(in srgb, var(--cream) 30%, var(--work-list-surface));
   }
 
   .work-project-list__thumb-wrap {
@@ -744,12 +747,6 @@ body::before {
 
   .work-project-list__thumb-wrap .work-project-list__thumb {
     box-shadow: none;
-    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .work-project-list__link:hover .work-project-list__thumb-wrap .work-project-list__thumb,
-  .work-project-list__link:focus-visible .work-project-list__thumb-wrap .work-project-list__thumb {
-    transform: scale(1.04);
   }
 }
 
