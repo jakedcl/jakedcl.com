@@ -13,7 +13,7 @@ Jake DCL portfolio (`jakedcl.com`). Next.js 16 App Router, React 19, Tailwind v4
 
 ## Routes
 
-- `/` — overview (full-width hero: typed `myInfo.name` + globe, paragraph from `shortBio` only, CTAs, project cards). The sidebar has no globe or `bigTitle` on `/`, and mobile has no top bar there: the hero globe is the menu button.
+- `/` — overview (full-width hero: typed `myInfo.name` + globe, paragraph from `shortBio` only, CTAs, project cards). The sidebar matches other pages (globe + `bigTitle`, then Overview). Mobile has no top bar on `/`: the hero globe is the menu button.
 - `/work` — mobile project index; wide view opens the first project (list + detail shell).
 - `/work/[slug]` — one page per work item (slug = the item's Page address in Studio). Desktop keeps the project list beside the detail. 404 for an unknown slug or when the Work menu name is empty.
 - `/about` — bio, About photos (only when there are some), unified equal-weight Stack icon grid (`#stack`, two rows of up to 13; names under the icons when wide, icon-only with the name on hover, focus or tap when narrow; from `skillsPage` `stackItems`), experience rows (from `myInfo` roles), education, optional AI workflow block; no separate Experience nav item.

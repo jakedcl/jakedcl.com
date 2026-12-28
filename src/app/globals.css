@@ -1741,16 +1741,6 @@ body.sidebar-menu-open .mobile-topbar {
   line-height: 1;
 }
 
-.sidebar-bar-nav--home-top {
-  margin-top: 0;
-}
-
-@media (min-width: 48rem) {
-  .portfolio-sidebar--home .portfolio-sidebar__inner {
-    padding-top: 1.25rem;
-  }
-}
-
 .sidebar-bar-nav {
   perspective: 720px;
   display: grid;
@@ -1941,7 +1931,8 @@ body:has(.mobile-topbar) .sidebar-drawer {
   border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
 }
 
-.sidebar-drawer .sidebar-brand {
+/* Inner pages: the sticky top bar already shows globe + title above the drawer. */
+body:has(.mobile-topbar) .sidebar-drawer .sidebar-brand {
   display: none;
 }
 
