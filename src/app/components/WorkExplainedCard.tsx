@@ -5,16 +5,19 @@ import {contentLinkClass} from '@/lib/contentLink'
 import {projectExternalActions} from '@/lib/projectExternalActions'
 
 import NewTabNote from './NewTabNote'
+import ProjectMotion from './ProjectMotion'
 import SanityImage from './SanityImage'
 
 export default function WorkExplainedCard({
   project,
   labels,
   newTabNote,
+  motionDelayMs = 0,
 }: {
   project: FeaturedProject
   labels: {detailsLinkLabel: string; visitSiteLabel: string; sourceLabel: string}
   newTabNote: string
+  motionDelayMs?: number
 }) {
   const photo = project.photos[0]
   const {visit, github} = projectExternalActions(
@@ -23,7 +26,7 @@ export default function WorkExplainedCard({
   )
 
   return (
-    <article className="work-explained-card">
+    <ProjectMotion as="article" className="work-explained-card" delayMs={motionDelayMs}>
       {photo ? (
         <Link href={`/work/${project.slug}`} className="work-explained-card__media">
           <SanityImage
@@ -79,6 +82,6 @@ export default function WorkExplainedCard({
           ) : null}
         </ul>
       </div>
-    </article>
+    </ProjectMotion>
   )
 }

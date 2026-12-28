@@ -88,12 +88,13 @@ export default async function HomePage() {
             </div>
           ) : null}
           <div className="work-explained-list">
-            {home.featured.map((project) => (
+            {home.featured.map((project, index) => (
               <WorkExplainedCard
                 key={project._id}
                 project={project}
                 labels={WORK_LABELS}
                 newTabNote={site.newTabNote}
+                motionDelayMs={Math.min(index * 55, 220)}
               />
             ))}
           </div>
