@@ -233,14 +233,17 @@ export default function PhotoLightbox({
 
           {current ? (
             <figure className="photo-lightbox__figure">
-              {galleryMode ? (
-                <div
-                  className="photo-lightbox__image-fit"
-                  style={{'--photo-width': `${width}px`, '--photo-ratio': width / height} as CSSProperties}
-                >
-                  {image}
-                </div>
-              ) : image}
+              <div
+                className="photo-lightbox__image-fit"
+                style={
+                  {
+                    '--photo-width': `${width}px`,
+                    '--photo-ratio': width / height,
+                  } as CSSProperties
+                }
+              >
+                {image}
+              </div>
               {current.caption ? (
                 <figcaption className={`photo-lightbox__caption ${portfolioTypeMeta}`}>
                   {current.caption}

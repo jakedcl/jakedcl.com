@@ -27,6 +27,10 @@ function contentHeight(list: Element | null | undefined): number {
   )
 }
 
+function workListUsesIndependentScroll() {
+  return typeof window !== 'undefined' && window.matchMedia('(min-width: 900px)').matches
+}
+
 /**
  * Renders the Work project list outside `.portfolio-fisheye-filter-target` while
  * keeping layout space in `.work-shell`, so pointer fisheye displacement does
@@ -41,6 +45,7 @@ export default function WorkListFisheyePortal({children, spacerClassName}: Props
     left: number
     width: number
     minHeight: number
+    height?: number
   } | null>(null)
   const boxRef = useRef<typeof box>(null)
 
@@ -65,8 +70,13 @@ export default function WorkListFisheyePortal({children, spacerClassName}: Props
 
     // Until the slot has its real width, the text wraps at 1px and its height means nothing.
     // The ResizeObserver calls back once the width is applied.
-    const listHeight = boxRef.current ? contentHeight(slotRef.current?.firstElementChild) : 0
-    if (listHeight > 0) anchor.style.minHeight = `${listHeight}px`
+    const independentScroll = workListUsesIndependentScroll()
+    if (!independentScroll) {
+      const listHeight = boxRef.current ? contentHeight(slotRef.current?.firstElementChild) : 0
+      if (listHeight > 0) anchor.style.minHeight = `${listHeight}px`
+    } else {
+      anchor.style.minHeight = ''
+    }
 
     const anchorRect = anchor.getBoundingClientRect()
     if (anchorRect.width <= 0 && anchorRect.height <= 0) {
@@ -80,11 +90,15 @@ export default function WorkListFisheyePortal({children, spacerClassName}: Props
     const shell = anchor.closest('.work-shell')
     const shellHeight = shell?.getBoundingClientRect().height ?? 0
     const surfaceRect = surface.getBoundingClientRect()
+    const columnHeight = independentScroll
+      ? anchorRect.height
+      : Math.max(anchorRect.height, shellHeight)
     const next = {
       top: anchorRect.top - surfaceRect.top + surface.scrollTop,
       left: anchorRect.left - surfaceRect.left + surface.scrollLeft,
       width: anchorRect.width,
-      minHeight: Math.max(anchorRect.height, shellHeight),
+      minHeight: columnHeight,
+      height: independentScroll ? columnHeight : undefined,
     }
     const prev = boxRef.current
     if (
@@ -92,7 +106,8 @@ export default function WorkListFisheyePortal({children, spacerClassName}: Props
       prev.top === next.top &&
       prev.left === next.left &&
       prev.width === next.width &&
-      prev.minHeight === next.minHeight
+      prev.minHeight === next.minHeight &&
+      prev.height === next.height
     ) {
       return
     }
@@ -138,6 +153,7 @@ export default function WorkListFisheyePortal({children, spacerClassName}: Props
                       left: box.left,
                       width: box.width,
                       minHeight: box.minHeight,
+                      ...(box.height != null ? {height: box.height, maxHeight: box.height} : {}),
                     }
                   : {visibility: 'hidden', top: 0, left: 0, width: 1, height: 1}
               }

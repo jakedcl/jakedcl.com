@@ -351,9 +351,9 @@ body::before {
 }
 
 .photo-lightbox__stage {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
   width: 100%;
   height: 100%;
   min-height: 100dvh;
@@ -366,11 +366,20 @@ body::before {
 }
 
 .photo-lightbox__top {
+  position: absolute;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  flex-shrink: 0;
+  top: max(0.75rem, env(safe-area-inset-top));
+  right: max(0.75rem, env(safe-area-inset-right));
+  left: max(0.75rem, env(safe-area-inset-left));
+  pointer-events: none;
+}
+
+.photo-lightbox__top > * {
+  pointer-events: auto;
 }
 
 .photo-lightbox__counter {
@@ -384,7 +393,7 @@ body::before {
 .photo-lightbox__main {
   flex: 1;
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: center;
   gap: 0.5rem;
   min-height: 0;
@@ -410,6 +419,7 @@ body::before {
   gap: 0.65rem;
   min-width: 0;
   min-height: 0;
+  height: 100%;
   flex: 1;
   margin: 0;
   transform: scale(0.97);
@@ -426,19 +436,12 @@ body::before {
 
 .photo-lightbox__image {
   display: block;
-  width: auto;
+  width: min(100cqw, calc(100cqh * var(--photo-ratio)), var(--photo-width));
   height: auto;
-  max-width: min(100%, calc(100dvw - 7rem));
-  max-height: min(72dvh, calc(100dvh - 8rem));
+  max-width: none;
+  max-height: none;
   object-fit: contain;
   border: 1px solid color-mix(in srgb, var(--cream) 18%, transparent);
-}
-
-@media (max-width: 39.99rem) {
-  .photo-lightbox__image {
-    max-width: min(100%, calc(100dvw - 1.5rem));
-    max-height: min(68dvh, calc(100dvh - 7rem));
-  }
 }
 
 .photo-lightbox__caption {
@@ -470,6 +473,7 @@ body::before {
 
 .photo-lightbox__icon-btn--edge {
   align-self: center;
+  flex-shrink: 0;
 }
 
 .photo-lightbox__icon-btn:hover,
@@ -1858,6 +1862,10 @@ body.sidebar-menu-open .mobile-topbar {
   max-width: 100%;
 }
 
+.sidebar-bar-nav__face b::before {
+  content: attr(data-nav-label);
+}
+
 .sidebar-bar-nav__face--front {
   background: var(--background);
   transform: translateZ(calc(var(--bar-h) / 2));
@@ -2458,6 +2466,51 @@ body.sidebar-menu-open {
   min-width: 0;
 }
 
+/* Desktop /work: list + detail scroll in their own columns; page body stays put. */
+@media (min-width: 900px) {
+  .portfolio-opt1:has(.work-shell) {
+    height: 100vh;
+    max-height: 100vh;
+    overflow: hidden;
+  }
+
+  .portfolio-fisheye-surface:has(.work-shell) {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .portfolio-fisheye-filter-target:has(.work-shell) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .portfolio-fisheye-filter-target:has(.work-shell) > .portfolio-page-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .work-shell {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .work-detail {
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
 .work-project-list,
 .work-project-list-spacer {
   display: none;
@@ -2735,6 +2788,15 @@ body.sidebar-menu-open {
   overflow: hidden;
   display: flex;
   flex-direction: column;
+}
+
+@media (min-width: 900px) {
+  .work-list-fisheye-slot {
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
 }
 
 .work-list-fisheye-slot .work-project-list {
@@ -3304,10 +3366,6 @@ body.sidebar-menu-open {
   position: relative;
 }
 
-.photo-lightbox--gallery .photo-lightbox__figure {
-  height: 100%;
-}
-
 .photo-lightbox__image-fit {
   display: grid;
   place-items: center;
@@ -3315,12 +3373,6 @@ body.sidebar-menu-open {
   width: 100%;
   min-height: 0;
   container-type: size;
-}
-
-.photo-lightbox--gallery .photo-lightbox__image {
-  width: min(100cqw, calc(100cqh * var(--photo-ratio)), var(--photo-width));
-  max-width: none;
-  max-height: none;
 }
 
 .photo-lightbox--gallery .photo-lightbox__caption {
