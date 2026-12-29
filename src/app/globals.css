@@ -2757,9 +2757,20 @@ body.sidebar-menu-open {
   color: color-mix(in srgb, var(--signal-blue) 88%, var(--ink));
 }
 
+.work-project-page__meta-pills {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  margin-top: 0.45rem;
+}
+
 .work-project-page__traits {
   display: flex;
-  margin-top: 0.45rem;
+}
+
+.work-project-page__stack {
+  margin: 0;
 }
 
 .work-project-list__link--on {
@@ -2825,6 +2836,24 @@ body.sidebar-menu-open {
   list-style: none;
   padding: 0;
   margin: 0;
+}
+
+.built-with-pills--compact {
+  gap: 0.3rem;
+}
+
+.built-with-pills--compact li {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1.15;
+  padding: 0.14rem 0.38rem;
+  gap: 0.28rem;
+  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  background: color-mix(in srgb, var(--cream) 94%, var(--background));
+  color: color-mix(in srgb, var(--ink) 72%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--cream) 40%, transparent);
 }
 
 .built-with-pills li {

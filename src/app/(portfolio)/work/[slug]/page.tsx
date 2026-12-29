@@ -9,6 +9,7 @@ import ProjectGallery from '@/app/components/ProjectGallery'
 import DemoEmbed from '@/app/components/DemoEmbed'
 import ProjectPageActions from '@/app/components/ProjectPageActions'
 import {getProjectPage, getProjectSlugs, getSite} from '@/lib/content'
+import {projectDemoForWorkPage} from '@/lib/projectDemo'
 import {devProjectDemoForSlug} from '@/lib/projectDemoDevFixture'
 import {projectExternalActions} from '@/lib/projectExternalActions'
 import {WORK_FILTER_LABELS, WORK_LABELS as labels} from '@/lib/labels'
@@ -50,7 +51,10 @@ export default async function ProjectPage({params}: Params) {
   if (!project || (!site.loadError && !site.nav.work)) notFound()
 
   const {visit: visitLink, github: sourceLink} = projectExternalActions(project, labels)
-  const demo = project.demo ?? devProjectDemoForSlug(project.slug)
+  const demo = projectDemoForWorkPage(
+    project.slug,
+    project.demo ?? devProjectDemoForSlug(project.slug),
+  )
   const projectActions =
     visitLink || sourceLink ? (
       <ProjectPageActions visit={visitLink} github={sourceLink} newTabNote={site.newTabNote} />
@@ -79,22 +83,20 @@ export default async function ProjectPage({params}: Params) {
 
       <h1 className="work-project-page__title">{project.name}</h1>
 
-      <ProjectTraitPills
-        trait={project.trait}
-        isClientWork={project.isClientWork}
-        traitNote={project.traitNote}
-        labels={WORK_FILTER_LABELS}
-        className="work-project-page__traits"
-      />
+      <div className="work-project-page__meta-pills">
+        <ProjectTraitPills
+          trait={project.trait}
+          isClientWork={project.isClientWork}
+          traitNote={project.traitNote}
+          labels={WORK_FILTER_LABELS}
+          className="work-project-page__traits"
+        />
+        {project.builtWith.length > 0 ? (
+          <BuiltWithPills items={project.builtWith} compact className="work-project-page__stack" />
+        ) : null}
+      </div>
 
       {project.description ? <p className="work-project-page__desc">{project.description}</p> : null}
-
-      {project.builtWith.length > 0 ? (
-        <section className="work-project-page__block">
-          <h2 className="work-project-page__subhead">{labels.builtWithHeading}</h2>
-          <BuiltWithPills items={project.builtWith} />
-        </section>
-      ) : null}
 
       {projectActions && !actionsInHero ? (
         <ProjectPageActions

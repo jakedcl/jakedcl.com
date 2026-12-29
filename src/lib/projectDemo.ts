@@ -140,6 +140,14 @@ export function projectDemoFrom(raw: RawProjectDemo): ProjectDemo | null {
   }
 }
 
+/** Work-page demo policy (Studio may still have demo enabled). */
+export function projectDemoForWorkPage(slug: string, demo: ProjectDemo | null): ProjectDemo | null {
+  if (!demo) return null
+  // Bannquet: retired embedded fishing/conditions map iframe; clip-only if re-enabled later.
+  if (slug === 'bannquet' && demo.kind === 'iframe') return null
+  return demo
+}
+
 /** True when the demo has enough configured content to render on the work page. */
 export function projectDemoIsRenderable(demo: ProjectDemo): boolean {
   switch (demo.kind) {
