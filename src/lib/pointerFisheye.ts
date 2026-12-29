@@ -22,6 +22,14 @@ export const POINTER_FISHEYE_TUNING = {
   warpBulgeSigma: 130,
   warpBulgePull: 70,
   warpBulgeYMul: 0.6,
+  /** Coarse / touch: gentler grid warp (fine pointer + desktop mouse unchanged). */
+  coarseWarpBulgeSigmaMul: 0.52,
+  coarseWarpBulgePullMul: 0.42,
+  coarseWarpBulgePressMul: 0.72,
+  coarseWavePushMul: 0.5,
+  coarseLensFadeRadiusMul: 0.62,
+  coarseSmallRippleStrengthMul: 0.45,
+  coarseRippleSpawnDistMul: 1.75,
   pointerSmooth: 0.18,
   waveLifePadding: 160,
   waveBandWidth: 90,
@@ -184,6 +192,10 @@ export function startPointerFisheye({
     return !reduceMq.matches
   }
 
+  function coarsePointer(): boolean {
+    return !fineMq.matches
+  }
+
   function localPointerFromRect(rect: DOMRect): Point {
     return { x: pointer.x - rect.left, y: pointer.y - rect.top }
   }
@@ -204,7 +216,7 @@ export function startPointerFisheye({
     scale: number
     pullMul: number
   } {
-    const coarse = !fineMq.matches
+    const coarse = coarsePointer()
     const baseR = T.bulgeRadiusPx * (coarse ? 0.85 : 1)
     const baseM = T.magnify * (coarse ? 0.62 : 1)
     const press = pressT
@@ -312,6 +324,7 @@ export function startPointerFisheye({
   ): { ox: number; oy: number } {
     let ox = 0
     let oy = 0
+    const push = T.wavePushStrength * (coarsePointer() ? T.coarseWavePushMul : 1)
     for (const r of list) {
       const qx = sx - r.x
       const qy = sy - r.y
@@ -320,7 +333,7 @@ export function startPointerFisheye({
       const fade = 1 - r.t / r.life
       if (k >= T.waveBandWidth || fade <= 0) continue
       const e = (1 - k / T.waveBandWidth) * fade
-      const a = e * T.wavePushStrength
+      const a = e * push
       ox += (qx / q) * a
       oy += (qy / q) * a
     }
@@ -356,9 +369,14 @@ export function startPointerFisheye({
     const dx = px - mx
     const dy = py - my
     const d = Math.hypot(dx, dy) || 1
-    const sigma = T.warpBulgeSigma
-    const f =
-      Math.exp((-d * d) / (2 * sigma * sigma)) * T.warpBulgePull * pullMul
+    const coarse = coarsePointer()
+    const sigma =
+      T.warpBulgeSigma * (coarse ? T.coarseWarpBulgeSigmaMul : 1)
+    const pullBase =
+      T.warpBulgePull * (coarse ? T.coarseWarpBulgePullMul : 1)
+    const effectivePullMul = coarse ? pullMul * T.coarseWarpBulgePressMul : pullMul
+    const wavePush = T.wavePushStrength * (coarse ? T.coarseWavePushMul : 1)
+    const f = Math.exp((-d * d) / (2 * sigma * sigma)) * pullBase * effectivePullMul
     let rx = 0
     let ry = 0
     let rf = 0
@@ -372,7 +390,7 @@ export function startPointerFisheye({
       const fade = 1 - r.t / r.life
       if (k >= T.waveBandWidth || fade <= 0) continue
       const e = (1 - k / T.waveBandWidth) * fade
-      const a = e * T.wavePushStrength
+      const a = e * wavePush
       rx += (qx / q) * a
       ry += (qy / q) * a
       rf += a * 0.9
@@ -478,7 +496,9 @@ export function startPointerFisheye({
 
   function lensAlphaAt(px: number, py: number, mx: number, my: number): number {
     const d = Math.hypot(px - mx, py - my)
-    const sigma = T.lensFadeRadiusPx
+    const sigma =
+      T.lensFadeRadiusPx *
+      (coarsePointer() ? T.coarseLensFadeRadiusMul : 1)
     let a = Math.exp((-d * d) / (2 * sigma * sigma))
     for (const r of waves) {
       const q = Math.hypot(px - r.x, py - r.y) || 1
@@ -631,7 +651,11 @@ export function startPointerFisheye({
       life,
     })
     if (smallRipples.length >= T.waveMax) smallRipples.shift()
-    smallRipples.push({ x: local.x, y: local.y, r: 0, amp: T.smallRippleStrength * 0.65 })
+    const smallAmp =
+      T.smallRippleStrength *
+      0.65 *
+      (coarsePointer() ? T.coarseSmallRippleStrengthMul : 1)
+    smallRipples.push({ x: local.x, y: local.y, r: 0, amp: smallAmp })
   }
 
   function trySpawnFromMotion(_rect: DOMRect, local: Point) {
@@ -642,7 +666,10 @@ export function startPointerFisheye({
     const step = Math.hypot(local.x - lastRipplePoint.x, local.y - lastRipplePoint.y)
     distSinceRipple += step
     lastRipplePoint = local
-    if (distSinceRipple >= T.rippleSpawnDistPx) {
+    const spawnDist =
+      T.rippleSpawnDistPx *
+      (coarsePointer() ? T.coarseRippleSpawnDistMul : 1)
+    if (distSinceRipple >= spawnDist) {
       spawnWave(local, false)
       distSinceRipple = 0
     }
@@ -731,9 +758,11 @@ export function startPointerFisheye({
         touchFadeOutStart = 0
         presence = easeToward(presence, 1, dt, T.pressEaseInMs)
       } else if (touchFadeOutStart > 0) {
-        const t = (now - touchFadeOutStart) / T.touchFadeOutMs
-        presence = t >= 1 ? 0 : 1 - t
-        if (t >= 1) touchFadeOutStart = 0
+        presence = easeToward(presence, 0, dt, T.touchFadeOutMs)
+        if (presence < 0.015) {
+          presence = 0
+          touchFadeOutStart = 0
+        }
       } else {
         presence = easeToward(presence, 0, dt, T.presenceFadeMs)
       }
