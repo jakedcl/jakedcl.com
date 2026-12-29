@@ -286,15 +286,12 @@
 <a class="lab-back" href="/lab">&larr; Lab</a>
 <main class="wrap">
   <p class="lab-tag">Lab mockup · not live on /work</p>
-  <h1 class="product-title" style="font-size:clamp(1.4rem,4vw,1.75rem);margin-bottom:8px">Staten Transit product page</h1>
-  <p class="lead-note">One-project preview for Jake. Copy and photos from published Sanity (<code>e39a4045…</code>); no draft token in this environment. Live embed: <code>statentransit.dcldev.com</code> — no <code>X-Frame-Options</code> or <code>frame-ancestors</code> on the response, so the iframe loads the real site.</p>
-
-  <p class="section-label">Work list card (mock)</p>
+  <p class="lead-note">Lab preview only. Photos from Sanity; copy is Jake&rsquo;s draft. Live embed: <code>statentransit.dcldev.com</code>.</p>
   <div class="card-mock-host" tabindex="0">
     <img class="card-mock-thumb" src="https://cdn.sanity.io/images/we7xgg1a/production/3fb9353bab7768876b13d7283d3bf47a2738913c-2724x1882.png?w=112&amp;h=84&amp;fit=crop" alt="" width="56" height="42">
     <div class="card-mock-copy">
       <span class="card-mock-name">Staten Transit</span>
-      <span class="card-mock-blurb">A map-first app for Staten Island's SIM express buses, with live arrivals, nearby stops, favorite routes, and a trip planner, built with Preact on Cloudflare Workers.</span>
+      <span class="card-mock-blurb">A map-first app for Staten Island&rsquo;s SIM express buses, with live arrivals, nearby stops, favorite routes and a trip planner.</span>
     </div>
     <span class="card-mock-actions">
       <a class="action-btn action-btn--primary" href="https://statentransit.dcldev.com" target="_blank" rel="noopener noreferrer">Visit site</a>
@@ -304,10 +301,9 @@
     </span>
   </div>
 
-  <p class="section-label">Product page (mock)</p>
   <header class="product-intro">
-    <h2 class="product-title">Staten Transit</h2>
-    <p class="product-blurb">A map-first app for Staten Island's SIM express buses, with live arrivals, nearby stops, favorite routes, and a trip planner, built with Preact on Cloudflare Workers.</p>
+    <h1 class="product-title">Staten Transit</h1>
+    <p class="product-blurb">A map-first app for Staten Island&rsquo;s SIM express buses, with live arrivals, nearby stops, favorite routes and a trip planner.</p>
     <div class="product-actions">
       <a class="action-btn action-btn--primary" href="https://statentransit.dcldev.com" target="_blank" rel="noopener noreferrer">Visit site ↗</a>
       <a class="action-btn action-btn--secondary" href="https://github.com/jakedcl/statentransit" target="_blank" rel="noopener noreferrer" aria-label="GitHub source">
@@ -348,14 +344,8 @@
   </section>
 
   <article class="writeup">
-    <p>A phone-first app for riders of Staten Island's SIM express buses, with live buses, arrivals, nearby stops, favorite routes and a trip planner on one full-screen map.</p>
-    <ul>
-      <li>Live bus positions, arrivals and service alerts come from MTA Bus Time through a Hono API on a single Cloudflare Worker, which keeps the MTA key off the browser, caches responses briefly at the edge, and rate-limits requests.</li>
-      <li>Stop arrivals also use the published timetable, so a stop still shows the next scheduled runs before a bus appears in the live feed. The trip planner finds trips between two places and lists the live buses heading to the boarding stop.</li>
-      <li>Route lines use MTA's route colors and split into side-by-side lines when zoomed in. Direction and Favorites filters grey out the lines that don't apply.</li>
-      <li>Every Monday, a GitHub Actions job pulls MTA's updated schedule data and rebuilds the schedules and map lines. It merges the update on its own only if the checks and tests pass, and otherwise leaves the pull request open for review.</li>
-      <li>Tested with Vitest on recorded MTA data and with Playwright browser tests, including iPhone Safari, offline use, denied location and accessibility checks.</li>
-    </ul>
+    <p>Staten Transit is built for riders of Staten Island&rsquo;s SIM express buses. Live buses, arrivals, nearby stops, favorite routes and a trip planner share one full-screen map that works well on a phone. Stop arrivals also use the published timetable, so a stop still shows its next scheduled runs before a bus appears in the live feed, and the trip planner finds trips between two places and lists the live buses heading to the boarding stop.</p>
+    <p>Live bus positions, arrivals and service alerts come from MTA Bus Time through an API on a single Cloudflare Worker, which keeps the MTA key off the browser, caches responses briefly at the edge and rate-limits requests. Route lines use the MTA&rsquo;s route colors and split into side-by-side lines when zoomed in, while Direction and Favorites filters grey out the lines that don&rsquo;t apply. Every Monday, a GitHub Actions job pulls the MTA&rsquo;s updated schedule data and rebuilds the schedules and map lines, merging the update on its own only if the checks and tests pass.</p>
   </article>
 </main>
 <script>
