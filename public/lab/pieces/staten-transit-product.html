@@ -166,11 +166,93 @@
     background: color-mix(in srgb, var(--ink) 4%, var(--bg));
     overflow: hidden;
   }
-  .browser-viewport iframe {
-    width: 100%;
-    height: 100%;
-    border: 0;
-    background: #fff;
+  .browser-viewport--live { background: #dfe6ef; }
+  .live-map { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .live-map .maplibregl-canvas { outline: none; }
+  .live-hud {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font: 10px ui-monospace, Menlo, monospace;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    background: color-mix(in srgb, var(--cream) 92%, transparent);
+    border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+    padding: 4px 8px;
+    pointer-events: none;
+  }
+  .live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--g);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--g) 35%, transparent);
+    animation: live-pulse 1.8s ease-in-out infinite;
+  }
+  @keyframes live-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .45; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .live-dot { animation: none; }
+  }
+  .live-stops {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    z-index: 3;
+    width: min(15rem, calc(100% - 20px));
+    display: grid;
+    gap: 6px;
+    max-height: calc(100% - 20px);
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    pointer-events: none;
+  }
+  .live-stop-card {
+    background: color-mix(in srgb, var(--cream) 94%, transparent);
+    border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+    padding: 6px 8px;
+    font-size: 10px;
+    line-height: 1.35;
+  }
+  .live-stop-card strong {
+    display: block;
+    font-size: 10px;
+    letter-spacing: .02em;
+    margin-bottom: 2px;
+  }
+  .live-stop-dist { color: color-mix(in srgb, var(--ink) 50%, transparent); font-size: 9px; }
+  .live-stop-lines { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 4px; }
+  .live-stop-line b { font-weight: 700; }
+  .live-stop-line.muted { color: color-mix(in srgb, var(--ink) 55%, transparent); }
+  .live-bus {
+    width: 34px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bus-color, #00933C);
+    color: #fff;
+    font: 9px/1 ui-monospace, Menlo, monospace;
+    font-weight: 700;
+    border: 1.5px solid #fff;
+    border-radius: 3px;
+    box-shadow: 0 1px 4px color-mix(in srgb, var(--ink) 25%, transparent);
+    transform-origin: center center;
+  }
+  .live-bus span { transform: rotate(calc(var(--bearing, 0deg) * -1)); }
+  .live-stop-pin {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--y);
+    border: 2px solid var(--ink);
+    box-shadow: 0 0 0 2px var(--cream);
   }
   .live-poster {
     position: absolute;
@@ -318,14 +400,16 @@
       <span class="browser-url">statentransit.dcldev.com</span>
       <a class="browser-open" href="https://statentransit.dcldev.com" target="_blank" rel="noopener noreferrer">Open site</a>
     </div>
-    <div class="browser-viewport">
-      <button type="button" class="live-poster" id="live-poster" aria-label="Load live preview of Staten Transit">
+    <div class="browser-viewport" id="live-viewport">
+      <button type="button" class="live-poster" id="live-poster" aria-label="Load live map preview of Staten Transit">
         <img src="https://cdn.sanity.io/images/we7xgg1a/production/3fb9353bab7768876b13d7283d3bf47a2738913c-2724x1882.png?w=900&amp;fit=max" alt="">
-        <span>Tap to load live preview</span>
+        <span>Tap to load live map</span>
       </button>
+      <div class="live-hud" hidden><span class="live-dot" aria-hidden="true"></span> Live SIM</div>
+      <div class="live-stops" hidden aria-label="Nearby stops"></div>
     </div>
   </div>
-  <p class="embed-note" id="embed-note">Desktop: loads when the frame scrolls into view. Phone: tap the poster first so scrolling is not trapped.</p>
+  <p class="embed-note" id="embed-note">Lightweight live map (buses + nearby stops at Downtown Manhattan). Desktop lazy-loads; phone tap-to-load so scroll isn&rsquo;t trapped. Data via <code>/api/lab/staten-transit-live</code> (proxies the public Staten Transit Worker; CORS blocks direct browser calls).</p>
 
   <div class="specs" role="list">
     <div class="spec-row" role="listitem"><p class="spec-term">Stack</p><p class="spec-value">Preact, TypeScript, Vite, Hono, MapLibre GL, OpenFreeMap, MTA Bus Time, MTA GTFS, Cloudflare Workers, GitHub Actions</p></div>
@@ -348,49 +432,21 @@
     <p>Live bus positions, arrivals and service alerts come from MTA Bus Time through an API on a single Cloudflare Worker, which keeps the MTA key off the browser, caches responses briefly at the edge and rate-limits requests. Route lines use the MTA&rsquo;s route colors and split into side-by-side lines when zoomed in, while Direction and Favorites filters grey out the lines that don&rsquo;t apply. Every Monday, a GitHub Actions job pulls the MTA&rsquo;s updated schedule data and rebuilds the schedules and map lines, merging the update on its own only if the checks and tests pass.</p>
   </article>
 </main>
-<script>
-(function () {
-  const LIVE_URL = 'https://statentransit.dcldev.com/';
-  const viewport = document.querySelector('.browser-viewport');
-  const poster = document.getElementById('live-poster');
-  const narrow = window.matchMedia('(max-width: 640px)');
-  let iframeLoaded = false;
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script type="module">
+  import { initStatenTransitLive } from '/lab/lib/staten-transit-live.js'
 
-  function mountIframe() {
-    if (iframeLoaded) return;
-    iframeLoaded = true;
-    poster.setAttribute('hidden', '');
-    const iframe = document.createElement('iframe');
-    iframe.title = 'Staten Transit live preview';
-    iframe.loading = 'lazy';
-    iframe.src = LIVE_URL;
-    iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox');
-    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
-    viewport.appendChild(iframe);
-  }
+  const frame = document.getElementById('live-frame')
+  if (frame) initStatenTransitLive(frame)
 
-  if (narrow.matches) {
-    poster.addEventListener('click', mountIframe);
-  } else {
-    poster.querySelector('span').textContent = 'Loading live preview…';
-    const obs = new IntersectionObserver(function (entries) {
-      if (entries.some(function (e) { return e.isIntersecting; })) {
-        obs.disconnect();
-        window.setTimeout(mountIframe, 400);
-      }
-    }, { rootMargin: '120px' });
-    obs.observe(document.getElementById('live-frame'));
-    poster.addEventListener('click', mountIframe);
-  }
-
-  document.querySelectorAll('.gallery-thumbs button').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      document.querySelectorAll('.gallery-thumbs button').forEach(function (b) { b.removeAttribute('aria-current'); });
-      btn.setAttribute('aria-current', 'true');
-      document.getElementById('gallery-main').src = btn.getAttribute('data-src');
-    });
-  });
-})();
+  document.querySelectorAll('.gallery-thumbs button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.gallery-thumbs button').forEach((b) => b.removeAttribute('aria-current'))
+      btn.setAttribute('aria-current', 'true')
+      document.getElementById('gallery-main').src = btn.getAttribute('data-src')
+    })
+  })
 </script>
 </body>
 </html>
