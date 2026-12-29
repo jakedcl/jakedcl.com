@@ -166,93 +166,11 @@
     background: color-mix(in srgb, var(--ink) 4%, var(--bg));
     overflow: hidden;
   }
-  .browser-viewport--live { background: #dfe6ef; }
-  .live-map { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .live-map .maplibregl-canvas { outline: none; }
-  .live-hud {
-    position: absolute;
-    top: 10px;
-    left: 10px;
-    z-index: 3;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font: 10px ui-monospace, Menlo, monospace;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-    background: color-mix(in srgb, var(--cream) 92%, transparent);
-    border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
-    padding: 4px 8px;
-    pointer-events: none;
-  }
-  .live-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--g);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--g) 35%, transparent);
-    animation: live-pulse 1.8s ease-in-out infinite;
-  }
-  @keyframes live-pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: .45; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .live-dot { animation: none; }
-  }
-  .live-stops {
-    position: absolute;
-    right: 10px;
-    bottom: 10px;
-    z-index: 3;
-    width: min(15rem, calc(100% - 20px));
-    display: grid;
-    gap: 6px;
-    max-height: calc(100% - 20px);
-    overflow: auto;
-    -webkit-overflow-scrolling: touch;
-    pointer-events: none;
-  }
-  .live-stop-card {
-    background: color-mix(in srgb, var(--cream) 94%, transparent);
-    border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
-    padding: 6px 8px;
-    font-size: 10px;
-    line-height: 1.35;
-  }
-  .live-stop-card strong {
-    display: block;
-    font-size: 10px;
-    letter-spacing: .02em;
-    margin-bottom: 2px;
-  }
-  .live-stop-dist { color: color-mix(in srgb, var(--ink) 50%, transparent); font-size: 9px; }
-  .live-stop-lines { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 4px; }
-  .live-stop-line b { font-weight: 700; }
-  .live-stop-line.muted { color: color-mix(in srgb, var(--ink) 55%, transparent); }
-  .live-bus {
-    width: 34px;
-    height: 18px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--bus-color, #00933C);
-    color: #fff;
-    font: 9px/1 ui-monospace, Menlo, monospace;
-    font-weight: 700;
-    border: 1.5px solid #fff;
-    border-radius: 3px;
-    box-shadow: 0 1px 4px color-mix(in srgb, var(--ink) 25%, transparent);
-    transform-origin: center center;
-  }
-  .live-bus span { transform: rotate(calc(var(--bearing, 0deg) * -1)); }
-  .live-stop-pin {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: var(--y);
-    border: 2px solid var(--ink);
-    box-shadow: 0 0 0 2px var(--cream);
+  .browser-viewport iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #fff;
   }
   .live-poster {
     position: absolute;
@@ -368,7 +286,7 @@
 <a class="lab-back" href="/lab">&larr; Lab</a>
 <main class="wrap">
   <p class="lab-tag">Lab mockup · not live on /work</p>
-  <p class="lead-note">Lab preview only. Photos from Sanity; copy is Jake&rsquo;s draft. Live embed: <code>statentransit.dcldev.com</code>.</p>
+  <p class="lead-note">Lab preview only. Photos from Sanity; copy is Jake&rsquo;s draft. Live embed: <code>simbus.app</code> (iframes cleanly).</p>
   <div class="card-mock-host" tabindex="0">
     <img class="card-mock-thumb" src="https://cdn.sanity.io/images/we7xgg1a/production/3fb9353bab7768876b13d7283d3bf47a2738913c-2724x1882.png?w=112&amp;h=84&amp;fit=crop" alt="" width="56" height="42">
     <div class="card-mock-copy">
@@ -376,7 +294,7 @@
       <span class="card-mock-blurb">A map-first app for Staten Island&rsquo;s SIM express buses, with live arrivals, nearby stops, favorite routes and a trip planner.</span>
     </div>
     <span class="card-mock-actions">
-      <a class="action-btn action-btn--primary" href="https://statentransit.dcldev.com" target="_blank" rel="noopener noreferrer">Visit site</a>
+      <a class="action-btn action-btn--primary" href="https://simbus.app/" target="_blank" rel="noopener noreferrer">Visit site</a>
       <a class="action-btn action-btn--secondary" href="https://github.com/jakedcl/statentransit" target="_blank" rel="noopener noreferrer" aria-label="GitHub source">
         <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg>
       </a>
@@ -387,7 +305,7 @@
     <h1 class="product-title">Staten Transit</h1>
     <p class="product-blurb">A map-first app for Staten Island&rsquo;s SIM express buses, with live arrivals, nearby stops, favorite routes and a trip planner.</p>
     <div class="product-actions">
-      <a class="action-btn action-btn--primary" href="https://statentransit.dcldev.com" target="_blank" rel="noopener noreferrer">Visit site ↗</a>
+      <a class="action-btn action-btn--primary" href="https://simbus.app/" target="_blank" rel="noopener noreferrer">Visit site ↗</a>
       <a class="action-btn action-btn--secondary" href="https://github.com/jakedcl/statentransit" target="_blank" rel="noopener noreferrer" aria-label="GitHub source">
         <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg>
       </a>
@@ -397,25 +315,23 @@
   <div class="browser-frame" id="live-frame">
     <div class="browser-chrome">
       <div class="browser-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-      <span class="browser-url">statentransit.dcldev.com</span>
-      <a class="browser-open" href="https://statentransit.dcldev.com" target="_blank" rel="noopener noreferrer">Open site</a>
+      <span class="browser-url">simbus.app</span>
+      <a class="browser-open" href="https://simbus.app/" target="_blank" rel="noopener noreferrer">Open site</a>
     </div>
-    <div class="browser-viewport" id="live-viewport">
-      <button type="button" class="live-poster" id="live-poster" aria-label="Load live map preview of Staten Transit">
+    <div class="browser-viewport">
+      <button type="button" class="live-poster" id="live-poster" aria-label="Load live preview of SimBus">
         <img src="https://cdn.sanity.io/images/we7xgg1a/production/3fb9353bab7768876b13d7283d3bf47a2738913c-2724x1882.png?w=900&amp;fit=max" alt="">
-        <span>Tap to load live map</span>
+        <span>Tap to load live preview</span>
       </button>
-      <div class="live-hud" hidden><span class="live-dot" aria-hidden="true"></span> Live SIM</div>
-      <div class="live-stops" hidden aria-label="Nearby stops"></div>
     </div>
   </div>
-  <p class="embed-note" id="embed-note">Lightweight live map (buses + nearby stops at Downtown Manhattan). Desktop lazy-loads; phone tap-to-load so scroll isn&rsquo;t trapped. Data via <code>/api/lab/staten-transit-live</code> (proxies the public Staten Transit Worker; CORS blocks direct browser calls).</p>
+  <p class="embed-note" id="embed-note">Full live app in the frame. Desktop lazy-loads when scrolled in; phone tap-to-load so scroll isn&rsquo;t trapped.</p>
 
   <div class="specs" role="list">
     <div class="spec-row" role="listitem"><p class="spec-term">Stack</p><p class="spec-value">Preact, TypeScript, Vite, Hono, MapLibre GL, OpenFreeMap, MTA Bus Time, MTA GTFS, Cloudflare Workers, GitHub Actions</p></div>
     <div class="spec-row" role="listitem"><p class="spec-term">Type</p><p class="spec-value">Personal</p></div>
     <div class="spec-row" role="listitem"><p class="spec-term">Trait</p><p class="spec-value">Maps</p></div>
-    <div class="spec-row" role="listitem"><p class="spec-term">Domain</p><p class="spec-value">statentransit.dcldev.com</p></div>
+    <div class="spec-row" role="listitem"><p class="spec-term">Domain</p><p class="spec-value">simbus.app</p></div>
   </div>
 
   <section class="gallery" aria-label="Screenshots">
@@ -432,21 +348,49 @@
     <p>Live bus positions, arrivals and service alerts come from MTA Bus Time through an API on a single Cloudflare Worker, which keeps the MTA key off the browser, caches responses briefly at the edge and rate-limits requests. Route lines use the MTA&rsquo;s route colors and split into side-by-side lines when zoomed in, while Direction and Favorites filters grey out the lines that don&rsquo;t apply. Every Monday, a GitHub Actions job pulls the MTA&rsquo;s updated schedule data and rebuilds the schedules and map lines, merging the update on its own only if the checks and tests pass.</p>
   </article>
 </main>
-<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
-<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script type="module">
-  import { initStatenTransitLive } from '/lab/lib/staten-transit-live.js'
+<script>
+(function () {
+  const LIVE_URL = 'https://simbus.app/';
+  const viewport = document.querySelector('.browser-viewport');
+  const poster = document.getElementById('live-poster');
+  const narrow = window.matchMedia('(max-width: 640px)');
+  let iframeLoaded = false;
 
-  const frame = document.getElementById('live-frame')
-  if (frame) initStatenTransitLive(frame)
+  function mountIframe() {
+    if (iframeLoaded) return;
+    iframeLoaded = true;
+    poster.setAttribute('hidden', '');
+    const iframe = document.createElement('iframe');
+    iframe.title = 'SimBus live preview';
+    iframe.loading = 'lazy';
+    iframe.src = LIVE_URL;
+    iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox');
+    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+    viewport.appendChild(iframe);
+  }
 
-  document.querySelectorAll('.gallery-thumbs button').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.gallery-thumbs button').forEach((b) => b.removeAttribute('aria-current'))
-      btn.setAttribute('aria-current', 'true')
-      document.getElementById('gallery-main').src = btn.getAttribute('data-src')
-    })
-  })
+  if (narrow.matches) {
+    poster.addEventListener('click', mountIframe);
+  } else {
+    poster.querySelector('span').textContent = 'Loading live preview…';
+    const obs = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) {
+        obs.disconnect();
+        window.setTimeout(mountIframe, 400);
+      }
+    }, { rootMargin: '120px' });
+    obs.observe(document.getElementById('live-frame'));
+    poster.addEventListener('click', mountIframe);
+  }
+
+  document.querySelectorAll('.gallery-thumbs button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('.gallery-thumbs button').forEach(function (b) { b.removeAttribute('aria-current'); });
+      btn.setAttribute('aria-current', 'true');
+      document.getElementById('gallery-main').src = btn.getAttribute('data-src');
+    });
+  });
+})();
 </script>
 </body>
 </html>
