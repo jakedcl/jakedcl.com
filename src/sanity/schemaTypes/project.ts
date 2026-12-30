@@ -66,9 +66,8 @@ export const projectType = defineType({
       description: 'The tag on the project and its filter on the Work page.',
       options: {
         list: [
-          {title: 'Business', value: 'business'},
-          {title: 'Maps', value: 'maps'},
-          {title: 'Creative', value: 'creative'},
+          {title: 'Tool', value: 'tool'},
+          {title: 'Website', value: 'website'},
         ],
         layout: 'radio',
       },

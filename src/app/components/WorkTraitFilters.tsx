@@ -24,9 +24,8 @@ export default function WorkTraitFilters({labels}: {labels: WorkFilterLabels}) {
 
   if (
     !labels.traitFilterAllLabel &&
-    !labels.traitFilterBusinessLabel &&
-    !labels.traitFilterMapsLabel &&
-    !labels.traitFilterCreativeLabel &&
+    !labels.traitFilterToolLabel &&
+    !labels.traitFilterWebsiteLabel &&
     !labels.traitFilterClientWorkLabel
   ) {
     return null

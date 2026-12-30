@@ -12,6 +12,7 @@ import {
 } from '@/lib/safeWeb'
 import type {SectionSlug} from '@/lib/routes'
 import {resolveUnifiedStackItems} from '@/lib/stackPageItems'
+import {PROJECT_TRAITS, type ProjectTrait} from '@/lib/workFilters'
 import {sanityFetch} from '@/sanity/lib/fetch'
 import {
   aboutPageQuery,
@@ -21,6 +22,7 @@ import {
   projectPageQuery,
   projectSlugsQuery,
   projectsPageQuery,
+  workFilterLabelsQuery,
   siteQuery,
   skillsPageQuery,
 } from '@/sanity/lib/queries'
@@ -363,24 +365,43 @@ export type Home = {
   featured: FeaturedProject[]
 }
 
-export type ProjectTrait = 'business' | 'maps' | 'creative'
-
-const PROJECT_TRAITS = new Set<ProjectTrait>(['business', 'maps', 'creative'])
+export type {ProjectTrait} from '@/lib/workFilters'
 
 function traitFrom(value: string | null | undefined): ProjectTrait | null {
   const trimmed = text(value)
-  return PROJECT_TRAITS.has(trimmed as ProjectTrait) ? (trimmed as ProjectTrait) : null
+  return (PROJECT_TRAITS as readonly string[]).includes(trimmed) ? (trimmed as ProjectTrait) : null
 }
 
 export type WorkFilterLabels = {
   traitFilterAllLabel: string
-  traitFilterBusinessLabel: string
-  traitFilterMapsLabel: string
-  traitFilterCreativeLabel: string
+  traitFilterToolLabel: string
+  traitFilterWebsiteLabel: string
   traitFilterClientWorkLabel: string
   traitClientBadgeLabel: string
   traitFilterAriaLabel: string
   traitFilterEmptyMessage: string
+}
+
+type RawWorkFilterLabels = {
+  traitFilterAllLabel?: string | null
+  traitFilterToolLabel?: string | null
+  traitFilterWebsiteLabel?: string | null
+  traitFilterClientWorkLabel?: string | null
+  traitClientBadgeLabel?: string | null
+  traitFilterAriaLabel?: string | null
+  traitFilterEmptyMessage?: string | null
+}
+
+export function workFilterLabelsFrom(raw: RawWorkFilterLabels | null | undefined): WorkFilterLabels {
+  return {
+    traitFilterAllLabel: text(raw?.traitFilterAllLabel) || WORK_FILTER_LABELS.traitFilterAllLabel,
+    traitFilterToolLabel: text(raw?.traitFilterToolLabel) || WORK_FILTER_LABELS.traitFilterToolLabel,
+    traitFilterWebsiteLabel: text(raw?.traitFilterWebsiteLabel) || WORK_FILTER_LABELS.traitFilterWebsiteLabel,
+    traitFilterClientWorkLabel: text(raw?.traitFilterClientWorkLabel) || WORK_FILTER_LABELS.traitFilterClientWorkLabel,
+    traitClientBadgeLabel: text(raw?.traitClientBadgeLabel) || WORK_FILTER_LABELS.traitClientBadgeLabel,
+    traitFilterAriaLabel: text(raw?.traitFilterAriaLabel) || WORK_FILTER_LABELS.traitFilterAriaLabel,
+    traitFilterEmptyMessage: text(raw?.traitFilterEmptyMessage) || WORK_FILTER_LABELS.traitFilterEmptyMessage,
+  }
 }
 
 type RawProject = {
@@ -488,18 +509,30 @@ export type ProjectsPage = {
   projects: ProjectRow[]
 }
 
+export async function getWorkFilterLabels(): Promise<WorkFilterLabels> {
+  try {
+    const raw = await sanityFetch<RawWorkFilterLabels | null>(workFilterLabelsQuery)
+    return workFilterLabelsFrom(raw)
+  } catch {
+    return workFilterLabelsFrom(null)
+  }
+}
+
 export async function getProjectsPage(): Promise<ProjectsPage> {
   try {
-    const raw = await sanityFetch<RawProject[] | null>(projectsPageQuery)
-    const projects = (raw ?? []).map(projectRowFrom).filter((p): p is ProjectRow => p !== null && Boolean(p.slug))
+    const raw = await sanityFetch<{filterLabels: RawWorkFilterLabels | null; projects: RawProject[] | null} | null>(
+      projectsPageQuery,
+    )
+    const projects = (raw?.projects ?? []).map(projectRowFrom).filter((p): p is ProjectRow => p !== null && Boolean(p.slug))
+    const filterLabels = workFilterLabelsFrom(raw?.filterLabels)
     return {
       loadError: false,
       projectCountLabel: `${projects.length} ${projects.length === 1 ? 'project' : 'projects'}`,
-      filterLabels: WORK_FILTER_LABELS,
+      filterLabels,
       projects,
     }
   } catch {
-    return {loadError: true, projectCountLabel: '', filterLabels: WORK_FILTER_LABELS, projects: []}
+    return {loadError: true, projectCountLabel: '', filterLabels: workFilterLabelsFrom(null), projects: []}
   }
 }
 

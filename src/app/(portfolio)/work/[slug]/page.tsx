@@ -8,11 +8,11 @@ import ProjectDetails from '@/app/components/ProjectDetails'
 import ProjectGallery from '@/app/components/ProjectGallery'
 import DemoEmbed from '@/app/components/DemoEmbed'
 import ProjectPageActions from '@/app/components/ProjectPageActions'
-import {getProjectPage, getProjectSlugs, getSite} from '@/lib/content'
+import {getProjectPage, getProjectSlugs, getSite, getWorkFilterLabels} from '@/lib/content'
 import {projectDemoForWorkPage} from '@/lib/projectDemo'
 import {devProjectDemoForSlug} from '@/lib/projectDemoDevFixture'
 import {projectExternalActions} from '@/lib/projectExternalActions'
-import {WORK_FILTER_LABELS, WORK_LABELS as labels} from '@/lib/labels'
+import {WORK_LABELS as labels} from '@/lib/labels'
 import {autoSeo, pageMetadata} from '@/lib/metadata'
 
 export const revalidate = 60
@@ -39,7 +39,7 @@ export async function generateMetadata({params}: Params): Promise<Metadata> {
 
 export default async function ProjectPage({params}: Params) {
   const {slug} = await params
-  const [site, page] = await Promise.all([getSite(), getProjectPage(slug)])
+  const [site, page, filterLabels] = await Promise.all([getSite(), getProjectPage(slug), getWorkFilterLabels()])
   if (page.loadError) {
     return (
       <div className="work-detail-inner">
@@ -88,7 +88,7 @@ export default async function ProjectPage({params}: Params) {
           trait={project.trait}
           isClientWork={project.isClientWork}
           traitNote={project.traitNote}
-          labels={WORK_FILTER_LABELS}
+          labels={filterLabels}
           className="work-project-page__traits"
         />
         {project.builtWith.length > 0 ? (

@@ -187,7 +187,7 @@ export type Project = {
   description?: string;
   link?: string;
   githubUrl?: string;
-  trait?: "business" | "maps" | "creative";
+  trait?: "tool" | "website";
   isClientWork?: boolean;
   traitNote?: string;
   featured?: boolean;
@@ -453,9 +453,8 @@ export type ProjectsPage = {
   closePhotoLabel?: string;
   projectCountLabel?: string;
   traitFilterAllLabel?: string;
-  traitFilterBusinessLabel?: string;
-  traitFilterMapsLabel?: string;
-  traitFilterCreativeLabel?: string;
+  traitFilterToolLabel?: string;
+  traitFilterWebsiteLabel?: string;
   traitFilterClientWorkLabel?: string;
   traitClientBadgeLabel?: string;
   traitFilterAriaLabel?: string;
@@ -1046,30 +1045,76 @@ export type HomeQueryResult = {
 };
 
 // Source: src/sanity/lib/queries.ts
+// Variable: workFilterLabelsQuery
+// Query: *[_id == "projectsPage"][0]{traitFilterAllLabel,  traitFilterToolLabel,  traitFilterWebsiteLabel,  traitFilterClientWorkLabel,  traitClientBadgeLabel,  traitFilterAriaLabel,  traitFilterEmptyMessage}
+export type WorkFilterLabelsQueryResult =
+  | {
+      traitFilterAllLabel: null;
+      traitFilterToolLabel: null;
+      traitFilterWebsiteLabel: null;
+      traitFilterClientWorkLabel: null;
+      traitClientBadgeLabel: null;
+      traitFilterAriaLabel: null;
+      traitFilterEmptyMessage: null;
+    }
+  | {
+      traitFilterAllLabel: string | null;
+      traitFilterToolLabel: string | null;
+      traitFilterWebsiteLabel: string | null;
+      traitFilterClientWorkLabel: string | null;
+      traitClientBadgeLabel: string | null;
+      traitFilterAriaLabel: string | null;
+      traitFilterEmptyMessage: string | null;
+    }
+  | null;
+
+// Source: src/sanity/lib/queries.ts
 // Variable: projectsPageQuery
-// Query: *[_type == "project"] | order(orderRank asc){  _id,  name,  "slug": slug.current,  description,  link,  githubUrl,  trait, isClientWork, traitNote,  "photos": photos[defined(asset)]{  alt,  caption,  "url": asset->url,  "width": asset->metadata.dimensions.width,  "height": asset->metadata.dimensions.height,  "hotspot": hotspot{ x, y }}}
-export type ProjectsPageQueryResult = Array<{
-  _id: string;
-  name: string | null;
-  slug: string | null;
-  description: string | null;
-  link: string | null;
-  githubUrl: string | null;
-  trait: "business" | "creative" | "maps" | null;
-  isClientWork: boolean | null;
-  traitNote: string | null;
-  photos: Array<{
-    alt: string | null;
-    caption: string | null;
-    url: string | null;
-    width: number | null;
-    height: number | null;
-    hotspot: {
-      x: number | null;
-      y: number | null;
-    } | null;
-  }> | null;
-}>;
+// Query: {  "filterLabels": *[_id == "projectsPage"][0]{traitFilterAllLabel,  traitFilterToolLabel,  traitFilterWebsiteLabel,  traitFilterClientWorkLabel,  traitClientBadgeLabel,  traitFilterAriaLabel,  traitFilterEmptyMessage},  "projects": *[_type == "project"] | order(orderRank asc){  _id,  name,  "slug": slug.current,  description,  link,  githubUrl,  trait, isClientWork, traitNote,  "photos": photos[defined(asset)]{  alt,  caption,  "url": asset->url,  "width": asset->metadata.dimensions.width,  "height": asset->metadata.dimensions.height,  "hotspot": hotspot{ x, y }}}}
+export type ProjectsPageQueryResult = {
+  filterLabels:
+    | {
+        traitFilterAllLabel: null;
+        traitFilterToolLabel: null;
+        traitFilterWebsiteLabel: null;
+        traitFilterClientWorkLabel: null;
+        traitClientBadgeLabel: null;
+        traitFilterAriaLabel: null;
+        traitFilterEmptyMessage: null;
+      }
+    | {
+        traitFilterAllLabel: string | null;
+        traitFilterToolLabel: string | null;
+        traitFilterWebsiteLabel: string | null;
+        traitFilterClientWorkLabel: string | null;
+        traitClientBadgeLabel: string | null;
+        traitFilterAriaLabel: string | null;
+        traitFilterEmptyMessage: string | null;
+      }
+    | null;
+  projects: Array<{
+    _id: string;
+    name: string | null;
+    slug: string | null;
+    description: string | null;
+    link: string | null;
+    githubUrl: string | null;
+    trait: "tool" | "website" | null;
+    isClientWork: boolean | null;
+    traitNote: string | null;
+    photos: Array<{
+      alt: string | null;
+      caption: string | null;
+      url: string | null;
+      width: number | null;
+      height: number | null;
+      hotspot: {
+        x: number | null;
+        y: number | null;
+      } | null;
+    }> | null;
+  }>;
+};
 
 // Source: src/sanity/lib/queries.ts
 // Variable: projectPageQuery
@@ -1087,7 +1132,7 @@ export type ProjectPageQueryResult = {
     description: string | null;
     link: string | null;
     githubUrl: string | null;
-    trait: "business" | "creative" | "maps" | null;
+    trait: "tool" | "website" | null;
     isClientWork: boolean | null;
     traitNote: string | null;
     techStack: Array<string> | null;
@@ -1728,7 +1773,8 @@ declare global {
   interface SanityQueries {
     '{\n  "me": coalesce(*[_id == "myInfo"][0]{name, title, shortBio, links[]{ _key, label, href }}, {...*[_id == "siteGlobals"][0]{ name, "title": tagline, "links": footerLinks[]{ _key, label, href } },\n    ...*[_id == "homePage"][0]{ "shortBio": array::join([headline, intro][defined(@) && @ != ""], ". ") }}),\n  "bigTitle": *[_id == "siteGlobals"][0].bigTitle,\n  "menu": coalesce(*[_id == "siteGlobals"][0].menu{ overview, work, photos, about }, {\n    "overview": *[_id == "siteGlobals"][0].overviewNavLabel,\n    "work": *[_id == "projectsPage"][0].pageName,\n    "photos": coalesce(*[_id == "siteGlobals"][0].photosNavLabel, *[_id == "photosPage"][0].pageName),\n    "about": *[_id == "aboutPage"][0].pageName\n  }),\n  "seo": *[_id == "seoSettings"][0]{\n    siteUrl, allowIndexing, hiddenPaths, keywords,\n    "shareImage": shareImage{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n},\n    cardTopLine, cardGreenWord,\n    "pages": pages{\n      home{ title, description },\n      work{ title, description },\n      photos{ title, description },\n      about{ title, description }\n    }\n  }\n}': SiteQueryResult;
     '{\n  "page": *[_id == "homePage"][0]{ emailMeLabel, seeWorkLabel, githubLabel, workExplainedHeading, allProjectsLinkLabel },\n  "featured": *[_type == "project" && featured == true && defined(slug.current)] | order(orderRank asc){\n    _id,\n    name,\n    "slug": slug.current,\n    description,\n    featuredPitch,\n    link,\n    githubUrl,\n    "photos": photos[defined(asset)]{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n},\n    howItWorks[]{ _key, title, body, iconSlug, accent }\n  }\n}': HomeQueryResult;
-    '*[_type == "project"] | order(orderRank asc){\n  _id,\n  name,\n  "slug": slug.current,\n  description,\n  link,\n  githubUrl,\n  trait, isClientWork, traitNote,\n  "photos": photos[defined(asset)]{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n}\n}': ProjectsPageQueryResult;
+    '*[_id == "projectsPage"][0]{traitFilterAllLabel,\n  traitFilterToolLabel,\n  traitFilterWebsiteLabel,\n  traitFilterClientWorkLabel,\n  traitClientBadgeLabel,\n  traitFilterAriaLabel,\n  traitFilterEmptyMessage}': WorkFilterLabelsQueryResult;
+    '{\n  "filterLabels": *[_id == "projectsPage"][0]{traitFilterAllLabel,\n  traitFilterToolLabel,\n  traitFilterWebsiteLabel,\n  traitFilterClientWorkLabel,\n  traitClientBadgeLabel,\n  traitFilterAriaLabel,\n  traitFilterEmptyMessage},\n  "projects": *[_type == "project"] | order(orderRank asc){\n  _id,\n  name,\n  "slug": slug.current,\n  description,\n  link,\n  githubUrl,\n  trait, isClientWork, traitNote,\n  "photos": photos[defined(asset)]{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n}\n}\n}': ProjectsPageQueryResult;
     '{\n  "stackCatalog": *[_id == "skillsPage"][0].stackItems[]{ _key, name, iconSlug },\n  "project": *[_type == "project" && slug.current == $slug][0]{\n    _id,\n    name,\n    "slug": slug.current,\n    description,\n    link,\n    githubUrl,\n    trait, isClientWork, traitNote,\n    techStack,\n    builtWith,\n    howItWorks[]{ _key, title, body, iconSlug, accent },\n    "photos": photos[defined(asset)]{\n  alt,\n  caption,\n  "url": asset->url,\n  "width": asset->metadata.dimensions.width,\n  "height": asset->metadata.dimensions.height,\n  "hotspot": hotspot{ x, y }\n},\n    details[]{\n  _key,\n  _type,\n  style,\n  listItem,\n  level,\n  children[]{ _key, _type, marks, text },\n  markDefs[]{ _key, _type, href }\n},\n    demo{\n  enabled,\n  kind,\n  heading,\n  body,\n  ctaLabel,\n  ctaUrl,\n  "clipUrl": clip.asset->url,\n  "clipMime": clip.asset->mimeType,\n  poster{ alt, caption, "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height },\n  embedUrl,\n  embedHeight,\n  embedTitle,\n  widget,\n  dataUrl,\n  stopId,\n  caption,\n  fallbackImage{ alt, caption, "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height }\n},\n    search{ title, description }\n  }\n}': ProjectPageQueryResult;
     '*[_type == "project" && defined(slug.current)] | order(orderRank asc).slug.current': ProjectSlugsQueryResult;
     '*[_id == "skillsPage"][0]{\n  stackItems[]{ _key, name, iconSlug, section },\n  workflowHeading,\n  workflowSteps[]{ _key, title, body, accent },\n  workflowSourceNote\n}': SkillsPageQueryResult;
