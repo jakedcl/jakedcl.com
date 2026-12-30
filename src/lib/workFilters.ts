@@ -1,6 +1,11 @@
-import type {ProjectRow, ProjectTrait, WorkFilterLabels} from '@/lib/content'
+import type {ProjectRow, WorkFilterLabels} from '@/lib/content'
 
-export const PROJECT_TRAITS = ['business', 'maps', 'creative'] as const satisfies readonly ProjectTrait[]
+export type ProjectTrait = 'tool' | 'website'
+
+export const PROJECT_TRAITS = ['tool', 'website'] as const satisfies readonly ProjectTrait[]
+
+/** Old `?trait=` values before Tool / Website — treated as All (no filter). */
+const LEGACY_TRAIT_URL_VALUES = new Set(['business', 'maps', 'creative'])
 
 export type WorkFilterState = {
   trait: ProjectTrait | null
@@ -9,7 +14,11 @@ export type WorkFilterState = {
 
 export function parseWorkFilterState(params: Pick<URLSearchParams, 'get'>): WorkFilterState {
   const rawTrait = params.get('trait')?.trim().toLowerCase() ?? ''
-  const trait = PROJECT_TRAITS.includes(rawTrait as ProjectTrait) ? (rawTrait as ProjectTrait) : null
+  const trait = LEGACY_TRAIT_URL_VALUES.has(rawTrait)
+    ? null
+    : PROJECT_TRAITS.includes(rawTrait as ProjectTrait)
+      ? (rawTrait as ProjectTrait)
+      : null
   const clientOnly = params.get('client') === '1'
   return {trait, clientOnly}
 }
@@ -28,9 +37,8 @@ export function workFilterSearch(state: WorkFilterState): string {
 }
 
 export function traitLabelFor(trait: ProjectTrait, labels: WorkFilterLabels): string {
-  if (trait === 'business') return labels.traitFilterBusinessLabel
-  if (trait === 'maps') return labels.traitFilterMapsLabel
-  return labels.traitFilterCreativeLabel
+  if (trait === 'tool') return labels.traitFilterToolLabel
+  return labels.traitFilterWebsiteLabel
 }
 
 export function projectMatchesWorkFilters(project: Pick<ProjectRow, 'trait' | 'isClientWork'>, state: WorkFilterState): boolean {

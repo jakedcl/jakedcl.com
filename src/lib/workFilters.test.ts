@@ -17,7 +17,7 @@ const sample: ProjectRow[] = [
     link: '',
     githubUrl: '',
     photos: [],
-    trait: 'maps',
+    trait: 'tool',
     isClientWork: false,
     traitNote: '',
   },
@@ -29,7 +29,7 @@ const sample: ProjectRow[] = [
     link: '',
     githubUrl: '',
     photos: [],
-    trait: 'business',
+    trait: 'website',
     isClientWork: true,
     traitNote: 'Charity',
   },
@@ -49,14 +49,20 @@ const sample: ProjectRow[] = [
 
 describe('parseWorkFilterState', () => {
   it('reads trait and client flags', () => {
-    expect(parseWorkFilterState(new URLSearchParams('trait=maps&client=1'))).toEqual({
-      trait: 'maps',
+    expect(parseWorkFilterState(new URLSearchParams('trait=tool&client=1'))).toEqual({
+      trait: 'tool',
       clientOnly: true,
     })
   })
 
   it('ignores invalid trait values', () => {
     expect(parseWorkFilterState(new URLSearchParams('trait=nope')).trait).toBeNull()
+  })
+
+  it('treats legacy trait query values as All', () => {
+    expect(parseWorkFilterState(new URLSearchParams('trait=business')).trait).toBeNull()
+    expect(parseWorkFilterState(new URLSearchParams('trait=maps')).trait).toBeNull()
+    expect(parseWorkFilterState(new URLSearchParams('trait=creative')).trait).toBeNull()
   })
 })
 
@@ -66,13 +72,13 @@ describe('workFilterSearch', () => {
   })
 
   it('serializes active filters', () => {
-    expect(workFilterSearch({trait: 'creative', clientOnly: true})).toBe('?trait=creative&client=1')
+    expect(workFilterSearch({trait: 'website', clientOnly: true})).toBe('?trait=website&client=1')
   })
 })
 
 describe('filterWorkProjects', () => {
   it('filters by trait', () => {
-    expect(filterWorkProjects(sample, {trait: 'maps', clientOnly: false}).map((p) => p.slug)).toEqual(['a'])
+    expect(filterWorkProjects(sample, {trait: 'tool', clientOnly: false}).map((p) => p.slug)).toEqual(['a'])
   })
 
   it('filters by client work', () => {

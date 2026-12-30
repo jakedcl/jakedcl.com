@@ -44,9 +44,8 @@ export const PHOTO_MAP_LABELS = {
 
 export const WORK_FILTER_LABELS = {
   traitFilterAllLabel: 'All',
-  traitFilterBusinessLabel: 'Business',
-  traitFilterMapsLabel: 'Maps',
-  traitFilterCreativeLabel: 'Creative',
+  traitFilterToolLabel: 'Tool',
+  traitFilterWebsiteLabel: 'Website',
   traitFilterClientWorkLabel: 'Client work',
   traitClientBadgeLabel: 'Client',
   traitFilterAriaLabel: 'Filter work by trait',

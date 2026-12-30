@@ -104,7 +104,19 @@ export const homeQuery = defineQuery(`{
 
 const projectTraits = `trait, isClientWork, traitNote`
 
-export const projectsPageQuery = defineQuery(`*[_type == "project"] | order(orderRank asc){
+const workFilterLabelsProjection = `traitFilterAllLabel,
+  traitFilterToolLabel,
+  traitFilterWebsiteLabel,
+  traitFilterClientWorkLabel,
+  traitClientBadgeLabel,
+  traitFilterAriaLabel,
+  traitFilterEmptyMessage`
+
+export const workFilterLabelsQuery = defineQuery(`*[_id == "projectsPage"][0]{${workFilterLabelsProjection}}`)
+
+export const projectsPageQuery = defineQuery(`{
+  "filterLabels": *[_id == "projectsPage"][0]{${workFilterLabelsProjection}},
+  "projects": *[_type == "project"] | order(orderRank asc){
   _id,
   name,
   "slug": slug.current,
@@ -113,6 +125,7 @@ export const projectsPageQuery = defineQuery(`*[_type == "project"] | order(orde
   githubUrl,
   ${projectTraits},
   ${photos}
+}
 }`)
 
 /** One project's own page. */

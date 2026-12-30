@@ -1018,15 +1018,11 @@
           "of": [
             {
               "type": "string",
-              "value": "business"
+              "value": "tool"
             },
             {
               "type": "string",
-              "value": "maps"
-            },
-            {
-              "type": "string",
-              "value": "creative"
+              "value": "website"
             }
           ]
         },
@@ -2720,21 +2716,14 @@
         },
         "optional": true
       },
-      "traitFilterBusinessLabel": {
+      "traitFilterToolLabel": {
         "type": "objectAttribute",
         "value": {
           "type": "string"
         },
         "optional": true
       },
-      "traitFilterMapsLabel": {
-        "type": "objectAttribute",
-        "value": {
-          "type": "string"
-        },
-        "optional": true
-      },
-      "traitFilterCreativeLabel": {
+      "traitFilterWebsiteLabel": {
         "type": "objectAttribute",
         "value": {
           "type": "string"

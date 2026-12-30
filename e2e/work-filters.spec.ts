@@ -14,15 +14,15 @@ test.describe('Work trait filters', () => {
   test('syncs trait filter with URL and updates the list', async ({page}) => {
     await page.goto(fixturePath)
     const root = fixtureRoot(page)
-    await expect(root.getByRole('button', {name: 'Maps', pressed: false})).toBeVisible()
+    await expect(root.getByRole('button', {name: 'TOOL', pressed: false})).toBeVisible()
 
-    await root.getByRole('button', {name: 'Maps'}).click()
-    await expect(page).toHaveURL(/\?trait=maps$/)
-    await expect(root.getByRole('button', {name: 'Maps', pressed: true})).toBeVisible()
-    await expect(root.getByRole('link', {name: /Metro Maps Demo/i})).toBeVisible()
-    await expect(root.getByRole('link', {name: /Creative Piece/i})).toHaveCount(0)
+    await root.getByRole('button', {name: 'TOOL'}).click()
+    await expect(page).toHaveURL(/\?trait=tool$/)
+    await expect(root.getByRole('button', {name: 'TOOL', pressed: true})).toBeVisible()
+    await expect(root.getByRole('link', {name: /Logiparty Tool/i})).toBeVisible()
+    await expect(root.getByRole('link', {name: /Metro Tapes/i})).toHaveCount(0)
 
-    await root.getByRole('button', {name: 'All'}).click()
+    await root.getByRole('button', {name: 'ALL'}).click()
     await expect(page).toHaveURL(new RegExp(`${fixturePath.replace(/\//g, '\\/')}$`))
   })
 
@@ -33,8 +33,8 @@ test.describe('Work trait filters', () => {
     await expect(page).toHaveURL(/\?client=1/)
     await expect(root.getByRole('checkbox', {name: 'Client work'})).toBeChecked()
 
-    await root.getByRole('button', {name: 'Business'}).click()
-    await expect(page).toHaveURL(/\?trait=business&client=1/)
+    await root.getByRole('button', {name: 'WEBSITE'}).click()
+    await expect(page).toHaveURL(/\?trait=website&client=1/)
     await expect(root.getByRole('link', {name: /America's Clean Team/i})).toBeVisible()
     await expect(root.getByText('1 project')).toBeVisible()
 
@@ -43,12 +43,21 @@ test.describe('Work trait filters', () => {
     await expect(root.getByRole('checkbox', {name: 'Client work'})).toBeChecked()
   })
 
-  test('screenshots for desktop and mobile', async ({page}, testInfo) => {
-    await page.goto(`${fixturePath}?trait=business`)
+  test('legacy trait query values behave as All', async ({page}) => {
+    await page.goto(`${fixturePath}?trait=maps`)
     const root = fixtureRoot(page)
-    await expect(root.getByRole('button', {name: 'Business', pressed: true})).toBeVisible()
+    await expect(root.getByRole('button', {name: 'ALL', pressed: true})).toBeVisible()
+    await expect(root.getByRole('link', {name: /Logiparty Tool/i})).toBeVisible()
+    await expect(root.getByRole('link', {name: /Metro Tapes/i})).toBeVisible()
+  })
+
+  test('screenshots for desktop and mobile', async ({page}, testInfo) => {
+    await page.goto(`${fixturePath}?trait=website`)
+    const root = fixtureRoot(page)
+    await expect(root.getByRole('button', {name: 'WEBSITE', pressed: true})).toBeVisible()
     await root.screenshot({path: testInfo.outputPath('work-filters.png')})
     await expect(root.locator('.work-trait-pills')).toHaveCount(0)
     await expect(root.getByRole('link', {name: /America's Clean Team/i})).toBeVisible()
+    await expect(root.getByRole('link', {name: /Metro Tapes/i})).toBeVisible()
   })
 })
