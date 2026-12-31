@@ -22,7 +22,10 @@ export const POINTER_FISHEYE_TUNING = {
   warpBulgeSigma: 130,
   warpBulgePull: 70,
   warpBulgeYMul: 0.6,
-  /** Coarse / touch: gentler grid warp (fine pointer + desktop mouse unchanged). */
+  /** Fine pointer / desktop mouse: slightly lower peak grid pull (bulge σ unchanged). */
+  fineWarpBulgePullMul: 0.5,
+  finePointerSmoothMul: 0.78,
+  /** Coarse / touch: gentler grid warp. */
   coarseWarpBulgeSigmaMul: 0.52,
   coarseWarpBulgePullMul: 0.42,
   coarseWarpBulgePressMul: 0.72,
@@ -373,7 +376,8 @@ export function startPointerFisheye({
     const sigma =
       T.warpBulgeSigma * (coarse ? T.coarseWarpBulgeSigmaMul : 1)
     const pullBase =
-      T.warpBulgePull * (coarse ? T.coarseWarpBulgePullMul : 1)
+      T.warpBulgePull *
+      (coarse ? T.coarseWarpBulgePullMul : T.fineWarpBulgePullMul)
     const effectivePullMul = coarse ? pullMul * T.coarseWarpBulgePressMul : pullMul
     const wavePush = T.wavePushStrength * (coarse ? T.coarseWavePushMul : 1)
     const f = Math.exp((-d * d) / (2 * sigma * sigma)) * pullBase * effectivePullMul
@@ -726,8 +730,11 @@ export function startPointerFisheye({
       smooth = { ...local }
       return
     }
-    smooth.x += (local.x - smooth.x) * T.pointerSmooth
-    smooth.y += (local.y - smooth.y) * T.pointerSmooth
+    const smoothK =
+      T.pointerSmooth *
+      (fineMq.matches ? T.finePointerSmoothMul : 1)
+    smooth.x += (local.x - smooth.x) * smoothK
+    smooth.y += (local.y - smooth.y) * smoothK
   }
 
   function shutdown() {
