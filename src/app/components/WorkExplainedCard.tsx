@@ -1,9 +1,10 @@
 import Link from 'next/link'
 
 import type {FeaturedProject} from '@/lib/content'
-import {contentLinkClass} from '@/lib/contentLink'
+import {contentLinkClass, contentLinkMarkUnderlineClass} from '@/lib/contentLink'
 import {projectExternalActions} from '@/lib/projectExternalActions'
 
+import ExternalLinkArrow from './ExternalLinkArrow'
 import NewTabNote from './NewTabNote'
 import ProjectMotion from './ProjectMotion'
 import SanityImage from './SanityImage'
@@ -24,11 +25,40 @@ export default function WorkExplainedCard({
     {link: project.link, githubUrl: project.githubUrl},
     labels,
   )
+  const opensLiveSite = Boolean(visit)
+  const titleId = `work-explained-${project._id}-title`
+  const descriptionId = `work-explained-${project._id}-description`
+  const hasDescription = Boolean(project.description)
+  const stretchedDescribedBy = hasDescription ? descriptionId : undefined
+  const workHref = `/work/${project.slug}`
 
   return (
-    <ProjectMotion as="article" className="work-explained-card" delayMs={motionDelayMs}>
+    <ProjectMotion
+      as="article"
+      className="work-explained-card portfolio-stretched-link-host"
+      delayMs={motionDelayMs}
+    >
+      {opensLiveSite && visit ? (
+        <a
+          href={visit.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="portfolio-stretched-link"
+          aria-labelledby={titleId}
+          aria-describedby={stretchedDescribedBy}
+        >
+          <NewTabNote note={newTabNote} />
+        </a>
+      ) : (
+        <Link
+          href={workHref}
+          className="portfolio-stretched-link"
+          aria-labelledby={titleId}
+          aria-describedby={stretchedDescribedBy}
+        />
+      )}
       {photo ? (
-        <Link href={`/work/${project.slug}`} className="work-explained-card__media">
+        <div className="work-explained-card__media">
           <SanityImage
             src={photo.url}
             alt={photo.alt}
@@ -37,37 +67,45 @@ export default function WorkExplainedCard({
             sizes="(min-width: 900px) 300px, 100vw"
             className="work-explained-card__img"
           />
-        </Link>
+        </div>
       ) : null}
       <div className="work-explained-card__body">
-        <h3 className="work-explained-card__title">
-          <Link href={`/work/${project.slug}`} className={contentLinkClass}>
+        <h3 id={titleId} className="work-explained-card__title">
+          <span className={`work-explained-card__title-mark ${contentLinkMarkUnderlineClass}`}>
             {project.name}
-          </Link>
+            {opensLiveSite ? (
+              <ExternalLinkArrow />
+            ) : null}
+          </span>
         </h3>
-        {project.description ? <p className="work-explained-card__desc">{project.description}</p> : null}
-        <ul className="work-explained-card__links">
-          {labels.detailsLinkLabel ? (
+        {project.description ? (
+          <p id={descriptionId} className="work-explained-card__desc">
+            {project.description}
+          </p>
+        ) : null}
+        {opensLiveSite && labels.detailsLinkLabel ? (
+          <ul className="work-explained-card__links portfolio-stretched-link-interactive">
             <li>
-              <Link href={`/work/${project.slug}`} className={contentLinkClass}>
+              <Link href={workHref} className={contentLinkClass}>
                 {labels.detailsLinkLabel}
               </Link>
             </li>
-          ) : null}
-          {visit ? (
-            <li>
-              <a
-                href={visit.href}
-                className={contentLinkClass}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {visit.label}
-                <NewTabNote note={newTabNote} />
-              </a>
-            </li>
-          ) : null}
-          {github ? (
+            {github ? (
+              <li>
+                <a
+                  href={github.href}
+                  className={contentLinkClass}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {github.label}
+                  <NewTabNote note={newTabNote} />
+                </a>
+              </li>
+            ) : null}
+          </ul>
+        ) : github ? (
+          <ul className="work-explained-card__links portfolio-stretched-link-interactive">
             <li>
               <a
                 href={github.href}
@@ -79,8 +117,8 @@ export default function WorkExplainedCard({
                 <NewTabNote note={newTabNote} />
               </a>
             </li>
-          ) : null}
-        </ul>
+          </ul>
+        ) : null}
       </div>
     </ProjectMotion>
   )

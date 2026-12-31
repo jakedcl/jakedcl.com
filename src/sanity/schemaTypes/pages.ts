@@ -115,6 +115,13 @@ export const homePageType = defineType({
       type: 'string',
       description: 'A small link beside the projects heading. Empty hides it.',
     }),
+    defineField({
+      name: 'featuredDetailsLinkLabel',
+      title: 'Featured project details link',
+      type: 'string',
+      description:
+        'On the homepage, opens the project page while the rest of the card opens the live site. Empty shows “Details”.',
+    }),
     ...retiredStrings('headline', 'mainStackHeading', 'stackPageLinkLabel', 'featureLabel'),
     ...retired({intro: 'text', contactForm: 'contactForm', seo: 'pageSeo'}),
     retiredArray('bio', 'block'),
