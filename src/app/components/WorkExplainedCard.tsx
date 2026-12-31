@@ -71,11 +71,13 @@ export default function WorkExplainedCard({
       ) : null}
       <div className="work-explained-card__body">
         <h3 id={titleId} className="work-explained-card__title">
-          <span className={`work-explained-card__title-mark ${contentLinkMarkUnderlineClass}`}>
-            {project.name}
-            {opensLiveSite ? (
-              <ExternalLinkArrow />
-            ) : null}
+          <span className="work-explained-card__title-mark">
+            <span
+              className={`work-explained-card__title-text ${contentLinkMarkUnderlineClass}`}
+            >
+              {project.name}
+            </span>
+            {opensLiveSite ? <ExternalLinkArrow /> : null}
           </span>
         </h3>
         {project.description ? (
