@@ -23,7 +23,7 @@ export const POINTER_FISHEYE_TUNING = {
   warpBulgePull: 70,
   warpBulgeYMul: 0.6,
   /** Fine pointer / desktop mouse: slightly lower peak grid pull (bulge σ unchanged). */
-  fineWarpBulgePullMul: 0.7,
+  fineWarpBulgePullMul: 0.5,
   finePointerSmoothMul: 0.78,
   /** Coarse / touch: gentler grid warp. */
   coarseWarpBulgeSigmaMul: 0.52,
