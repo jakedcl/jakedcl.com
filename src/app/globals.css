@@ -831,13 +831,37 @@ body::before {
 
 .portfolio-shell .featured-turn:has(.portfolio-stretched-link:hover) .featured-card-title.link-paint-underline,
 .portfolio-shell .featured-turn:has(.portfolio-stretched-link:focus-visible) .featured-card-title.link-paint-underline,
-.portfolio-shell .work-explained-card:has(.portfolio-stretched-link:hover) .work-explained-card__title-mark.link-paint-underline,
-.portfolio-shell .work-explained-card:has(.portfolio-stretched-link:focus-visible) .work-explained-card__title-mark.link-paint-underline {
+.portfolio-shell
+  .work-explained-card:has(.portfolio-stretched-link:hover)
+  .work-explained-card__title-text.link-paint-underline,
+.portfolio-shell
+  .work-explained-card:has(.portfolio-stretched-link:focus-visible)
+  .work-explained-card__title-text.link-paint-underline {
   color: var(--content-link-hover);
   --link-paint-color: var(--content-link-hover);
+  background-size: calc(100% + var(--content-link-external-arrow-underline-extra, 0px))
+    var(--link-paint-thickness);
+}
+
+.work-explained-card__title-mark {
+  position: relative;
+  display: inline;
+}
+
+.work-explained-card__title-text.link-paint-underline {
+  transition:
+    color 0.15s ease-out,
+    background-size 0.15s ease-out;
+}
+
+.work-explained-card__title-mark:has(.content-link-external-arrow) {
+  --content-link-external-arrow-underline-extra: calc(0.15em + 0.8em);
 }
 
 .work-explained-card__title-mark .content-link-external-arrow {
+  position: absolute;
+  left: 100%;
+  margin-left: 0.15em;
   opacity: 0;
   transition: opacity 0.15s ease-out;
 }
