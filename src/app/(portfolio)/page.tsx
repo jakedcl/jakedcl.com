@@ -92,7 +92,11 @@ export default async function HomePage() {
               <WorkExplainedCard
                 key={project._id}
                 project={project}
-                labels={WORK_LABELS}
+                labels={{
+                  detailsLinkLabel: home.featuredDetailsLinkLabel,
+                  visitSiteLabel: WORK_LABELS.visitSiteLabel,
+                  sourceLabel: WORK_LABELS.sourceLabel,
+                }}
                 newTabNote={site.newTabNote}
                 motionDelayMs={Math.min(index * 55, 220)}
               />

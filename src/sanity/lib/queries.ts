@@ -88,7 +88,7 @@ export const siteQuery = defineQuery(`{
 }`)
 
 export const homeQuery = defineQuery(`{
-  "page": *[_id == "homePage"][0]{ emailMeLabel, seeWorkLabel, githubLabel, workExplainedHeading, allProjectsLinkLabel },
+  "page": *[_id == "homePage"][0]{ emailMeLabel, seeWorkLabel, githubLabel, workExplainedHeading, allProjectsLinkLabel, featuredDetailsLinkLabel },
   "featured": *[_type == "project" && featured == true && defined(slug.current)] | order(orderRank asc){
     _id,
     name,

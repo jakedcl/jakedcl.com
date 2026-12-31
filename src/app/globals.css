@@ -810,7 +810,11 @@ body::before {
 .portfolio-stretched-link-host .featured-media,
 .portfolio-stretched-link-host .featured-media *,
 .portfolio-stretched-link-host .featured-copy,
-.portfolio-stretched-link-host .featured-copy * {
+.portfolio-stretched-link-host .featured-copy *,
+.portfolio-stretched-link-host .work-explained-card__media,
+.portfolio-stretched-link-host .work-explained-card__media *,
+.portfolio-stretched-link-host .work-explained-card__body,
+.portfolio-stretched-link-host .work-explained-card__body * {
   pointer-events: none;
 }
 
@@ -826,9 +830,21 @@ body::before {
 }
 
 .portfolio-shell .featured-turn:has(.portfolio-stretched-link:hover) .featured-card-title.link-paint-underline,
-.portfolio-shell .featured-turn:has(.portfolio-stretched-link:focus-visible) .featured-card-title.link-paint-underline {
+.portfolio-shell .featured-turn:has(.portfolio-stretched-link:focus-visible) .featured-card-title.link-paint-underline,
+.portfolio-shell .work-explained-card:has(.portfolio-stretched-link:hover) .work-explained-card__title-mark.link-paint-underline,
+.portfolio-shell .work-explained-card:has(.portfolio-stretched-link:focus-visible) .work-explained-card__title-mark.link-paint-underline {
   color: var(--content-link-hover);
   --link-paint-color: var(--content-link-hover);
+}
+
+.work-explained-card__title-mark .content-link-external-arrow {
+  opacity: 0;
+  transition: opacity 0.15s ease-out;
+}
+
+.portfolio-shell .work-explained-card:has(.portfolio-stretched-link:hover) .work-explained-card__title-mark .content-link-external-arrow,
+.portfolio-shell .work-explained-card:has(.portfolio-stretched-link:focus-visible) .work-explained-card__title-mark .content-link-external-arrow {
+  opacity: 1;
 }
 
 .portfolio-action-row {
@@ -2297,6 +2313,7 @@ body.sidebar-menu-open {
 }
 
 .work-explained-card {
+  position: relative;
   display: grid;
   gap: 1.25rem;
   padding: 1.75rem 0;

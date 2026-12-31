@@ -1,6 +1,12 @@
 import type {PortableTextBlock} from 'next-sanity'
 
-import {CONTACT_FORM_LABELS, SITE_LABELS, WORK_FILTER_LABELS, type ContactFormLabels} from '@/lib/labels'
+import {
+  CONTACT_FORM_LABELS,
+  SITE_LABELS,
+  WORK_FILTER_LABELS,
+  WORK_LABELS,
+  type ContactFormLabels,
+} from '@/lib/labels'
 import {photoLocationFrom, type PhotoLocation} from '@/lib/photoLocation'
 import {projectDemoFrom, type ProjectDemo} from '@/lib/projectDemo'
 import {resolveProjectTech, stripTrailingBuiltWithDetails} from '@/lib/projectTech'
@@ -362,6 +368,7 @@ export type Home = {
   githubLabel: string
   workExplainedHeading: string
   allProjectsLinkLabel: string
+  featuredDetailsLinkLabel: string
   featured: FeaturedProject[]
 }
 
@@ -444,7 +451,17 @@ function projectRowFrom(p: RawProject): ProjectRow | null {
 export async function getHome(): Promise<Home> {
   try {
     const raw = await sanityFetch<{
-      page?: Raw<Pick<Home, 'emailMeLabel' | 'seeWorkLabel' | 'githubLabel' | 'workExplainedHeading' | 'allProjectsLinkLabel'>> | null
+      page?: Raw<
+        Pick<
+          Home,
+          | 'emailMeLabel'
+          | 'seeWorkLabel'
+          | 'githubLabel'
+          | 'workExplainedHeading'
+          | 'allProjectsLinkLabel'
+          | 'featuredDetailsLinkLabel'
+        >
+      > | null
       featured?: RawProject[] | null
     } | null>(homeQuery)
     const page = raw?.page
@@ -473,6 +490,8 @@ export async function getHome(): Promise<Home> {
       githubLabel: text(page?.githubLabel) || 'GitHub',
       workExplainedHeading: text(page?.workExplainedHeading),
       allProjectsLinkLabel: text(page?.allProjectsLinkLabel),
+      featuredDetailsLinkLabel:
+        text(page?.featuredDetailsLinkLabel) || WORK_LABELS.detailsLinkLabel,
       featured,
     }
   } catch {
@@ -484,6 +503,7 @@ export async function getHome(): Promise<Home> {
       githubLabel: 'GitHub',
       workExplainedHeading: '',
       allProjectsLinkLabel: '',
+      featuredDetailsLinkLabel: WORK_LABELS.detailsLinkLabel,
       featured: [],
     }
   }
